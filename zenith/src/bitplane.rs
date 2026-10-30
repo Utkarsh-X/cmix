@@ -100,7 +100,7 @@ impl BitPlaneEngine {
             out.push(2); // Mode 2: rANS encoded
             out.extend_from_slice(&(diff.len() as u32).to_le_bytes());
             out.extend_from_slice(&(encoded.len() as u32).to_le_bytes());
-            out.push(non_zeros.len() as u8);
+            out.extend_from_slice(&(non_zeros.len() as u16).to_le_bytes());
 
             for &sym in &non_zeros {
                 out.push(sym as u8);
@@ -141,8 +141,8 @@ impl BitPlaneEngine {
                 offset += 4;
                 let enc_len = u32::from_le_bytes([stream[offset], stream[offset + 1], stream[offset + 2], stream[offset + 3]]) as usize;
                 offset += 4;
-                let num_active = stream[offset] as usize;
-                offset += 1;
+                let num_active = u16::from_le_bytes([stream[offset], stream[offset + 1]]) as usize;
+                offset += 2;
 
                 let mut freqs = vec![0u32; 256];
                 for _ in 0..num_active {
@@ -179,6 +179,19 @@ mod tests {
         }
         let comp = BitPlaneEngine::compress(&data);
         let decomp = BitPlaneEngine::decompress(&comp).expect("Bitplane decompression failed");
+        assert_eq!(data, decomp);
+    }
+
+    #[test]
+    fn test_bitplane_all_256_symbols_active() {
+        let mut data = Vec::with_capacity(2048);
+        for _ in 0..8 {
+            for b in 0..=255u8 {
+                data.push(b);
+            }
+        }
+        let comp = BitPlaneEngine::compress(&data);
+        let decomp = BitPlaneEngine::decompress(&comp).expect("Bitplane decompression failed with 256 symbols");
         assert_eq!(data, decomp);
     }
 }
