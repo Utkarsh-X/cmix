@@ -1,12 +1,15 @@
 use std::time::Instant;
 use sha2::{Sha256, Digest};
 use std::io::Read;
+use std::path::Path;
+use std::fs;
 use flate2::read::ZlibEncoder;
 use flate2::read::ZlibDecoder;
 use flate2::Compression;
 
 use crate::block::{ZenithBlockEngine, DEFAULT_BLOCK_SIZE};
 
+#[derive(Clone, Debug)]
 pub struct BenchmarkResult {
     pub engine: String,
     pub orig_bytes: usize,
@@ -86,6 +89,27 @@ impl BenchmarkHarness {
         corpus
     }
 
+    pub fn load_directory_corpus(dir_path: &Path) -> std::io::Result<Vec<(String, Vec<u8>)>> {
+        let mut files = Vec::new();
+        if dir_path.is_dir() {
+            let mut entries: Vec<_> = fs::read_dir(dir_path)?
+                .filter_map(|e| e.ok())
+                .collect();
+            entries.sort_by_key(|e| e.file_name());
+
+            for entry in entries {
+                let path = entry.path();
+                if path.is_file() {
+                    let name = path.file_name().unwrap_or_default().to_string_lossy().to_string();
+                    if let Ok(data) = fs::read(&path) {
+                        files.push((name, data));
+                    }
+                }
+            }
+        }
+        Ok(files)
+    }
+
     pub fn bench_zenith(raw: &[u8]) -> BenchmarkResult {
         let orig_hash = Self::sha256(raw);
         let n = raw.len();
@@ -102,14 +126,14 @@ impl BenchmarkHarness {
         let verified = orig_hash == dec_hash;
 
         let comp_len = comp.len();
-        let ratio = n as f64 / comp_len as f64;
-        let savings = ((n as f64 - comp_len as f64) / n as f64) * 100.0;
+        let ratio = n as f64 / comp_len.max(1) as f64;
+        let savings = ((n as f64 - comp_len as f64) / n.max(1) as f64) * 100.0;
 
         let enc_sec = t_enc.as_secs_f64().max(1e-9);
         let dec_sec = t_dec.as_secs_f64().max(1e-9);
 
         BenchmarkResult {
-            engine: "Zenith (Native Rust)".to_string(),
+            engine: "Zenith (Native)".to_string(),
             orig_bytes: n,
             comp_bytes: comp_len,
             ratio,
@@ -147,8 +171,8 @@ impl BenchmarkHarness {
             engine: "zlib (Deflate L9)".to_string(),
             orig_bytes: n,
             comp_bytes: comp_len,
-            ratio: n as f64 / comp_len as f64,
-            savings_pct: ((n as f64 - comp_len as f64) / n as f64) * 100.0,
+            ratio: n as f64 / comp_len.max(1) as f64,
+            savings_pct: ((n as f64 - comp_len as f64) / n.max(1) as f64) * 100.0,
             encode_time_ms: enc_sec * 1000.0,
             decode_time_ms: dec_sec * 1000.0,
             encode_mb_s: (n as f64 / (1024.0 * 1024.0)) / enc_sec,
@@ -183,8 +207,8 @@ impl BenchmarkHarness {
             engine: "Brotli (Q11)".to_string(),
             orig_bytes: n,
             comp_bytes: comp_len,
-            ratio: n as f64 / comp_len as f64,
-            savings_pct: ((n as f64 - comp_len as f64) / n as f64) * 100.0,
+            ratio: n as f64 / comp_len.max(1) as f64,
+            savings_pct: ((n as f64 - comp_len as f64) / n.max(1) as f64) * 100.0,
             encode_time_ms: enc_sec * 1000.0,
             decode_time_ms: dec_sec * 1000.0,
             encode_mb_s: (n as f64 / (1024.0 * 1024.0)) / enc_sec,
@@ -193,30 +217,126 @@ impl BenchmarkHarness {
         }
     }
 
-    pub fn run_all() {
-        let corpus = Self::generate_micro_corpus();
+    pub fn bench_zstd(raw: &[u8]) -> BenchmarkResult {
+        let orig_hash = Self::sha256(raw);
+        let n = raw.len();
 
+        let t0 = Instant::now();
+        let comp = zstd::bulk::compress(raw, 19).unwrap_or_default();
+        let t_enc = t0.elapsed();
+
+        let t1 = Instant::now();
+        let decomp = zstd::bulk::decompress(&comp, n).unwrap_or_default();
+        let t_dec = t1.elapsed();
+
+        let verified = orig_hash == Self::sha256(&decomp);
+        let comp_len = comp.len();
+        let enc_sec = t_enc.as_secs_f64().max(1e-9);
+        let dec_sec = t_dec.as_secs_f64().max(1e-9);
+
+        BenchmarkResult {
+            engine: "Zstd (Level 19)".to_string(),
+            orig_bytes: n,
+            comp_bytes: comp_len,
+            ratio: n as f64 / comp_len.max(1) as f64,
+            savings_pct: ((n as f64 - comp_len as f64) / n.max(1) as f64) * 100.0,
+            encode_time_ms: enc_sec * 1000.0,
+            decode_time_ms: dec_sec * 1000.0,
+            encode_mb_s: (n as f64 / (1024.0 * 1024.0)) / enc_sec,
+            decode_mb_s: (n as f64 / (1024.0 * 1024.0)) / dec_sec,
+            verified,
+        }
+    }
+
+    pub fn bench_lzma(raw: &[u8]) -> BenchmarkResult {
+        let orig_hash = Self::sha256(raw);
+        let n = raw.len();
+
+        let t0 = Instant::now();
+        let mut comp = Vec::new();
+        let _ = lzma_rs::lzma_compress(&mut &raw[..], &mut comp);
+        let t_enc = t0.elapsed();
+
+        let t1 = Instant::now();
+        let mut decomp = Vec::new();
+        let _ = lzma_rs::lzma_decompress(&mut &comp[..], &mut decomp);
+        let t_dec = t1.elapsed();
+
+        let verified = orig_hash == Self::sha256(&decomp);
+        let comp_len = comp.len();
+        let enc_sec = t_enc.as_secs_f64().max(1e-9);
+        let dec_sec = t_dec.as_secs_f64().max(1e-9);
+
+        BenchmarkResult {
+            engine: "LZMA (7-Zip)".to_string(),
+            orig_bytes: n,
+            comp_bytes: comp_len,
+            ratio: n as f64 / comp_len.max(1) as f64,
+            savings_pct: ((n as f64 - comp_len as f64) / n.max(1) as f64) * 100.0,
+            encode_time_ms: enc_sec * 1000.0,
+            decode_time_ms: dec_sec * 1000.0,
+            encode_mb_s: (n as f64 / (1024.0 * 1024.0)) / enc_sec,
+            decode_mb_s: (n as f64 / (1024.0 * 1024.0)) / dec_sec,
+            verified,
+        }
+    }
+
+    pub fn run_corpus(corpus_title: &str, corpus: &[(String, Vec<u8>)], include_heavy: bool) {
         println!("==========================================================================================================");
-        println!("ZENITH NATIVE RUST ENGINE: LIVING BENCHMARK LEADERBOARD");
+        println!("LEADERBOARD: {} (Total items: {})", corpus_title, corpus.len());
         println!("==========================================================================================================");
 
-        for (name, data) in &corpus {
+        let mut total_orig = 0usize;
+        let mut totals: std::collections::BTreeMap<String, (usize, f64, f64)> = std::collections::BTreeMap::new();
+
+        for (name, data) in corpus {
+            total_orig += data.len();
             println!("\n>>> DATASET: {} (Size: {} bytes)", name, data.len());
             println!("----------------------------------------------------------------------------------------------------------");
-            println!("{:<24} | {:<10} | {:<8} | {:<10} | {:<12} | {:<12} | {:<8}",
+            println!("{:<20} | {:<10} | {:<8} | {:<10} | {:<12} | {:<12} | {:<8}",
                      "Engine", "Size (B)", "Ratio", "Savings %", "Enc (MB/s)", "Dec (MB/s)", "Verified");
             println!("----------------------------------------------------------------------------------------------------------");
 
-            let r_zenith = Self::bench_zenith(data);
-            let r_zlib = Self::bench_zlib(data);
-            let r_brotli = Self::bench_brotli(data);
+            let mut results = Vec::new();
+            results.push(Self::bench_zenith(data));
+            results.push(Self::bench_zstd(data));
+            results.push(Self::bench_zlib(data));
+            results.push(Self::bench_brotli(data));
+            if include_heavy {
+                results.push(Self::bench_lzma(data));
+            }
 
-            for r in &[r_zenith, r_zlib, r_brotli] {
+            for r in results {
                 let v_str = if r.verified { "OK (Bit-Exact)" } else { "FAIL" };
-                println!("{:<24} | {:<10} | {:<7.2}x | {:<9.1}% | {:<12.1} | {:<12.1} | {}",
+                println!("{:<20} | {:<10} | {:<7.2}x | {:<9.1}% | {:<12.1} | {:<12.1} | {}",
                          r.engine, r.comp_bytes, r.ratio, r.savings_pct, r.encode_mb_s, r.decode_mb_s, v_str);
+
+                let entry = totals.entry(r.engine.clone()).or_insert((0, 0.0, 0.0));
+                entry.0 += r.comp_bytes;
+                entry.1 += r.encode_time_ms;
+                entry.2 += r.decode_time_ms;
             }
         }
+
         println!("\n==========================================================================================================");
+        println!("CUMULATIVE SUITE SUMMARY: {}", corpus_title);
+        println!("Total Original Bytes: {} bytes ({:.2} MB)", total_orig, total_orig as f64 / (1024.0 * 1024.0));
+        println!("----------------------------------------------------------------------------------------------------------");
+        println!("{:<20} | {:<12} | {:<8} | {:<10} | {:<14} | {:<14}",
+                 "Engine", "Total (B)", "Ratio", "Savings %", "Total Enc (s)", "Total Dec (s)");
+        println!("----------------------------------------------------------------------------------------------------------");
+
+        for (engine, (comp_bytes, enc_ms, dec_ms)) in totals {
+            let ratio = total_orig as f64 / comp_bytes.max(1) as f64;
+            let savings = ((total_orig as f64 - comp_bytes as f64) / total_orig.max(1) as f64) * 100.0;
+            println!("{:<20} | {:<12} | {:<7.2}x | {:<9.1}% | {:<14.2} | {:<14.2}",
+                     engine, comp_bytes, ratio, savings, enc_ms / 1000.0, dec_ms / 1000.0);
+        }
+        println!("==========================================================================================================");
+    }
+
+    pub fn run_all() {
+        let corpus = Self::generate_micro_corpus();
+        Self::run_corpus("Synthetic Invariant Micro-Corpus", &corpus, true);
     }
 }

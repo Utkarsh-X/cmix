@@ -50,7 +50,17 @@ enum Commands {
         file: PathBuf,
     },
     /// Run the automated multi-engine benchmarking suite
-    Benchmark,
+    Benchmark {
+        /// Suite to benchmark: micro, canterbury, silesia, or all
+        #[arg(short, long, default_value = "micro")]
+        suite: String,
+        /// Custom directory path to benchmark
+        #[arg(short, long)]
+        dir: Option<PathBuf>,
+        /// Include heavy engines (LZMA)
+        #[arg(long, default_value_t = false)]
+        lzma: bool,
+    },
 }
 
 fn main() {
@@ -142,8 +152,66 @@ fn main() {
             println!("============================================================");
         }
 
-        Commands::Benchmark => {
-            BenchmarkHarness::run_all();
+        Commands::Benchmark { suite, dir, lzma } => {
+            if let Some(custom_dir) = dir {
+                println!("Loading custom benchmark directory: {}", custom_dir.display());
+                let corpus = BenchmarkHarness::load_directory_corpus(&custom_dir)
+                    .expect("Failed to read benchmark directory");
+                BenchmarkHarness::run_corpus(&custom_dir.display().to_string(), &corpus, lzma);
+                return;
+            }
+
+            match suite.as_str() {
+                "micro" => {
+                    let corpus = BenchmarkHarness::generate_micro_corpus();
+                    BenchmarkHarness::run_corpus("Synthetic Invariant Micro-Corpus", &corpus, lzma);
+                }
+                "canterbury" => {
+                    let canterbury_dir = PathBuf::from("../corpora/canterbury");
+                    let alt_dir = PathBuf::from("corpora/canterbury");
+                    let p = if canterbury_dir.exists() { canterbury_dir } else { alt_dir };
+                    if !p.exists() {
+                        eprintln!("Error: Canterbury corpus not found at '{}'. Run 'python fetch_corpora.py canterbury' first.", p.display());
+                        std::process::exit(1);
+                    }
+                    let corpus = BenchmarkHarness::load_directory_corpus(&p)
+                        .expect("Failed to read Canterbury corpus");
+                    BenchmarkHarness::run_corpus("Standard Canterbury Corpus (Arnold & Bell, 1997)", &corpus, lzma);
+                }
+                "silesia" => {
+                    let silesia_dir = PathBuf::from("../corpora/silesia");
+                    let alt_dir = PathBuf::from("corpora/silesia");
+                    let p = if silesia_dir.exists() { silesia_dir } else { alt_dir };
+                    if !p.exists() {
+                        eprintln!("Error: Silesia corpus not found at '{}'. Run 'python fetch_corpora.py silesia' first.", p.display());
+                        std::process::exit(1);
+                    }
+                    let corpus = BenchmarkHarness::load_directory_corpus(&p)
+                        .expect("Failed to read Silesia corpus");
+                    BenchmarkHarness::run_corpus("Standard Silesia Corpus (Deorowicz, 2003)", &corpus, lzma);
+                }
+                "all" => {
+                    let corpus = BenchmarkHarness::generate_micro_corpus();
+                    BenchmarkHarness::run_corpus("Synthetic Invariant Micro-Corpus", &corpus, lzma);
+
+                    let canterbury_p = PathBuf::from("../corpora/canterbury");
+                    let c_path = if canterbury_p.exists() { canterbury_p } else { PathBuf::from("corpora/canterbury") };
+                    if c_path.exists() {
+                        let c_corpus = BenchmarkHarness::load_directory_corpus(&c_path).unwrap_or_default();
+                        BenchmarkHarness::run_corpus("Standard Canterbury Corpus (Arnold & Bell, 1997)", &c_corpus, lzma);
+                    }
+
+                    let silesia_p = PathBuf::from("../corpora/silesia");
+                    let s_path = if silesia_p.exists() { silesia_p } else { PathBuf::from("corpora/silesia") };
+                    if s_path.exists() {
+                        let s_corpus = BenchmarkHarness::load_directory_corpus(&s_path).unwrap_or_default();
+                        BenchmarkHarness::run_corpus("Standard Silesia Corpus (Deorowicz, 2003)", &s_corpus, lzma);
+                    }
+                }
+                other => {
+                    eprintln!("Unknown benchmark suite: '{}'. Valid options: micro, canterbury, silesia, all", other);
+                }
+            }
         }
     }
 }
