@@ -22,7 +22,11 @@ env/
 venv/
 .env
 
-# OS / Editor artifacts
+# Benchmark corpora (external large datasets)
+corpora/
+*.zip
+*.tar.gz
+
 .DS_Store
 Thumbs.db
 .vscode/
