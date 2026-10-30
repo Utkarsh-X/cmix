@@ -1,0 +1,30 @@
+# Rust build artifacts
+target/
+**/target/
+*.pdb
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Zenith compression temporary test files
+*.zh
+*.restored
+*.out
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
