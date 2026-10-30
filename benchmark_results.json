@@ -1,0 +1,436 @@
+{
+  "1. Structured JSON": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 19880,
+      "comp_len": 1303,
+      "ratio": 15.257099002302379,
+      "space_savings": 93.44567404426559,
+      "t_comp_ms": 1289.4461000000774,
+      "t_decomp_ms": 5.355599999802507,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 19880,
+      "comp_len": 1010,
+      "ratio": 19.683168316831683,
+      "space_savings": 94.91951710261569,
+      "t_comp_ms": 0.5617000001620909,
+      "t_decomp_ms": 0.0656000001981738,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 19880,
+      "comp_len": 883,
+      "ratio": 22.514156285390712,
+      "space_savings": 95.55835010060362,
+      "t_comp_ms": 2.416900000298483,
+      "t_decomp_ms": 0.33360000043103355,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 19880,
+      "comp_len": 820,
+      "ratio": 24.24390243902439,
+      "space_savings": 95.87525150905432,
+      "t_comp_ms": 19.60929999995642,
+      "t_decomp_ms": 0.4305000002204906,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 19880,
+      "comp_len": 704,
+      "ratio": 28.238636363636363,
+      "space_savings": 96.45875251509054,
+      "t_comp_ms": 39.59740000027523,
+      "t_decomp_ms": 0.13480000006893533,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 19880,
+      "comp_len": 893,
+      "ratio": 22.262038073908176,
+      "space_savings": 95.50804828973844,
+      "t_comp_ms": 487.2157999998308,
+      "t_decomp_ms": 0.12199999991935329,
+      "verified": true
+    }
+  ],
+  "2. Natural Language Text": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 11610,
+      "comp_len": 892,
+      "ratio": 13.015695067264573,
+      "space_savings": 92.31696813092162,
+      "t_comp_ms": 860.6655000003229,
+      "t_decomp_ms": 7.7809000003981055,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 11610,
+      "comp_len": 515,
+      "ratio": 22.54368932038835,
+      "space_savings": 95.56416881998277,
+      "t_comp_ms": 0.11889999996128608,
+      "t_decomp_ms": 0.025800000003073364,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 11610,
+      "comp_len": 776,
+      "ratio": 14.961340206185566,
+      "space_savings": 93.31610680447889,
+      "t_comp_ms": 1.7330000000583823,
+      "t_decomp_ms": 0.23780000037731952,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 11610,
+      "comp_len": 576,
+      "ratio": 20.15625,
+      "space_savings": 95.03875968992249,
+      "t_comp_ms": 16.46549999986746,
+      "t_decomp_ms": 0.4033000000163156,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 11610,
+      "comp_len": 333,
+      "ratio": 34.86486486486486,
+      "space_savings": 97.13178294573643,
+      "t_comp_ms": 4.457699999875331,
+      "t_decomp_ms": 0.08479999996779952,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 11610,
+      "comp_len": 483,
+      "ratio": 24.03726708074534,
+      "space_savings": 95.83979328165375,
+      "t_comp_ms": 407.2009000001344,
+      "t_decomp_ms": 0.03839999999399879,
+      "verified": true
+    }
+  ],
+  "3. DNA Genomic Sequence": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 5376,
+      "comp_len": 93,
+      "ratio": 57.806451612903224,
+      "space_savings": 98.27008928571429,
+      "t_comp_ms": 220.08929999992688,
+      "t_decomp_ms": 3.271900000072492,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 5376,
+      "comp_len": 84,
+      "ratio": 64.0,
+      "space_savings": 98.4375,
+      "t_comp_ms": 0.09890000001178123,
+      "t_decomp_ms": 0.02429999995001708,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 5376,
+      "comp_len": 98,
+      "ratio": 54.857142857142854,
+      "space_savings": 98.17708333333334,
+      "t_comp_ms": 0.8498000001964101,
+      "t_decomp_ms": 0.12229999992996454,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 5376,
+      "comp_len": 136,
+      "ratio": 39.529411764705884,
+      "space_savings": 97.47023809523809,
+      "t_comp_ms": 17.173400000046968,
+      "t_decomp_ms": 0.22809999973105732,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 5376,
+      "comp_len": 47,
+      "ratio": 114.38297872340425,
+      "space_savings": 99.12574404761905,
+      "t_comp_ms": 2.7918000000681786,
+      "t_decomp_ms": 0.048999999762600055,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 5376,
+      "comp_len": 80,
+      "ratio": 67.2,
+      "space_savings": 98.51190476190477,
+      "t_comp_ms": 164.9368999997023,
+      "t_decomp_ms": 0.024899999971239595,
+      "verified": true
+    }
+  ],
+  "4. Scientific Telemetry (Floats)": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 7200,
+      "comp_len": 6278,
+      "ratio": 1.1468620579802484,
+      "space_savings": 12.805555555555555,
+      "t_comp_ms": 750.0819000001684,
+      "t_decomp_ms": 277.3955000002388,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 7200,
+      "comp_len": 5750,
+      "ratio": 1.2521739130434784,
+      "space_savings": 20.13888888888889,
+      "t_comp_ms": 0.3661999999167165,
+      "t_decomp_ms": 0.0511000002916262,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 7200,
+      "comp_len": 6257,
+      "ratio": 1.1507112034521336,
+      "space_savings": 13.097222222222221,
+      "t_comp_ms": 3.067299999656825,
+      "t_decomp_ms": 0.49739999985831673,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 7200,
+      "comp_len": 4620,
+      "ratio": 1.5584415584415585,
+      "space_savings": 35.833333333333336,
+      "t_comp_ms": 20.939300000009098,
+      "t_decomp_ms": 0.8394000001317181,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 7200,
+      "comp_len": 5102,
+      "ratio": 1.4112112896903175,
+      "space_savings": 29.138888888888886,
+      "t_comp_ms": 18.995899999936228,
+      "t_decomp_ms": 0.135999999656633,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 7200,
+      "comp_len": 5680,
+      "ratio": 1.267605633802817,
+      "space_savings": 21.11111111111111,
+      "t_comp_ms": 28.390899999976682,
+      "t_decomp_ms": 0.06519999988086056,
+      "verified": true
+    }
+  ],
+  "5. Binary Bytecode": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 2850,
+      "comp_len": 83,
+      "ratio": 34.33734939759036,
+      "space_savings": 97.08771929824562,
+      "t_comp_ms": 97.48089999993681,
+      "t_decomp_ms": 0.366900000244641,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 2850,
+      "comp_len": 50,
+      "ratio": 57.0,
+      "space_savings": 98.24561403508771,
+      "t_comp_ms": 0.07670000013604295,
+      "t_decomp_ms": 0.009899999895424116,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 2850,
+      "comp_len": 92,
+      "ratio": 30.97826086956522,
+      "space_savings": 96.77192982456141,
+      "t_comp_ms": 0.2818999996634375,
+      "t_decomp_ms": 0.07129999994504033,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 2850,
+      "comp_len": 104,
+      "ratio": 27.403846153846153,
+      "space_savings": 96.35087719298245,
+      "t_comp_ms": 17.05549999996947,
+      "t_decomp_ms": 0.18360000012762612,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 2850,
+      "comp_len": 41,
+      "ratio": 69.51219512195122,
+      "space_savings": 98.56140350877193,
+      "t_comp_ms": 1.793800000086776,
+      "t_decomp_ms": 0.06270000039876322,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 2850,
+      "comp_len": 47,
+      "ratio": 60.638297872340424,
+      "space_savings": 98.35087719298245,
+      "t_comp_ms": 48.34530000016457,
+      "t_decomp_ms": 0.03769999966607429,
+      "verified": true
+    }
+  ],
+  "6. Scale-Free Grammar Pattern": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 620,
+      "comp_len": 105,
+      "ratio": 5.904761904761905,
+      "space_savings": 83.06451612903226,
+      "t_comp_ms": 31.04010000015478,
+      "t_decomp_ms": 0.4378000003271154,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 620,
+      "comp_len": 53,
+      "ratio": 11.69811320754717,
+      "space_savings": 91.45161290322581,
+      "t_comp_ms": 0.13949999993201345,
+      "t_decomp_ms": 0.014599999758502236,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 620,
+      "comp_len": 91,
+      "ratio": 6.813186813186813,
+      "space_savings": 85.3225806451613,
+      "t_comp_ms": 0.21090000018375576,
+      "t_decomp_ms": 0.06720000010318472,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 620,
+      "comp_len": 116,
+      "ratio": 5.344827586206897,
+      "space_savings": 81.29032258064515,
+      "t_comp_ms": 16.454499999781547,
+      "t_decomp_ms": 0.18299999965165625,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 620,
+      "comp_len": 50,
+      "ratio": 12.4,
+      "space_savings": 91.93548387096774,
+      "t_comp_ms": 2.120800000284362,
+      "t_decomp_ms": 0.028200000087963417,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 620,
+      "comp_len": 50,
+      "ratio": 12.4,
+      "space_savings": 91.93548387096774,
+      "t_comp_ms": 14.996999999766558,
+      "t_decomp_ms": 0.06029999985912582,
+      "verified": true
+    }
+  ],
+  "7. High-Entropy Noise": [
+    {
+      "engine": "Zenith HyperCompress (Novel)",
+      "orig_len": 2048,
+      "comp_len": 2056,
+      "ratio": 0.9961089494163424,
+      "space_savings": -0.390625,
+      "t_comp_ms": 101.11120000010487,
+      "t_decomp_ms": 0.014400000054592965,
+      "verified": true
+    },
+    {
+      "engine": "zlib (Deflate L9)",
+      "orig_len": 2048,
+      "comp_len": 2059,
+      "ratio": 0.9946576007770762,
+      "space_savings": -0.537109375,
+      "t_comp_ms": 0.10720000000219443,
+      "t_decomp_ms": 0.004499999704421498,
+      "verified": true
+    },
+    {
+      "engine": "bz2 (BZip2 L9)",
+      "orig_len": 2048,
+      "comp_len": 2439,
+      "ratio": 0.8396883968839688,
+      "space_savings": -19.091796875,
+      "t_comp_ms": 0.8296999999402033,
+      "t_decomp_ms": 0.2116000000569329,
+      "verified": true
+    },
+    {
+      "engine": "lzma (XZ / LZMA2 L9)",
+      "orig_len": 2048,
+      "comp_len": 2108,
+      "ratio": 0.9715370018975332,
+      "space_savings": -2.9296875,
+      "t_comp_ms": 18.962999999985186,
+      "t_decomp_ms": 0.1664000001255772,
+      "verified": true
+    },
+    {
+      "engine": "brotli (Brotli Q11)",
+      "orig_len": 2048,
+      "comp_len": 2052,
+      "ratio": 0.9980506822612085,
+      "space_savings": -0.1953125,
+      "t_comp_ms": 7.632299999841052,
+      "t_decomp_ms": 0.013299999864102574,
+      "verified": true
+    },
+    {
+      "engine": "zopfli (Ultra Deflate)",
+      "orig_len": 2048,
+      "comp_len": 2059,
+      "ratio": 0.9946576007770762,
+      "space_savings": -0.537109375,
+      "t_comp_ms": 17.48410000027434,
+      "t_decomp_ms": 0.019899999642802868,
+      "verified": true
+    }
+  ]
+}
