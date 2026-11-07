@@ -41,6 +41,13 @@ CORPORA_CONFIG = {
             "dickens", "mozilla", "mr", "nci", "ooffice", "osdb",
             "reymont", "samba", "sao", "webster", "xml", "x-ray"
         ],
+    },
+    "enwik8": {
+        "url": "http://mattmahoney.net/dc/enwik8.zip",
+        "zip_name": "enwik8.zip",
+        "dest_dir": CORPORA_DIR / "enwik8",
+        "expected_files": ["enwik8"],
+        "expected_md5": "a1fa5ffddb56f4953e226637dabbb36a",
     }
 }
 
@@ -93,6 +100,36 @@ def extract_and_verify(zip_path: Path, target_dir: Path, expected_files: list) -
             all_ok = False
             
     print(f"[+] Total unpacked size: {total_bytes:,} bytes ({total_bytes / (1024*1024):.2f} MB)")
+    
+    # If enwik8, verify MD5 and generate calibration slices
+    enwik8_p = target_dir / "enwik8"
+    if enwik8_p.exists():
+        print(f"[*] Calculating MD5 checksum for {enwik8_p.name}...")
+        hasher = hashlib.md5()
+        with open(enwik8_p, "rb") as f:
+            while chunk := f.read(1024 * 1024 * 4):
+                hasher.update(chunk)
+        calc_md5 = hasher.hexdigest()
+        expected = "4440538e3a70066048a37f489de4ec8a"
+        if calc_md5 == expected:
+            print(f"[+] MD5 Verified: {calc_md5} == {expected} [PERFECT]")
+        else:
+            print(f"[!] MD5 Mismatch: {calc_md5} != {expected}")
+            all_ok = False
+            
+        # Create deterministic calibration slices for rapid sub-minute RL iterations
+        slice_1mb = target_dir / "enwik8_1mb"
+        slice_10mb = target_dir / "enwik8_10mb"
+        if not slice_1mb.exists() or not slice_10mb.exists():
+            print(f"[*] Generating deterministic fast calibration slices...")
+            with open(enwik8_p, "rb") as f:
+                data_10m = f.read(10_000_000)
+            with open(slice_1mb, "wb") as f:
+                f.write(data_10m[:1_000_000])
+            with open(slice_10mb, "wb") as f:
+                f.write(data_10m)
+            print(f"[+] Calibration slices generated: enwik8_1mb (1 MB), enwik8_10mb (10 MB)")
+            
     return all_ok
 
 def fetch_corpus(name: str):
@@ -126,6 +163,12 @@ def main():
         print("FETCHING SILESIA CORPUS")
         print("=" * 60)
         fetch_corpus("silesia")
+
+    if target in ("all", "enwik8"):
+        print("\n" + "=" * 60)
+        print("FETCHING ENWIK8 (LARGE TEXT BENCHMARK)")
+        print("=" * 60)
+        fetch_corpus("enwik8")
 
 if __name__ == "__main__":
     main()
