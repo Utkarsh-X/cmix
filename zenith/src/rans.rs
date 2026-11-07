@@ -102,8 +102,8 @@ impl RansCoder {
             let f = freqs[s];
             let c = cum_freqs[s];
 
-            let max_x = ((L >> SCALE_BITS) << 16) * f;
-            while state >= max_x {
+            let max_x = (((L >> SCALE_BITS) as u64) << 16) * (f as u64);
+            while (state as u64) >= max_x {
                 out_words.push((state & 0xFFFF) as u16);
                 state >>= 16;
             }

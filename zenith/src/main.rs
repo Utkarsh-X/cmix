@@ -2,6 +2,7 @@ pub mod rans;
 pub mod grammar;
 pub mod columnar;
 pub mod bitplane;
+pub mod markov;
 pub mod block;
 pub mod benchmark;
 
