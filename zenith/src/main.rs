@@ -3,6 +3,7 @@ pub mod grammar;
 pub mod columnar;
 pub mod bitplane;
 pub mod markov;
+pub mod context_mixer;
 pub mod block;
 pub mod benchmark;
 
