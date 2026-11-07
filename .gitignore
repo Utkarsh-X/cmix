@@ -9,8 +9,10 @@ target/
 
 # Zenith compression temporary test files
 *.zh
+*.zx
 *.restored
 *.out
+*.mixout
 
 # Python artifacts
 __pycache__/

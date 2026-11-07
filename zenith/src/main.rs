@@ -4,6 +4,7 @@ pub mod columnar;
 pub mod bitplane;
 pub mod markov;
 pub mod context_mixer;
+pub mod evolution;
 pub mod block;
 pub mod benchmark;
 
@@ -62,6 +63,47 @@ enum Commands {
         /// Include heavy engines (LZMA)
         #[arg(long, default_value_t = false)]
         lzma: bool,
+    },
+    /// Extreme-Ratio Context Mixing compression (LTCB / Hutter style)
+    MixCompress {
+        /// Path to input file
+        input: PathBuf,
+        /// Path to output file (.zx)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Extreme-Ratio Context Mixing decompression
+    MixDecompress {
+        /// Path to input .zx file
+        input: PathBuf,
+        /// Path to output decompressed file
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
+    /// Evaluate Context Mixing Bits-Per-Character (BPC) and verify invertibility
+    MixEval {
+        /// Path to input target file (e.g. enwik8 slice)
+        input: PathBuf,
+        /// Optional maximum bytes to evaluate (e.g. 100000 for 100 KB quick check)
+        #[arg(short, long)]
+        limit: Option<usize>,
+    },
+    /// Automated Evolutionary / RL hyperparameter search on context mixing architecture
+    Evolve {
+        /// Target corpus to calibrate on (e.g. corpora/enwik8/enwik8_1mb)
+        input: PathBuf,
+        /// Size of calibration slice in bytes (default: 100,000 for sub-second trial times)
+        #[arg(short, long, default_value_t = 100000)]
+        slice_size: usize,
+        /// Number of generations to evolve
+        #[arg(short, long, default_value_t = 20)]
+        generations: usize,
+        /// Population size per generation
+        #[arg(short, long, default_value_t = 8)]
+        population: usize,
+        /// Path to save champion JSON config
+        #[arg(short, long)]
+        save: Option<PathBuf>,
     },
 }
 
@@ -214,6 +256,122 @@ fn main() {
                     eprintln!("Unknown benchmark suite: '{}'. Valid options: micro, canterbury, silesia, all", other);
                 }
             }
+        }
+
+        Commands::MixCompress { input, output } => {
+            let data = fs::read(&input).expect("Failed to read input file");
+            let out_path = output.unwrap_or_else(|| {
+                let mut p = input.clone();
+                p.set_extension("zx");
+                p
+            });
+
+            println!("============================================================");
+            println!("ZENITH CONTEXT-MIXING HYPERCOMPRESSOR: '{}'", input.display());
+            println!("Target Leaderboard: Large Text Compression Benchmark (LTCB)");
+            println!("============================================================");
+            println!("Input size: {:>12} bytes", data.len());
+
+            let t0 = Instant::now();
+            let compressed = context_mixer::ContextMixingEngine::compress(&data);
+            let elapsed = t0.elapsed();
+
+            fs::write(&out_path, &compressed).expect("Failed to write output file");
+
+            let ratio = data.len() as f64 / compressed.len() as f64;
+            let bpc = (compressed.len() as f64 * 8.0) / data.len().max(1) as f64;
+            let speed_kb = (data.len() as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
+
+            println!("Output file: '{}'", out_path.display());
+            println!("Compressed: {:>12} bytes", compressed.len());
+            println!("Ratio:      {:>12.3}x", ratio);
+            println!("Density:    {:>12.4} Bits Per Character (BPC)", bpc);
+            println!("Time taken: {:>12.2} s ({:.1} KB/s)", elapsed.as_secs_f64(), speed_kb);
+            println!("============================================================");
+        }
+
+        Commands::MixDecompress { input, output } => {
+            let data = fs::read(&input).expect("Failed to read input file");
+            let out_path = output.unwrap_or_else(|| {
+                let mut p = input.clone();
+                if let Some(stem) = input.file_stem() {
+                    let mut s = stem.to_os_string();
+                    s.push(".mixout");
+                    p.set_file_name(s);
+                } else {
+                    p.set_extension("mixout");
+                }
+                p
+            });
+
+            println!("Decompressing Context-Mixed archive '{}' ({} bytes)...", input.display(), data.len());
+            let t0 = Instant::now();
+            let decompressed = context_mixer::ContextMixingEngine::decompress(&data)
+                .expect("Context-mixing decompression failed! Bitstream corrupted.");
+            let elapsed = t0.elapsed();
+
+            fs::write(&out_path, &decompressed).expect("Failed to write output file");
+            let speed_kb = (decompressed.len() as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
+
+            println!("Success! Output: '{}' ({} bytes)", out_path.display(), decompressed.len());
+            println!("Decompressed in {:.2} s ({:.1} KB/s)", elapsed.as_secs_f64(), speed_kb);
+        }
+
+        Commands::MixEval { input, limit } => {
+            let raw_data = fs::read(&input).expect("Failed to read input file");
+            let data = match limit {
+                Some(lim) if lim < raw_data.len() => &raw_data[..lim],
+                _ => &raw_data[..],
+            };
+
+            println!("============================================================");
+            println!("EVALUATING CONTEXT MIXER ON: '{}'", input.display());
+            println!("Evaluation Slice: {} bytes", data.len());
+            println!("============================================================");
+
+            let t0 = Instant::now();
+            let compressed = context_mixer::ContextMixingEngine::compress(data);
+            let enc_time = t0.elapsed();
+
+            let ratio = data.len() as f64 / compressed.len() as f64;
+            let bpc = (compressed.len() as f64 * 8.0) / data.len().max(1) as f64;
+
+            println!("Compressed size: {:>10} bytes", compressed.len());
+            println!("Compression ratio:{:>9.3}x", ratio);
+            println!("Entropy Density:  {:>9.4} BPC (Bits Per Character)", bpc);
+            println!("Encode throughput:{:>9.1} KB/s ({:.2} s)", (data.len() as f64 / 1024.0) / enc_time.as_secs_f64().max(1e-9), enc_time.as_secs_f64());
+
+            // Immediate Invertibility Check
+            print!("Verifying lossless bit-exact invertibility... ");
+            let t1 = Instant::now();
+            let decompressed = context_mixer::ContextMixingEngine::decompress(&compressed)
+                .expect("Decompression failed!");
+            let dec_time = t1.elapsed();
+
+            assert_eq!(data, &decompressed[..], "FATAL: Decompressed data does not match original!");
+            println!("PASS! (Decompressed in {:.2} s)", dec_time.as_secs_f64());
+            println!("============================================================");
+        }
+
+        Commands::Evolve {
+            input,
+            slice_size,
+            generations,
+            population,
+            save,
+        } => {
+            let full_data = fs::read(&input).expect("Failed to read input corpus");
+            let slice_len = slice_size.min(full_data.len());
+            let cal_slice = &full_data[..slice_len];
+            let out_save = save.unwrap_or_else(|| PathBuf::from("champion_config.json"));
+
+            evolution::EvolutionLab::run_evolution(
+                cal_slice,
+                Some(&full_data),
+                generations,
+                population,
+                Some(&out_save),
+            );
         }
     }
 }
