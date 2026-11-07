@@ -26,6 +26,7 @@ venv/
 corpora/
 *.zip
 *.tar.gz
+research/
 
 .DS_Store
 Thumbs.db
