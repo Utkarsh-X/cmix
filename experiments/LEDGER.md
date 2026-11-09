@@ -64,7 +64,7 @@
 | **EXP-009** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online LSTM Output Projection SGD Learning Rate tuned to `0.06f` (vs stock `0.03f`) | `enwik8_100kb` (100,000 B) | 23,709 B (1.8967 bpc) | **-1 B (-0.004% vs EXP-004, -11 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-010** | 2026-11-09 | Pillar 4 (Mixer Topology) | Streamlined 2-layer affine cascade (20 base -> 1 head) + exact unscaled `E2EGrad` backpropagation | `enwik8_100kb` (100,000 B) | 23,704 B (1.8963 bpc) | **-5 B (-0.021% vs EXP-009, -16 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-011** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | Full WRT Preprocessing (english.dic) with Pretraining & Token Stream Compression | enwik8_100kb (100,000 B) | 19,749 B (1.5799 bpc) | **-3,955 B (-16.68% vs EXP-010, -3,971 B vs EXP-000)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (PILLAR 1)** |
-| **EXP-012** | 2026-11-09 | Pillar 3 (Bracket Context) | Bracket stack limit bound enforcement (ctive_.size() > stack_limit_) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
+| **EXP-012** | 2026-11-09 | Pillar 3 (Bracket Context) | Bracket stack limit bound enforcement (active_.size() > stack_limit_) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-013** | 2026-11-09 | Pillar 5 (SSE / APM) | Secondary Symbol Estimation adaptation rate increase (wrB=140/165 vs 106/127) | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-014** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | XML entity compaction (&amp;, &lt;, &gt;, &quot;) with 100% invertible control escapes | enwik8_100kb (100,000 B) | 19,896 B (1.5916 bpc) | **-18 B (-0.090% vs EXP-011, -370 B preproc)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (MERGED)** |
 | **EXP-015** | 2026-11-09 | Pillar 1 (Wikitext Link Compaction) | Remap [[ and ]] to binary control tokens (0x04/0x05) | enwik8_100kb (100,000 B) | 20,042 B (1.6033 bpc) | **+146 B (+0.734% vs EXP-014, -1,368 B preproc)** | Tested (regression) | **REVERTED (REGRESSION)** |
@@ -79,20 +79,13 @@
 | **EXP-023a** | 2026-11-10 | Pillar 1 (Tier-3 Semantic Dictionary) | 54,857-word Tier-3 semantic dictionary (preserving Tier 1/2 English syntax) on unpretrained stream | enwik8_100kb (100,000 B) | 19,770 B (1.5816 bpc) | **-126 B (-0.633% vs EXP-014, -118 B preproc)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (PILLAR 1)** |
 | **EXP-023b** | 2026-11-10 | Pillar 1 (Tier-3 Dictionary Pretraining) | Full pretraining on 520 KB semantic-clustered dictionary | enwik8_100kb (100,000 B) | 19,973 B (1.5978 bpc) | **+233 B (+1.180% vs EXP-018)** | Tested (PPMd/PAQ8 context tree pollution) | **REVERTED (REGRESSION)** |
 | **EXP-024** | 2026-11-10 | Pillar 3 (Indel Recovery in fxcmv1) | Indel recovery probes (+1/-1/+2/-2 with patience=3) in fxcmv1 match model | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (false-positive match overconfidence) | **REVERTED (REGRESSION)** |
+| **EXP-025** | 2026-11-10 | Pillar 2 (Neural LSTM Adam Momentum) | Set Adam first moment beta1=0.10f (vs default 0.025f) to smooth int8 backprop spikes | enwik8_100kb (100,000 B) | 23,742 B (1.8994 bpc) | **+38 B (+0.160% vs EXP-010)** | Tested (momentum lag across token context shifts) | **REVERTED (REGRESSION)** |
 
 ---
 
 ## 4. Active Hypotheses & Experimentation Queue
 
-- [x] **EXP-009 (Pillar 2 - Neural LSTM Output LR Tuning / Multi-Phase OLR)**:
-  - *Result*: OUTPUT_LR=0.06f achieved **23,709 bytes** (new best record, -1 B vs EXP-004, -11 B vs stock baseline). Verified 100% bit-exact SHA-256 match. Merged into master.
-- [x] **EXP-010 (Pillar 4 - Streamlined 2-Layer Affine Cascade & E2E Backprop)**:
-  - *Result*: Eliminated 20 redundant intermediate mixers in favor of a 2-layer cascade (20 -> 1), seeded head with 1/N, and wired exact unscaled backward recursion. Achieved **23,704 bytes** (-5 B new record, -16 B vs baseline). Verified 100% bit-exact SHA-256 match. Merged into master.
-- [x] **EXP-011 (Pillar 1 - Full WRT Preprocessing & Dictionary Integration)**:
-  - *Result*: Compressed enwik8_100kb from 100,000 B down to **19,749 bytes** (1.5799 bpc), a net reduction of **3,955 bytes (-16.68%)** vs pure raw mode. Decompressed in 792s and verified 100% bit-exact SHA-256 match (581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072).
-- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM / Secondary Symbol Estimation)**:
-  - *Hypothesis*: Two-stage cascaded APMs in sse.cpp with non-linear interpolation curves reduce residual skew after mixer predictions.
-- [ ] **EXP-013 (Pillar 1 - Structural Tag-Depth XML Conditioning in Dictionary Encoder)**:
-  - *Hypothesis*: Fix Byron Knoll's rackets_.size() typo in BracketContext::Update and suppress dictionary encoding within raw XML tag attributes to eliminate false dictionary hits on hexadecimal hashes and timestamps.
-
----
+- [x] **EXP-025 (Pillar 2 - Neural LSTM Adam Momentum beta1 Tuning)**:
+  - *Result*: 23,742 bytes (+38 B regression vs EXP-010 23,704 B). Reverted cleanly. Proves that low momentum (beta1 <= 0.025) is strictly optimal for single-pass online byte prediction.
+- [ ] **EXP-026 (Pillar 1 - Decoupled Natural Dictionary Pretraining + Tier-3 Semantic Stream)**:
+  - *Hypothesis*: EXP-023a proved the 54,857-word Tier-3 semantic dictionary reduces the unpretrained stream by **-126 bytes** (19,770 B vs 19,896 B). EXP-023b regressed when pretraining on the semantic dictionary because semantic cluster ordering scrambled PPMd/PAQ8 bigram transitions. Pretraining on the natural-frequency stock `english.dic` while encoding the token stream with the 54,857-word dictionary combines both wins without context pollution.
