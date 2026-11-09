@@ -62,6 +62,7 @@
 | **EXP-007** | 2026-11-09 | Pillar 4 (Mixer Backprop) | Exact End-to-End Cascade Gradient (`E2EGrad`) across 3-layer mixer | `enwik8_100kb` (100,000 B) | 23,981 B (1.9185 bpc) | **+271 B (+1.143% vs EXP-004)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-008** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online Neural LSTM Adaptation with Decoupled Warmup (`LSTM_ALPHA_CAP_ONLY`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
 | **EXP-009** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online LSTM Output Projection SGD Learning Rate tuned to `0.06f` (vs stock `0.03f`) | `enwik8_100kb` (100,000 B) | 23,709 B (1.8967 bpc) | **-1 B (-0.004% vs EXP-004, -11 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
+| **EXP-010** | 2026-11-09 | Pillar 4 (Mixer Topology) | Streamlined 2-layer affine cascade (20 base -> 1 head) + exact unscaled `E2EGrad` backpropagation | `enwik8_100kb` (100,000 B) | 23,704 B (1.8963 bpc) | **-5 B (-0.021% vs EXP-009, -16 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 
 ---
 
@@ -69,9 +70,11 @@
 
 - [x] **EXP-009 (Pillar 2 - Neural LSTM Output LR Tuning / Multi-Phase OLR)**:
   - *Result*: `OUTPUT_LR=0.06f` achieved **23,709 bytes** (new best record, -1 B vs EXP-004, -11 B vs stock baseline). Verified 100% bit-exact SHA-256 match. Merged into `master`.
-- [ ] **EXP-010 (Pillar 4 - Streamlined 2-Layer Affine Cascade & E2E Backprop)**:
-  - *Hypothesis*: Byron Knoll's 3-layer mixer (20 -> 20 -> 1) dilutes gradients during backpropagation. Replacing it with `ex-girlfriend`'s streamlined 2-layer cascade (24 base mixers -> 1 head mixer) enables stable, unscaled end-to-end backpropagation directly into base model weights.
+- [x] **EXP-010 (Pillar 4 - Streamlined 2-Layer Affine Cascade & E2E Backprop)**:
+  - *Result*: Eliminated 20 redundant intermediate mixers in favor of a 2-layer cascade ($20 \rightarrow 1$), seeded head with $1/N$, and wired exact unscaled backward recursion ($g_{final} \cdot \gamma_j$). Achieved **23,704 bytes** (−5 B new record, −16 B vs baseline). Verified 100% bit-exact SHA-256 match. Merged into `master`.
 - [ ] **EXP-011 (Pillar 1 - Preprocessing & Structural Tag-Depth Conditioning)**:
+  - *Hypothesis*: Conditioning the preprocessor's word tokenization and dictionary derivation on Wikipedia XML tag-depth will eliminate redundant dictionary lookups on metadata hashes, dates, and non-prose tokens.
+- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM)**:
   - *Hypothesis*: Conditioning the preprocessor's word tokenization and dictionary derivation on Wikipedia XML tag-depth will eliminate redundant dictionary lookups on metadata hashes, dates, and non-prose tokens.
 - [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM)**:
   - *Hypothesis*: Two-stage cascaded APMs with non-linear interpolation curves reduce residual skew after mixer predictions.
