@@ -55,6 +55,7 @@
 | **EXP-000** | 2026-11-08 | SOTA Ensemble Baseline | Pinned baseline measurement of full ensemble `cmix v21` with AVX2 mixer, PPMd(25, 2048), PAQ8(9), match, grammar | `enwik8_100kb` (100,000 B) | 23,720 B (1.8976 bpc) | Reference | SHA-256 Bit-Exact Pass | **BASELINE CONFIRMED** |
 | **EXP-001** | 2026-11-09 | Pillar 4 (AVX2 Mixer) | Per-Row Learning Rate Adaptation (PRL) to prevent global step decay from freezing rare/domain-switch contexts | `enwik8_100kb` (100,000 B) | 23,715 B (1.8972 bpc) | **-5 B (-0.021%)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-002** | 2026-11-09 | Pillar 4 (Layer Gain) | Hierarchical Layer Gain Modulation (scaling L0 by 1.30x, L1 by 0.75x, L2 by 0.65x) | `enwik8_100kb` (100,000 B) | 23,722 B (1.8978 bpc) | **+7 B (+0.029%)** | Reverted cleanly | **REVERTED (REGRESSION)** |
+| **EXP-003** | 2026-11-09 | Pillar 4 (Decay Schedule) | Full discrete piecewise schedule (1.0 -> 0.7 -> 0.3 -> 0.1) & disabled L2 weight decay | `enwik8_100kb` (100,000 B) | 23,732 B (1.8986 bpc) | **+17 B (+0.072%)** | Reverted cleanly | **REVERTED (REGRESSION)** |
 
 ---
 
