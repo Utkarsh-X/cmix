@@ -66,6 +66,7 @@
 | **EXP-011** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | Full WRT Preprocessing (english.dic) with Pretraining & Token Stream Compression | enwik8_100kb (100,000 B) | 19,749 B (1.5799 bpc) | **-3,955 B (-16.68% vs EXP-010, -3,971 B vs EXP-000)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (PILLAR 1)** |
 | **EXP-012** | 2026-11-09 | Pillar 3 (Bracket Context) | Bracket stack limit bound enforcement (ctive_.size() > stack_limit_) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-013** | 2026-11-09 | Pillar 5 (SSE / APM) | Secondary Symbol Estimation adaptation rate increase (wrB=140/165 vs 106/127) | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
+| **EXP-014** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | XML entity compaction (&amp;, &lt;, &gt;, &quot;) with 100% invertible control escapes | enwik8_100kb (100,000 B) | 19,896 B (1.5916 bpc) | **-18 B (-0.090% vs EXP-011, -370 B preproc)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (MERGED)** |
 
 ---
 
