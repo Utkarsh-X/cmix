@@ -68,6 +68,7 @@
 | **EXP-013** | 2026-11-09 | Pillar 5 (SSE / APM) | Secondary Symbol Estimation adaptation rate increase (wrB=140/165 vs 106/127) | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-014** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | XML entity compaction (&amp;, &lt;, &gt;, &quot;) with 100% invertible control escapes | enwik8_100kb (100,000 B) | 19,896 B (1.5916 bpc) | **-18 B (-0.090% vs EXP-011, -370 B preproc)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (MERGED)** |
 | **EXP-015** | 2026-11-09 | Pillar 1 (Wikitext Link Compaction) | Remap [[ and ]] to binary control tokens (0x04/0x05) | enwik8_100kb (100,000 B) | 20,042 B (1.6033 bpc) | **+146 B (+0.734% vs EXP-014, -1,368 B preproc)** | Tested (regression) | **REVERTED (REGRESSION)** |
+| **EXP-016** | 2026-11-09 | Pillar 4 (Head Mixer LR) | Increase head mixer learning rate from 0.0003 to 0.0006 | enwik8_100kb (100,000 B) | 23,731 B (1.8985 bpc) | **+27 B (+0.114% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 
 ---
 
