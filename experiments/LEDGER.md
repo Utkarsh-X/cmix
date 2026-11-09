@@ -64,6 +64,7 @@
 | **EXP-009** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online LSTM Output Projection SGD Learning Rate tuned to `0.06f` (vs stock `0.03f`) | `enwik8_100kb` (100,000 B) | 23,709 B (1.8967 bpc) | **-1 B (-0.004% vs EXP-004, -11 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-010** | 2026-11-09 | Pillar 4 (Mixer Topology) | Streamlined 2-layer affine cascade (20 base -> 1 head) + exact unscaled `E2EGrad` backpropagation | `enwik8_100kb` (100,000 B) | 23,704 B (1.8963 bpc) | **-5 B (-0.021% vs EXP-009, -16 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-011** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | Full WRT Preprocessing (english.dic) with Pretraining & Token Stream Compression | enwik8_100kb (100,000 B) | 19,749 B (1.5799 bpc) | **-3,955 B (-16.68% vs EXP-010, -3,971 B vs EXP-000)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (PILLAR 1)** |
+| **EXP-012** | 2026-11-09 | Pillar 3 (Bracket Context) | Bracket stack limit bound enforcement (ctive_.size() > stack_limit_) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 
 ---
 
