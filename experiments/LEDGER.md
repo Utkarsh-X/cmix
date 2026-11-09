@@ -58,6 +58,7 @@
 | **EXP-003** | 2026-11-09 | Pillar 4 (Decay Schedule) | Full discrete piecewise schedule (1.0 -> 0.7 -> 0.3 -> 0.1) & disabled L2 weight decay | `enwik8_100kb` (100,000 B) | 23,732 B (1.8986 bpc) | **+17 B (+0.072%)** | Reverted cleanly | **REVERTED (REGRESSION)** |
 | **EXP-004** | 2026-11-09 | Pillar 5 (SSE / APM) | Pruned SSE context history width to 4-bit (42 MiB) for 8x faster adaptation density (`s6`/`s7`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **-5 B (-0.021% vs EXP-001, -10 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-005** | 2026-11-09 | Pillar 4 (Mixer Seeding) | Uniform consensus weight initialization (w_i = 1/N) on final layer mixer | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
+| **EXP-006** | 2026-11-09 | Pillar 3 (Match Channels) | Mid-order match channels ({3, 6}, {5, 5}) to bridge the order 2 -> 7 gap | `enwik8_100kb` (100,000 B) | 23,712 B (1.8970 bpc) | **+2 B (+0.008% vs EXP-004)** | Tested (regression) | **REVERTED (REGRESSION)** |
 
 ---
 
