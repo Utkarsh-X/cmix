@@ -81,12 +81,16 @@
 | **EXP-024** | 2026-11-10 | Pillar 3 (Indel Recovery in fxcmv1) | Indel recovery probes (+1/-1/+2/-2 with patience=3) in fxcmv1 match model | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (false-positive match overconfidence) | **REVERTED (REGRESSION)** |
 | **EXP-025** | 2026-11-10 | Pillar 2 (Neural LSTM Adam Momentum) | Set Adam first moment beta1=0.10f (vs default 0.025f) to smooth int8 backprop spikes | enwik8_100kb (100,000 B) | 23,742 B (1.8994 bpc) | **+38 B (+0.160% vs EXP-010)** | Tested (momentum lag across token context shifts) | **REVERTED (REGRESSION)** |
 | **EXP-026** | 2026-11-10 | Pillar 1/3 (Exclude PAQ8 from Pretrain) | Exclude PAQ8 from dictionary pretraining to eliminate artificial dictionary n-gram pollution | enwik8_100kb (100,000 B) | 19,748 B (1.5798 bpc) | **+8 B (+0.040% vs EXP-018)** | Tested (PAQ8 benefits from word letter n-gram warmup) | **REVERTED (REGRESSION)** |
+| **EXP-027** | 2026-11-10 | Pillar 5 (SSE / APM) | Prune SSE mix1 context history ffl from 8-bit to 4-bit (matching sm6/sm7) | enwik8_100kb (100,000 B) | 23,742 B (1.8994 bpc) | **+38 B (+0.160% vs EXP-010)** | Tested (8-bit flag history essential for prose vs markup) | **REVERTED (REGRESSION)** |
+| **EXP-028** | 2026-11-10 | Pillar 3 (W3 fxcmv1 BigTab) | Double ContextMap2 table capacity (PORT_BIGTAB_CM3 W3, m=m1*4 vs m1*2) | enwik8_100kb (100,000 B) | 23,704 B (1.8963 bpc) | **0 B (neutral on 100k, 0 collisions at 2M buckets)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **PRESERVED IN BRANCH (exp/028-fxcm-bigtab)** |
+| **EXP-029** | 2026-11-10 | Pillar 1 (Capped Frequency Pretraining) | Cap pretraining to 3,920 Tier 1+2 frequency words (29.8 KB) to skip alphabetical dictionary tail | enwik8_100kb (100,000 B) | 19,760 B (1.5808 bpc) | **+20 B (+0.101% vs EXP-018, -136 B vs EXP-014)** | Tested (full dictionary letter n-grams benefit PAQ8/PPMd) | **REVERTED (REGRESSION)** |
+| **EXP-030** | 2026-11-10 | Pillar 3 (Power-Stretch Logit Calibration) | Port SOTA power-stretch logit calibration (stretch_k075, k=0.75) from ex-girlfriend 1.0 into ContextMap st1 tables | enwik8_100kb (100,000 B) | 23,704 B raw / 19,743 B synergy | **0 B raw / +3 B synergy vs EXP-018** | Tested (standard logit stretch remains sharper on early warmup) | **REVERTED (REGRESSION)** |
 
 ---
 
 ## 4. Active Hypotheses & Experimentation Queue
 
-- [x] **EXP-026 (Pillar 1/3 - Exclude PAQ8 from Dictionary Pretraining)**:
-  - *Result*: 19,748 bytes (+8 B regression vs EXP-018 19,740 B). Pretraining was 2x faster, but PAQ8 benefits slightly from letter transition warmup in the stock dictionary. Reverted cleanly.
-- [ ] **EXP-027 (Pillar 3 - Word Recency Dynamic LR in fxcmv1)**:
-  - *Hypothesis*: In `research/cmix/src/models/fxcmv1.cpp`, word models predict upcoming words based on recency. Tuning the learning rate and hash table capacity for high-frequency word contexts directly improves unigram/bigram cross-entropy on English text.
+- [x] **EXP-029 (Pillar 1 - Capped Frequency Pretraining)**:
+  - *Result*: 19,760 bytes (+20 B regression vs EXP-018 19,740 B). Capping pretraining to 3,920 words sped up warmup by 14x (25s vs 350s) and captured 136 B of the 156 B pretraining dividend, but the full 411 KB dictionary provides an essential 20 bytes of rare letter n-gram priming for PAQ8 and PPMd. Cleanly reverted.
+- [x] **EXP-030 (Pillar 3 - Power-Stretch Logit Calibration)**:
+  - *Result*: 23,704 B raw (0 B delta vs EXP-010) / 19,743 B synergy (+3 B regression vs EXP-018). Power-stretch logit calibration ($k=0.75$) slightly dampened logit saturation on high-confidence predictions during early online mixer adaptation. Cleanly reverted.
