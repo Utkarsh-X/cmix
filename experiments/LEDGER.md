@@ -57,6 +57,7 @@
 | **EXP-002** | 2026-11-09 | Pillar 4 (Layer Gain) | Hierarchical Layer Gain Modulation (scaling L0 by 1.30x, L1 by 0.75x, L2 by 0.65x) | `enwik8_100kb` (100,000 B) | 23,722 B (1.8978 bpc) | **+7 B (+0.029%)** | Reverted cleanly | **REVERTED (REGRESSION)** |
 | **EXP-003** | 2026-11-09 | Pillar 4 (Decay Schedule) | Full discrete piecewise schedule (1.0 -> 0.7 -> 0.3 -> 0.1) & disabled L2 weight decay | `enwik8_100kb` (100,000 B) | 23,732 B (1.8986 bpc) | **+17 B (+0.072%)** | Reverted cleanly | **REVERTED (REGRESSION)** |
 | **EXP-004** | 2026-11-09 | Pillar 5 (SSE / APM) | Pruned SSE context history width to 4-bit (42 MiB) for 8x faster adaptation density (`s6`/`s7`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **-5 B (-0.021% vs EXP-001, -10 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
+| **EXP-005** | 2026-11-09 | Pillar 4 (Mixer Seeding) | Uniform consensus weight initialization (w_i = 1/N) on final layer mixer | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
 
 ---
 
