@@ -59,18 +59,20 @@
 | **EXP-004** | 2026-11-09 | Pillar 5 (SSE / APM) | Pruned SSE context history width to 4-bit (42 MiB) for 8x faster adaptation density (`s6`/`s7`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **-5 B (-0.021% vs EXP-001, -10 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-005** | 2026-11-09 | Pillar 4 (Mixer Seeding) | Uniform consensus weight initialization (w_i = 1/N) on final layer mixer | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
 | **EXP-006** | 2026-11-09 | Pillar 3 (Match Channels) | Mid-order match channels ({3, 6}, {5, 5}) to bridge the order 2 -> 7 gap | `enwik8_100kb` (100,000 B) | 23,712 B (1.8970 bpc) | **+2 B (+0.008% vs EXP-004)** | Tested (regression) | **REVERTED (REGRESSION)** |
+| **EXP-007** | 2026-11-09 | Pillar 4 (Mixer Backprop) | Exact End-to-End Cascade Gradient (`E2EGrad`) across 3-layer mixer | `enwik8_100kb` (100,000 B) | 23,981 B (1.9185 bpc) | **+271 B (+1.143% vs EXP-004)** | Tested (regression) | **REVERTED (REGRESSION)** |
+| **EXP-008** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online Neural LSTM Adaptation with Decoupled Warmup (`LSTM_ALPHA_CAP_ONLY`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
 
 ---
 
 ## 4. Active Hypotheses & Experimentation Queue
 
-- [ ] **EXP-001 (Pillar 2 - Neural Fast-Weights)**:
-  - *Hypothesis*: Can the learning schedule $\kappa_t = 0.0015 + 0.0045 / (1 + t/8000)$ and per-feature squared-activation momentum decay ($0.999 / 0.001$) be dynamically adapted via online reinforcement learning based on local prediction loss?
-- [ ] **EXP-002 (Pillar 4 - Multi-Scale Mixer)**:
-  - *Hypothesis*: The static model grouping in the AVX2 dot-product mixer uses uniform learning rate decay. Modulating learning rates dynamically per context order will reduce log-loss on high-entropy vocabulary switches.
-- [ ] **EXP-003 (Pillar 1 - Preprocessing & Metadata Grammar)**:
-  - *Hypothesis*: Wikipedia XML tags have strict hierarchical nesting. Conditioning the preprocessor's word tokenization on tag depth will eliminate redundant dictionary lookups inside raw markup.
-- [ ] **EXP-004 (Pillar 5 - APM / Secondary Symbol Estimation)**:
+- [ ] **EXP-009 (Pillar 2 - Neural LSTM Output LR Tuning / Multi-Phase OLR)**:
+  - *Hypothesis*: The 200-cell LSTM output projection layer runs plain SGD with static `lr = 0.03`. Tuning output projection learning rate (testing `0.06` vs `0.015`) optimizes how rapidly recurrent representations translate to vocabulary probability adjustments without noise instability.
+- [ ] **EXP-010 (Pillar 4 - Streamlined 2-Layer Affine Cascade & E2E Backprop)**:
+  - *Hypothesis*: Byron Knoll's 3-layer mixer (20 -> 20 -> 1) dilutes gradients during backpropagation. Replacing it with `ex-girlfriend`'s streamlined 2-layer cascade (24 base mixers -> 1 head mixer) enables stable, unscaled end-to-end backpropagation directly into base model weights.
+- [ ] **EXP-011 (Pillar 1 - Preprocessing & Structural Tag-Depth Conditioning)**:
+  - *Hypothesis*: Conditioning the preprocessor's word tokenization and dictionary derivation on Wikipedia XML tag-depth will eliminate redundant dictionary lookups on metadata hashes, dates, and non-prose tokens.
+- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM)**:
   - *Hypothesis*: Two-stage cascaded APMs with non-linear interpolation curves reduce residual skew after mixer predictions.
 
 ---
