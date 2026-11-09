@@ -75,6 +75,10 @@
 | **EXP-019** | 2026-11-09 | Pillar 3 (Bracket Persistence) | Suppress bracket pop on distance_limit overflow (clamping distance to distance_limit-1) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-020** | 2026-11-09 | Pillar 4 (Domain-Gated Head) | Gated 2-context Head Mixer (ASCII vs WRT tokens) with dynamic consensus seeding | enwik8_100kb (100,000 B) | 19,767 B (1.5813 bpc) | **+27 B (+0.136% vs EXP-018)** | Tested (step starvation) | **REVERTED (REGRESSION)** |
 | **EXP-021** | 2026-11-09 | Pillar 2 (Neural LSTM Layer 2 Scaling) | Scale Layer 2 LR by 0.75x (LSTM_LR_SCALE_L2=0.75f) | enwik8_100kb (100,000 B) | 23,739 B (1.8991 bpc) | **+35 B (+0.148% vs EXP-010)** | Tested (slower upper convergence) | **REVERTED (REGRESSION)** |
+| **EXP-022** | 2026-11-10 | Pillar 1 (Tier-1 Structural Tag Promotion) | Swap 10 dominant Wikipedia XML tags into Tier 1 single-byte tier in `english.dic` | enwik8_100kb (100,000 B) | 19,910 B (1.5928 bpc) | **+14 B (+0.070% vs EXP-014, -421 B preproc)** | Tested (Markov transition corruption) | **REVERTED (REGRESSION)** |
+| **EXP-023a** | 2026-11-10 | Pillar 1 (Tier-3 Semantic Dictionary) | 54,857-word Tier-3 semantic dictionary (preserving Tier 1/2 English syntax) on unpretrained stream | enwik8_100kb (100,000 B) | 19,770 B (1.5816 bpc) | **-126 B (-0.633% vs EXP-014, -118 B preproc)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (PILLAR 1)** |
+| **EXP-023b** | 2026-11-10 | Pillar 1 (Tier-3 Dictionary Pretraining) | Full pretraining on 520 KB semantic-clustered dictionary | enwik8_100kb (100,000 B) | 19,973 B (1.5978 bpc) | **+233 B (+1.180% vs EXP-018)** | Tested (PPMd/PAQ8 context tree pollution) | **REVERTED (REGRESSION)** |
+| **EXP-024** | 2026-11-10 | Pillar 3 (Indel Recovery in fxcmv1) | Indel recovery probes (+1/-1/+2/-2 with patience=3) in fxcmv1 match model | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (false-positive match overconfidence) | **REVERTED (REGRESSION)** |
 
 ---
 
