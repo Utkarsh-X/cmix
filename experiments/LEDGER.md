@@ -74,6 +74,7 @@
 | **EXP-018** | 2026-11-09 | Synergistic Ensemble (P1+P2+P4+P5) | Full Synergy Pipeline: Streamlined 2-Layer Cascade + PRL + 4-bit SSE + XML Entity Compaction + Dictionary Pretraining | enwik8_100kb (100,000 B) | 19,740 B (1.5792 bpc) | **-9 B (-0.046% vs EXP-011, -3,980 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 | **EXP-019** | 2026-11-09 | Pillar 3 (Bracket Persistence) | Suppress bracket pop on distance_limit overflow (clamping distance to distance_limit-1) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-020** | 2026-11-09 | Pillar 4 (Domain-Gated Head) | Gated 2-context Head Mixer (ASCII vs WRT tokens) with dynamic consensus seeding | enwik8_100kb (100,000 B) | 19,767 B (1.5813 bpc) | **+27 B (+0.136% vs EXP-018)** | Tested (step starvation) | **REVERTED (REGRESSION)** |
+| **EXP-021** | 2026-11-09 | Pillar 2 (Neural LSTM Layer 2 Scaling) | Scale Layer 2 LR by 0.75x (LSTM_LR_SCALE_L2=0.75f) | enwik8_100kb (100,000 B) | 23,739 B (1.8991 bpc) | **+35 B (+0.148% vs EXP-010)** | Tested (slower upper convergence) | **REVERTED (REGRESSION)** |
 
 ---
 
