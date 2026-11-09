@@ -63,20 +63,21 @@
 | **EXP-008** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online Neural LSTM Adaptation with Decoupled Warmup (`LSTM_ALPHA_CAP_ONLY`) | `enwik8_100kb` (100,000 B) | 23,710 B (1.8968 bpc) | **0 B vs EXP-004 (-10 B vs EXP-000)** | Tested (neutral) | **REVERTED (NEUTRAL)** |
 | **EXP-009** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online LSTM Output Projection SGD Learning Rate tuned to `0.06f` (vs stock `0.03f`) | `enwik8_100kb` (100,000 B) | 23,709 B (1.8967 bpc) | **-1 B (-0.004% vs EXP-004, -11 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
 | **EXP-010** | 2026-11-09 | Pillar 4 (Mixer Topology) | Streamlined 2-layer affine cascade (20 base -> 1 head) + exact unscaled `E2EGrad` backpropagation | `enwik8_100kb` (100,000 B) | 23,704 B (1.8963 bpc) | **-5 B (-0.021% vs EXP-009, -16 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
+| **EXP-011** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | Full WRT Preprocessing (english.dic) with Pretraining & Token Stream Compression | enwik8_100kb (100,000 B) | 19,749 B (1.5799 bpc) | **-3,955 B (-16.68% vs EXP-010, -3,971 B vs EXP-000)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED WIN (PILLAR 1)** |
 
 ---
 
 ## 4. Active Hypotheses & Experimentation Queue
 
 - [x] **EXP-009 (Pillar 2 - Neural LSTM Output LR Tuning / Multi-Phase OLR)**:
-  - *Result*: `OUTPUT_LR=0.06f` achieved **23,709 bytes** (new best record, -1 B vs EXP-004, -11 B vs stock baseline). Verified 100% bit-exact SHA-256 match. Merged into `master`.
+  - *Result*: OUTPUT_LR=0.06f achieved **23,709 bytes** (new best record, -1 B vs EXP-004, -11 B vs stock baseline). Verified 100% bit-exact SHA-256 match. Merged into master.
 - [x] **EXP-010 (Pillar 4 - Streamlined 2-Layer Affine Cascade & E2E Backprop)**:
-  - *Result*: Eliminated 20 redundant intermediate mixers in favor of a 2-layer cascade ($20 \rightarrow 1$), seeded head with $1/N$, and wired exact unscaled backward recursion ($g_{final} \cdot \gamma_j$). Achieved **23,704 bytes** (−5 B new record, −16 B vs baseline). Verified 100% bit-exact SHA-256 match. Merged into `master`.
-- [ ] **EXP-011 (Pillar 1 - Preprocessing & Structural Tag-Depth Conditioning)**:
-  - *Hypothesis*: Conditioning the preprocessor's word tokenization and dictionary derivation on Wikipedia XML tag-depth will eliminate redundant dictionary lookups on metadata hashes, dates, and non-prose tokens.
-- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM)**:
-  - *Hypothesis*: Conditioning the preprocessor's word tokenization and dictionary derivation on Wikipedia XML tag-depth will eliminate redundant dictionary lookups on metadata hashes, dates, and non-prose tokens.
-- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM)**:
-  - *Hypothesis*: Two-stage cascaded APMs with non-linear interpolation curves reduce residual skew after mixer predictions.
+  - *Result*: Eliminated 20 redundant intermediate mixers in favor of a 2-layer cascade (20 -> 1), seeded head with 1/N, and wired exact unscaled backward recursion. Achieved **23,704 bytes** (-5 B new record, -16 B vs baseline). Verified 100% bit-exact SHA-256 match. Merged into master.
+- [x] **EXP-011 (Pillar 1 - Full WRT Preprocessing & Dictionary Integration)**:
+  - *Result*: Compressed enwik8_100kb from 100,000 B down to **19,749 bytes** (1.5799 bpc), a net reduction of **3,955 bytes (-16.68%)** vs pure raw mode. Decompressed in 792s and verified 100% bit-exact SHA-256 match (581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072).
+- [ ] **EXP-012 (Pillar 5 - Non-Linear 2-Stage Cascaded APM / Secondary Symbol Estimation)**:
+  - *Hypothesis*: Two-stage cascaded APMs in sse.cpp with non-linear interpolation curves reduce residual skew after mixer predictions.
+- [ ] **EXP-013 (Pillar 1 - Structural Tag-Depth XML Conditioning in Dictionary Encoder)**:
+  - *Hypothesis*: Fix Byron Knoll's rackets_.size() typo in BracketContext::Update and suppress dictionary encoding within raw XML tag attributes to eliminate false dictionary hits on hexadecimal hashes and timestamps.
 
 ---
