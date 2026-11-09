@@ -1,0 +1,71 @@
+# World-Record Compression Engineering Ledger
+
+## 1. Overview & Framework
+- **Goal**: Chase the pure-ratio world record on the Large Text Compression Benchmark (LTCB) / Hutter Prize (`enwik8` / `enwik9`).
+- **Baseline Foundation**: The reigning #1 world champion **`ex-girlfriend 1.0`** (91.77 MB on enwik9) and its core **`cmix-neif 1.0` / `cmix v21`**.
+- **Rule of Work**:
+  1. No toy rewrites in isolation. We operate directly on real SOTA components.
+  2. Every change is an explicit hypothesis with a tracked experiment ID.
+  3. No speculation: every experiment must record exact byte deltas on standard fixtures (`enwik8_1mb`, `12mb_metadata_fixture`, `enwik8_10mb`).
+  4. 100% bit-exact lossless invertibility verification is mandatory for every trial.
+
+---
+
+## 2. Component Architecture Map (The 5 Dismantling Pillars)
+
+```
+                       ┌──────────────────────────────────────────────┐
+                       │   Raw Input Stream (enwik8 / enwik9 text)    │
+                       └──────────────────────┬───────────────────────┘
+                                              │
+                      ┌───────────────────────▼────────────────────────┐
+                      │ Pillar 1: Preprocessor & Metadata Transform   │
+                      │ (Dict, Article-Reorder, E1 Page-ID, E3b Time) │
+                      └───────────────────────┬────────────────────────┘
+                                              │
+                   ┌──────────────────────────┴──────────────────────────┐
+                   │                                                     │
+┌──────────────────▼───────────────────┐             ┌───────────────────▼───────────────────┐
+│ Pillar 2: Online Neural Fast-Weights │             │ Pillar 3: Classical Context Ensemble  │
+│ (Quantized Transformer MLP Blocks    │             │ (PPMd, FXCMv1, PAQ8, Long Match,      │
+│  with Online Residual ΔW updates)    │             │  Bracket, Indirect, Word Recency)     │
+└──────────────────┬───────────────────┘             └───────────────────┬───────────────────┘
+                   │                                                     │
+                   └──────────────────────────┬──────────────────────────┘
+                                              │
+                      ┌───────────────────────▼────────────────────────┐
+                      │ Pillar 4: AVX2 Logistic Regression Mixer      │
+                      │ (Fixed-point Dot Product + Online SGD Rates)   │
+                      └───────────────────────┬────────────────────────┘
+                                              │
+                      ┌───────────────────────▼────────────────────────┐
+                      │ Pillar 5: Secondary Symbol Estimation (APM/SSE)│
+                      │ & Carry-Free Arithmetic Range Coder            │
+                      └───────────────────────┬────────────────────────┘
+                                              │
+                                   [ Final Compressed Bitstream ]
+```
+
+---
+
+## 3. Experiment Ledger
+
+| Exp ID | Date | Target Pillar | Hypothesis / Modification | Fixture | Compressed Bytes | Delta vs Control | Verified? | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-000** | 2026-11-08 | SOTA Ensemble Baseline | Pinned baseline measurement of full ensemble `cmix v21` with AVX2 mixer, PPMd(25, 2048), PAQ8(9), match, grammar | `enwik8_100kb` (100,000 B) | 23,720 B (1.8976 bpc) | Reference | SHA-256 Bit-Exact Pass | **BASELINE CONFIRMED** |
+| **EXP-001** | 2026-11-09 | Pillar 4 (AVX2 Mixer) | Per-Row Learning Rate Adaptation (PRL) to prevent global step decay from freezing rare/domain-switch contexts | `enwik8_100kb` (100,000 B) | 23,715 B (1.8972 bpc) | **-5 B (-0.021%)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED WIN (MERGED)** |
+
+---
+
+## 4. Active Hypotheses & Experimentation Queue
+
+- [ ] **EXP-001 (Pillar 2 - Neural Fast-Weights)**:
+  - *Hypothesis*: Can the learning schedule $\kappa_t = 0.0015 + 0.0045 / (1 + t/8000)$ and per-feature squared-activation momentum decay ($0.999 / 0.001$) be dynamically adapted via online reinforcement learning based on local prediction loss?
+- [ ] **EXP-002 (Pillar 4 - Multi-Scale Mixer)**:
+  - *Hypothesis*: The static model grouping in the AVX2 dot-product mixer uses uniform learning rate decay. Modulating learning rates dynamically per context order will reduce log-loss on high-entropy vocabulary switches.
+- [ ] **EXP-003 (Pillar 1 - Preprocessing & Metadata Grammar)**:
+  - *Hypothesis*: Wikipedia XML tags have strict hierarchical nesting. Conditioning the preprocessor's word tokenization on tag depth will eliminate redundant dictionary lookups inside raw markup.
+- [ ] **EXP-004 (Pillar 5 - APM / Secondary Symbol Estimation)**:
+  - *Hypothesis*: Two-stage cascaded APMs with non-linear interpolation curves reduce residual skew after mixer predictions.
+
+---
