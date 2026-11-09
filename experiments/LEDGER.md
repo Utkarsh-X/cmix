@@ -80,12 +80,13 @@
 | **EXP-023b** | 2026-11-10 | Pillar 1 (Tier-3 Dictionary Pretraining) | Full pretraining on 520 KB semantic-clustered dictionary | enwik8_100kb (100,000 B) | 19,973 B (1.5978 bpc) | **+233 B (+1.180% vs EXP-018)** | Tested (PPMd/PAQ8 context tree pollution) | **REVERTED (REGRESSION)** |
 | **EXP-024** | 2026-11-10 | Pillar 3 (Indel Recovery in fxcmv1) | Indel recovery probes (+1/-1/+2/-2 with patience=3) in fxcmv1 match model | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010)** | Tested (false-positive match overconfidence) | **REVERTED (REGRESSION)** |
 | **EXP-025** | 2026-11-10 | Pillar 2 (Neural LSTM Adam Momentum) | Set Adam first moment beta1=0.10f (vs default 0.025f) to smooth int8 backprop spikes | enwik8_100kb (100,000 B) | 23,742 B (1.8994 bpc) | **+38 B (+0.160% vs EXP-010)** | Tested (momentum lag across token context shifts) | **REVERTED (REGRESSION)** |
+| **EXP-026** | 2026-11-10 | Pillar 1/3 (Exclude PAQ8 from Pretrain) | Exclude PAQ8 from dictionary pretraining to eliminate artificial dictionary n-gram pollution | enwik8_100kb (100,000 B) | 19,748 B (1.5798 bpc) | **+8 B (+0.040% vs EXP-018)** | Tested (PAQ8 benefits from word letter n-gram warmup) | **REVERTED (REGRESSION)** |
 
 ---
 
 ## 4. Active Hypotheses & Experimentation Queue
 
-- [x] **EXP-025 (Pillar 2 - Neural LSTM Adam Momentum beta1 Tuning)**:
-  - *Result*: 23,742 bytes (+38 B regression vs EXP-010 23,704 B). Reverted cleanly. Proves that low momentum (beta1 <= 0.025) is strictly optimal for single-pass online byte prediction.
-- [ ] **EXP-026 (Pillar 1 - Decoupled Natural Dictionary Pretraining + Tier-3 Semantic Stream)**:
-  - *Hypothesis*: EXP-023a proved the 54,857-word Tier-3 semantic dictionary reduces the unpretrained stream by **-126 bytes** (19,770 B vs 19,896 B). EXP-023b regressed when pretraining on the semantic dictionary because semantic cluster ordering scrambled PPMd/PAQ8 bigram transitions. Pretraining on the natural-frequency stock `english.dic` while encoding the token stream with the 54,857-word dictionary combines both wins without context pollution.
+- [x] **EXP-026 (Pillar 1/3 - Exclude PAQ8 from Dictionary Pretraining)**:
+  - *Result*: 19,748 bytes (+8 B regression vs EXP-018 19,740 B). Pretraining was 2x faster, but PAQ8 benefits slightly from letter transition warmup in the stock dictionary. Reverted cleanly.
+- [ ] **EXP-027 (Pillar 3 - Word Recency Dynamic LR in fxcmv1)**:
+  - *Hypothesis*: In `research/cmix/src/models/fxcmv1.cpp`, word models predict upcoming words based on recency. Tuning the learning rate and hash table capacity for high-frequency word contexts directly improves unigram/bigram cross-entropy on English text.
