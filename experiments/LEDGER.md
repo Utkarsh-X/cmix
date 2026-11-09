@@ -72,6 +72,7 @@
 | **EXP-017** | 2026-11-09 | Pillar 4 (E2E Gradient Scaling) | Gradient scaling (S = 2.0) on base mixer backprop | enwik8_100kb (100,000 B) | 23,705 B (1.8964 bpc) | **+1 B (+0.004% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 | **EXP-018a** | 2026-11-09 | Pillar 1 (Space-Run Compaction) | Multibyte space-run compaction (2, 4, 6, 8 spaces to control tokens) | enwik8_100kb (100,000 B) | 19,905 B (1.5924 bpc) | **+9 B (+0.045% vs EXP-014)** | Tested (alphabet overhead) | **REVERTED (REGRESSION)** |
 | **EXP-018** | 2026-11-09 | Synergistic Ensemble (P1+P2+P4+P5) | Full Synergy Pipeline: Streamlined 2-Layer Cascade + PRL + 4-bit SSE + XML Entity Compaction + Dictionary Pretraining | enwik8_100kb (100,000 B) | 19,740 B (1.5792 bpc) | **-9 B (-0.046% vs EXP-011, -3,980 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
+| **EXP-019** | 2026-11-09 | Pillar 3 (Bracket Persistence) | Suppress bracket pop on distance_limit overflow (clamping distance to distance_limit-1) | enwik8_100kb (100,000 B) | 23,744 B (1.8995 bpc) | **+40 B (+0.169% vs EXP-010)** | Tested (regression) | **REVERTED (REGRESSION)** |
 
 ---
 
