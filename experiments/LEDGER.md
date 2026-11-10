@@ -86,6 +86,7 @@
 | **EXP-029** | 2026-11-10 | Pillar 1 (Capped Frequency Pretraining) | Cap pretraining to 3,920 Tier 1+2 frequency words (29.8 KB) to skip alphabetical dictionary tail | enwik8_100kb (100,000 B) | 19,760 B (1.5808 bpc) | **+20 B (+0.101% vs EXP-018, -136 B vs EXP-014)** | Tested (full dictionary letter n-grams benefit PAQ8/PPMd) | **REVERTED (REGRESSION)** |
 | **EXP-030** | 2026-11-10 | Pillar 3 (Power-Stretch Logit Calibration) | Port SOTA power-stretch logit calibration (stretch_k075, k=0.75) from ex-girlfriend 1.0 into ContextMap st1 tables | enwik8_100kb (100,000 B) | 23,704 B raw / 19,743 B synergy | **0 B raw / +3 B synergy vs EXP-018** | Tested (standard logit stretch remains sharper on early warmup) | **REVERTED (REGRESSION)** |
 | **EXP-031** | 2026-11-10 | Pillar 3 (GrammarMatch Channel) | Online parsing match model (piped links [[target|label]] + KMP title echo) | enwik8_100kb (100,000 B) | 23,741 B raw / 19,740 B synergy | **+37 B raw / 0 B synergy vs EXP-018** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **REVERTED (REGRESSION ON RAW)** |
+| **EXP-032** | 2026-11-10 | Pillar 1 (Metadata Preprocessor) | Wikipedia Page-ID delta residual encoding (`<id>delta</id>`) with streaming inverse decoder | enwik8_100kb (100,000 B) | 19,731 B (1.5785 bpc) | **-9 B (-0.046% vs EXP-018, -3,989 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 
 ---
 
@@ -97,6 +98,10 @@
   - *Result*: 23,704 B raw (0 B delta vs EXP-010) / 19,743 B synergy (+3 B regression vs EXP-018). Power-stretch logit calibration ($k=0.75$) slightly dampened logit saturation on high-confidence predictions during early online mixer adaptation. Cleanly reverted.
 - [x] **EXP-031 (Pillar 3 - GrammarMatch Channel)**:
   - *Result*: 23,741 B raw (+37 B regression vs EXP-010) / 19,740 B synergy (0 B delta vs EXP-018). SHA-256 bit-exact pass (`581BEE97...`). Un-gated model input into 20 layer-0 context mixers added weight dilution on early SGD warmup before grammar rules triggered. Cleanly reverted.
-- [ ] **EXP-032 (Pillar 1 - Wikipedia Metadata Page-ID Delta Residuals)**:
-  - *Hypothesis*: The single largest measured component win in world-record history is ex-girlfriend's E1/E3b metadata transform (−22,822 bytes on 12 MB). Implementing delta residual encoding for Wikipedia `<id>` and `<revision>` tags will massively compress XML structure without touching mixer weights.
-  - *Result*: 23,704 B raw (0 B delta vs EXP-010) / 19,743 B synergy (+3 B regression vs EXP-018). Power-stretch logit calibration ($k=0.75$) slightly dampened logit saturation on high-confidence predictions during early online mixer adaptation. Cleanly reverted.
+- [x] **EXP-032 (Pillar 1 - Wikipedia Metadata Page-ID Delta Residuals)**:
+  - *Hypothesis*: Wikipedia `<id>` tags immediately following `<title>...</title>` within `<page>` blocks represent strictly monotonic article IDs. Sequential delta residual encoding (`<id>delta</id>`) eliminates high-entropy multi-digit decimals, shrinking the preprocessed stream and eliminating Markov context pollution that breaks PAQ8/PPMd/LSTM tables.
+  - *Result*: **19,731 bytes** (1.5785 bpc, **-9 B win** vs EXP-018 record 19,740 B, **-3,989 B vs stock baseline**). Preprocessed stream size: 54,419 B (-15 B). Full lossless verification passed with 100% bit-exact SHA-256 match on both `enwik8_100kb` (`581BEE97...`) and `enwik8_1mb` (`369B6889...`, -288 B preproc). Fully merged into master.
+- [ ] **EXP-033 (Pillar 1 - ISO-8601 Timestamp Normalization Transform)**:
+  - *Hypothesis*: Wikipedia `<timestamp>YYYY-MM-DDTHH:MM:SSZ</timestamp>` (43 characters with tags) can be losslessly normalized into compact numeric sequences (`<timestamp>YYMMDDHHMMSS</timestamp>`), saving 8 raw bytes per revision record (~152 raw bytes on 100 KB, ~1,376 bytes on 1 MB, ~120 KB on 100 MB).
+- [ ] **EXP-034 (Pillar 3/4 - Adaptive Confidence Gating for Match/Grammar Channels)**:
+  - *Hypothesis*: Wire sparse match and grammar models directly into the head mixer through an adaptive confidence threshold gate instead of expanding all 20 base mixers in Layer 0, capturing high-precision link/title predictions without early weight dilution.
