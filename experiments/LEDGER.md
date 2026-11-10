@@ -88,6 +88,7 @@
 | **EXP-031** | 2026-11-10 | Pillar 3 (GrammarMatch Channel) | Online parsing match model (piped links [[target|label]] + KMP title echo) | enwik8_100kb (100,000 B) | 23,741 B raw / 19,740 B synergy | **+37 B raw / 0 B synergy vs EXP-018** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **REVERTED (REGRESSION ON RAW)** |
 | **EXP-032** | 2026-11-10 | Pillar 1 (Metadata Preprocessor) | Wikipedia Page-ID delta residual encoding (`<id>delta</id>`) with streaming inverse decoder | enwik8_100kb (100,000 B) | 19,731 B (1.5785 bpc) | **-9 B (-0.046% vs EXP-018, -3,989 B vs EXP-000)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 | **EXP-033** | 2026-11-10 | Pillar 1 (Timestamp Normalizer) | ISO-8601 Timestamp Normalization (`20YY-MM-DDTHH:MM:SSZ` -> `YYMMDDHHMMSS`) with streaming inverse decoder | enwik8_100kb (100,000 B) | 19,729 B (1.5783 bpc) | **-2 B (-0.010% vs EXP-032, -11 B vs EXP-018, -3,991 B vs stock baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
+| **EXP-034** | 2026-11-10 | Pillar 3 (Hyperbolic Match Prior) | Calibrate Match model prior table with hyperbolic curve $p(i) = 0.5 + 0.5 \cdot \frac{i}{i + 6}$ | enwik8_100kb (100,000 B) | 23,743 B (1.8994 bpc) | **+39 B (+0.165% vs EXP-010 raw control 23,704 B)** | Tested (overconfidence penalty on early match breaks) | **REVERTED (REGRESSION)** |
 
 ---
 
@@ -105,7 +106,8 @@
 - [x] **EXP-033 (Pillar 1 - ISO-8601 Timestamp Normalization Transform)**:
   - *Hypothesis*: Wikipedia `<timestamp>YYYY-MM-DDTHH:MM:SSZ</timestamp>` (43 characters with tags) can be losslessly normalized into compact numeric sequences (`<timestamp>YYMMDDHHMMSS</timestamp>`), saving 8 raw bytes per revision record (~152 raw bytes on 100 KB, ~1,376 bytes on 1 MB, ~120 KB on 100 MB).
   - *Result*: **19,729 bytes** (1.5783 bpc, **-2 B win** vs EXP-032 record 19,731 B, **-11 B win** vs EXP-018, **-3,991 B vs stock baseline**). Preprocessed stream size: 54,239 B (-180 B). Full lossless verification passed with 100% bit-exact SHA-256 match on both `enwik8_100kb` (`581BEE97...`) and `enwik8_1mb` (`369B6889...`, -1,437 B preproc). Fully merged into master.
-- [ ] **EXP-034 (Pillar 3/4 - Adaptive Confidence Gating for Match/Grammar Channels)**:
-  - *Hypothesis*: Wire sparse match and grammar models directly into the head mixer through an adaptive confidence threshold gate instead of expanding all 20 base mixers in Layer 0, capturing high-precision link/title predictions without early weight dilution.
-- [ ] **EXP-034 (Pillar 3/4 - Adaptive Confidence Gating for Match/Grammar Channels)**:
-  - *Hypothesis*: Wire sparse match and grammar models directly into the head mixer through an adaptive confidence threshold gate instead of expanding all 20 base mixers in Layer 0, capturing high-precision link/title predictions without early weight dilution.
+- [x] **EXP-034 (Pillar 3 - Hyperbolic Match Prior Calibration)**:
+  - *Hypothesis*: Replacing `Match::Match` linear prior ($0.5 + i/512$) with hyperbolic prior $p(i) = 0.5 + 0.5 \cdot \frac{i}{i + 6}$ will allow the mixer to immediately exploit match confidence without waiting for hundreds of online adaptation steps.
+  - *Result*: 23,743 bytes (+39 B regression vs EXP-010 23,704 B). While long matches ($L \ge 16$) have >98% bit accuracy, short matches ($L \le 4$) suffer ~40% branch terminations; overconfident priors on short matches inflicted severe logit penalties upon termination. Cleanly reverted.
+- [ ] **EXP-035 (Pillar 1 - Wikipedia Redundant Tag Normalizer)**:
+  - *Hypothesis*: In Wikipedia XML, structural boilerplate tags such as `<revision>\n      <id>...</id>` and `<contributor>\n        <username>...</username>` have fixed indentation spaces and repetitive namespace structures. Canonicalizing boilerplate whitespace between tags will reduce raw entropy without destroying character identities.
