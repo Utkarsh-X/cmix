@@ -85,6 +85,7 @@
 | **EXP-028** | 2026-11-10 | Pillar 3 (W3 fxcmv1 BigTab) | Double ContextMap2 table capacity (PORT_BIGTAB_CM3 W3, m=m1*4 vs m1*2) | enwik8_100kb (100,000 B) | 23,704 B (1.8963 bpc) | **0 B (neutral on 100k, 0 collisions at 2M buckets)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **PRESERVED IN BRANCH (exp/028-fxcm-bigtab)** |
 | **EXP-029** | 2026-11-10 | Pillar 1 (Capped Frequency Pretraining) | Cap pretraining to 3,920 Tier 1+2 frequency words (29.8 KB) to skip alphabetical dictionary tail | enwik8_100kb (100,000 B) | 19,760 B (1.5808 bpc) | **+20 B (+0.101% vs EXP-018, -136 B vs EXP-014)** | Tested (full dictionary letter n-grams benefit PAQ8/PPMd) | **REVERTED (REGRESSION)** |
 | **EXP-030** | 2026-11-10 | Pillar 3 (Power-Stretch Logit Calibration) | Port SOTA power-stretch logit calibration (stretch_k075, k=0.75) from ex-girlfriend 1.0 into ContextMap st1 tables | enwik8_100kb (100,000 B) | 23,704 B raw / 19,743 B synergy | **0 B raw / +3 B synergy vs EXP-018** | Tested (standard logit stretch remains sharper on early warmup) | **REVERTED (REGRESSION)** |
+| **EXP-031** | 2026-11-10 | Pillar 3 (GrammarMatch Channel) | Online parsing match model (piped links [[target|label]] + KMP title echo) | enwik8_100kb (100,000 B) | 23,741 B raw / 19,740 B synergy | **+37 B raw / 0 B synergy vs EXP-018** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **REVERTED (REGRESSION ON RAW)** |
 
 ---
 
@@ -93,4 +94,9 @@
 - [x] **EXP-029 (Pillar 1 - Capped Frequency Pretraining)**:
   - *Result*: 19,760 bytes (+20 B regression vs EXP-018 19,740 B). Capping pretraining to 3,920 words sped up warmup by 14x (25s vs 350s) and captured 136 B of the 156 B pretraining dividend, but the full 411 KB dictionary provides an essential 20 bytes of rare letter n-gram priming for PAQ8 and PPMd. Cleanly reverted.
 - [x] **EXP-030 (Pillar 3 - Power-Stretch Logit Calibration)**:
+  - *Result*: 23,704 B raw (0 B delta vs EXP-010) / 19,743 B synergy (+3 B regression vs EXP-018). Power-stretch logit calibration ($k=0.75$) slightly dampened logit saturation on high-confidence predictions during early online mixer adaptation. Cleanly reverted.
+- [x] **EXP-031 (Pillar 3 - GrammarMatch Channel)**:
+  - *Result*: 23,741 B raw (+37 B regression vs EXP-010) / 19,740 B synergy (0 B delta vs EXP-018). SHA-256 bit-exact pass (`581BEE97...`). Un-gated model input into 20 layer-0 context mixers added weight dilution on early SGD warmup before grammar rules triggered. Cleanly reverted.
+- [ ] **EXP-032 (Pillar 1 - Wikipedia Metadata Page-ID Delta Residuals)**:
+  - *Hypothesis*: The single largest measured component win in world-record history is ex-girlfriend's E1/E3b metadata transform (−22,822 bytes on 12 MB). Implementing delta residual encoding for Wikipedia `<id>` and `<revision>` tags will massively compress XML structure without touching mixer weights.
   - *Result*: 23,704 B raw (0 B delta vs EXP-010) / 19,743 B synergy (+3 B regression vs EXP-018). Power-stretch logit calibration ($k=0.75$) slightly dampened logit saturation on high-confidence predictions during early online mixer adaptation. Cleanly reverted.
