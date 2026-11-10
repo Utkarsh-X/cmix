@@ -100,6 +100,8 @@
 | **EXP-043** | 2026-11-10 | Pillar 2 (Neural LSTM PPMd Logit Prior) | Inject scaled PPMd logit prior ($0.55 \cdot \ln(p_{	ext{ppmd}})$) into Byte-LSTM output layer before softmax | enwik8_100kb (100,000 B) | 19,386 B (1.5508 bpc) | **+9 B (+0.046% vs EXP-042 record 19,377 B)** | Tested (PPMd prior interfered with un-pretrained LSTM SGD warmup) | **REVERTED (REGRESSION)** |
 | **EXP-044** | 2026-11-10 | Pillar 2/3 (Word-Label Log-Bilinear Model) | Self-contained online log-bilinear language model over dense D=96 embeddings for all 54,857 words | enwik8_100kb (100,000 B) | 19,378 B (1.5502 bpc) | **+1 B (+0.005% vs EXP-042 record 19,377 B)** | SHA-256 Bit-Exact Pass (581BEE97...) | **PRESERVED IN BRANCH (exp/044-word-label)** |
 | **EXP-045** | 2026-11-10 | Pillar 1 (Metadata Schema Newline Compaction) | Eliminate intra-schema boundary newlines (</timestamp><username>, <ip>, <minor>, <comment>) to prevent spurious Markov line-break resets | enwik8_100kb (100,000 B) | 19,375 B (1.5500 bpc) | **-2 B (-0.010% vs EXP-042 record 19,377 B, -4,345 B vs stock baseline)** | SHA-256 Bit-Exact Pass (581BEE97...) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
+| **EXP-046** | 2026-11-10 | Pillar 1 (Root XML Header Page-Prefix Compaction) | Absorb initial page prefix (<page>
+ <title>) into root header to canonicalize first-page prefix | enwik8_100kb (100,000 B) | 19,584 B (1.5667 bpc) | **+209 B (+1.079% vs EXP-045 record 19,375 B)** | Tested (dictionary token boundary alteration on stream onset) | **REVERTED (REGRESSION)** |
 
 ---
 
