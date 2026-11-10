@@ -97,6 +97,7 @@
 | **EXP-040** | 2026-11-10 | Pillar 1 (B1 Revision-ID Forecast Compaction) | Ex-Girlfriend E1 linear forecast interpolation for pre-migration revisions (< 17M) | enwik8_100kb (100,000 B) | 19,495 B (1.5596 bpc) | **-2 B (-0.010% vs EXP-039 record 19,497 B, -4,225 B vs stock baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 | **EXP-041** | 2026-11-10 | Pillar 1 (Redirect Normalization) | MediaWiki Redirect Normalization (`<text xml:space="preserve">#REDIRECT [[` -> `<redirect>[`) | enwik8_100kb (100,000 B) | 19,503 B (1.5602 bpc) | **+8 B (+0.041% vs EXP-040 record 19,495 B)** | Tested (Markov prefix state fragmentation between article bodies and redirects) | **REVERTED (REGRESSION)** |
 | **EXP-042** | 2026-11-10 | Pillar 1 & 3 (SOTA Dictionary & fxcm Capacity) | Ex-Girlfriend SOTA 54,857-word semantic clustered dictionary + fxcmv1 65,536-word table & Band-4 decoder | enwik8_100kb (100,000 B) | 19,377 B (1.5501 bpc) | **-118 B (-0.605% vs EXP-040 record 19,495 B, -4,343 B vs stock baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
+| **EXP-043** | 2026-11-10 | Pillar 2 (Neural LSTM PPMd Logit Prior) | Inject scaled PPMd logit prior ($0.55 \cdot \ln(p_{	ext{ppmd}})$) into Byte-LSTM output layer before softmax | enwik8_100kb (100,000 B) | 19,386 B (1.5508 bpc) | **+9 B (+0.046% vs EXP-042 record 19,377 B)** | Tested (PPMd prior interfered with un-pretrained LSTM SGD warmup) | **REVERTED (REGRESSION)** |
 
 ---
 
@@ -141,8 +142,11 @@
 - [x] **EXP-042 (Pillar 1 & 3 - SOTA Semantic Clustered Dictionary & fxcmv1 Capacity Expansion)**:
   - *Hypothesis*: Upgrading dictionary to the 54,857-word SOTA dictionary (with Band-3 semantic clustering via sentence embeddings and Band-4 Wikipedia frequency expansion) strips −108 raw bytes on 100KB and −1,715 raw bytes on 1MB. Upgrading `fxcmv1.cpp` to 65,536 entries with Band-4 codeword decoding prevents memory overflow and empowers models to capture full semantic stationary transitions.
   - *Result*: **19,377 bytes** (1.5501 bpc, **-118 B win** vs EXP-040 record 19,495 B, **-4,343 B vs stock baseline**). Preprocessed stream size: 51,013 B (-108 B on 100k, -1,715 B on 1MB). Full lossless verification passed with 100% bit-exact SHA-256 match on both `enwik8_100kb` (`581BEE97...`) and `enwik8_1mb` (`369B6889...`). Fully merged into master (commit `27a909c`).
-- [ ] **EXP-043 (Pillar 3 / Ex-Girlfriend SOTA - W3 fxcmv1 BigTab Capacity Expansion)**:
-  - *Hypothesis*: Doubling ContextMap2 table capacity (`PORT_BIGTAB_CM3` W3, `m = m1 * 4` vs `m1 * 2`) in `src/models/fxcmv1.cpp` cuts context hash collision rates in half across all 18 high-order n-gram maps, preserving precise state counts on the preprocessed stream.
+- [x] **EXP-043 (Pillar 2 - Neural LSTM PPMd Logit Prior Residual Injection)**:
+  - *Hypothesis*: Injecting scaled PPMd log probabilities ($0.55 \cdot \ln(\max(p_{	ext{ppmd}}[c], 10^{-6}))$) directly into the LSTM output logits relieves the neural network from learning character n-grams and compels it to learn high-order residuals.
+  - *Result*: 19,386 bytes (+9 B regression vs EXP-042 record 19,377 B). Diagnosis: In pure cmix without pre-trained transformer weights, the LSTM already receives PPMd as an input feature; injecting an unconstrained logit bias into the output layer distorted the dynamic online SGD error signal on the 100KB horizon. Cleanly reverted; master preserved at 19,377 B.
+- [ ] **EXP-044 (Pillar 1 - MediaWiki Link Whitespace Stripping)**:
+  - *Hypothesis*: Wikipedia links `[[ target ]]` frequently have spaces or newlines around delimiters. Compacting these into tight syntax reduces token entropy.
 - [ ] **EXP-043 (Pillar 1 - MediaWiki Case-Insensitive Namespace Normalization)**:
   - *Hypothesis*: In Wikipedia syntax, `[[Image:` and `[[Category:` can be normalized without splitting the `[[` link delimiter: mapping `[[Category:` -> `[[category:` (since lowercase `category` is a single token in `english.dic` and aligns with lowercase dictionary parsing) saves preprocessor dictionary lookups.
 - [ ] **EXP-044 (Pillar 2 / Ex-Girlfriend SOTA - Byte LSTM Output PPMd Logit Injection)**:
