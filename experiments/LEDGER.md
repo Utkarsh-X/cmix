@@ -111,6 +111,7 @@
 | **EXP-053** | 2026-11-10 | Scale Baseline (1MB Scale Benchmark & Amortization) | Full 1MB benchmark of master binary and proof of Horizon Amortization Law | enwik8_1mb (1,000,000 B) | 171,875 B (1.3750 bpc) | **Baseline Record at 1MB scale (100% Bit-Exact SHA-256)** | SHA-256 Bit-Exact Pass (`369B6889...`) | **CONFIRMED 1MB SCALE MASTER BASELINE** |
 | **EXP-054** | 2026-11-11 | Pillar 1 (E3b Timestamp Secular Drift Forecasting) | Project revision timestamps via B2Basis 8-step linear drift forecaster | enwik8_100kb (100,000 B) | 19,399 B (1.5519 bpc) | **+25 B (+0.129% vs EXP-047 record 19,374 B)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **REVERTED (REGRESSION)** |
 | **EXP-055** | 2026-11-11 | Pillar 3 (GrammarMatch Piped-Link & Title Echo Predictor) | Zero-overhead grammar predictor tracking [[target|label]] and <title> KMP echoes | enwik8_100kb (100k) / enwik8_1mb (1M) | 19,374 B (100k) / 171,835 B (1M) | **-40 B (-0.0233% on 1MB vs EXP-053; Tied WR on 100k)** | SHA-256 Bit-Exact Pass (`369B6889...` on 1MB, `581BEE97...` on 100k) | **CONFIRMED NEW ALL-TIME 1MB RECORD (MERGED)** |
+| **EXP-056** | 2026-11-11 | Pillar 4 (Asymmetric Mixer Layer Gains & Floored Discrete Decay) | Asymmetric layer multipliers (1.300x Layer 0, 0.750x Layer 1), 0.100f decay floor, disabled periodic weight decay | enwik8_100kb (100,000 B) | 19,369 B (1.549520 bpc) | **-5 B (-0.0258% vs EXP-047/EXP-055 record 19,374 B, -4,351 B vs baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `A7C22EFF...` on 15k) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 
 ---
 
@@ -208,3 +209,10 @@
     - `corpora/enwik8/enwik8_100kb`: **19,374 bytes** (**Tied All-Time World Record**, 0 B delta), 100% bit-exact SHA-256 verified (`581BEE97...`).
     - `corpora/enwik8/enwik8_1mb`: **171,835 bytes** (**-40 B win vs EXP-053 Master Baseline 171,875 B, 1.374680 bpc**), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
   - *Decision*: **CONFIRMED NEW 1MB ALL-TIME RECORD**. Cleanly merged into master (commit `493ed86`).
+
+- [x] **EXP-056 (Pillar 4 / Ex-Girlfriend SOTA - Asymmetric Mixer Layer Gains & Floored Discrete Decay)**:
+  - *Hypothesis*: Reverse three structural flaws in stock cmix online SGD mixer adaptation: (1) Asymmetric layer learning rates: Layer 0 context mixers track rapid intra-sentence semantic and lexical transitions with a $+30\%$ learning rate boost ($1.300\times$), while the Layer 1 final mixer receives $-25\%$ damping ($0.750\times$) to stabilize the pre-SSE logit against volatility; (2) Floored discrete decay schedule ($k_{final} = 0.100\text{f}$) replacing continuous power-law decay which froze late-stream weights below $0.03$; (3) Disabled periodic weight decay (\`AvxScale(..., 1.0f - 3.0e-6f)\`) which was actively eroding $>90\%$ of dormant specialist weights across long text corpora.
+  - *Benchmark Results*:
+    - `test_15k.dat`: **2,995 bytes** (**-2 B win vs EXP-055 control 2,997 B**), 100% bit-exact SHA-256 verified (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`).
+    - `corpora/enwik8/enwik8_100kb`: **19,369 bytes** (**NEW ALL-TIME WORLD RECORD, -5 B leap vs 19,374 B, -4,351 B / -18.34% vs stock baseline, 1.549520 bpc**), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
+  - *Decision*: **CONFIRMED NEW ALL-TIME WORLD RECORD**. Cleanly merged into master (commit `9ba8b02`).
