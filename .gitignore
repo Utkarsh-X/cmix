@@ -29,6 +29,7 @@ corpora/
 *.zip
 *.tar.gz
 research/
+worktrees/
 
 .DS_Store
 Thumbs.db

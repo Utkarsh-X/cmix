@@ -78,15 +78,22 @@ flowchart TD
 
 ---
 
-## 5. Parallel Subagent Research Protocol
+## 5. Parallel `git worktree` & Subagent Architecture (Hardware-Calibrated)
 
-- **Single-Threaded Coordinator**: The primary agent exclusively owns the C++ build pipeline, git branches, and benchmark execution to maintain absolute state coherence.
-- **Background Research Subagents**: Subagents are dispatched in parallel to:
-  1. Reverse-engineer reference algorithms (e.g., Ex-Girlfriend, PAQ8, PPMd).
-  2. Audit data structures and calculate exact byte allocations.
-  3. Test compiler ABI quirks, SIMD intrinsics, and compile test harnesses in `scratch/`.
-  4. Write surgical patch proposals.
-- **Subagent Context Hygiene**: Subagents run in isolated contexts, returning evidence-backed reports with verified line numbers, formulas, and test outcomes without bloating coordinator memory.
+Measured Host Profile: **AMD Ryzen 7 250 (8 Cores / 16 Threads)**, **15.31 GB Physical RAM**.  
+Measured `cmix_v21.exe` Footprint: **7.45 GB Active Working Set** / **14.04 GB Private Committed** (`0.51 GB` free RAM during a single run).
+
+Because two concurrent `cmix_v21.exe` processes exceed 15.31 GB RAM and trigger OOM or SSD pagefile thrashing, parallelism is split cleanly by resource type:
+
+1. **Parallel Isolated Worktrees (`git -C research/cmix worktree add ../../worktrees/<exp>`)**:
+   - Subagents work concurrently across idle CPU threads on independent `exp/...` branches inside `worktrees/<exp>/` without ever touching clean `research/cmix` (`master`).
+   - Allowed concurrently in parallel worktrees (< 500 MB RAM each):
+     - Reverse-engineering, C++ implementation, and isolated MSVC builds (`python worktrees/<exp>/build_msvc.py`, ~7s).
+     - Fast offline C++ entropy/accuracy harnesses and Pillar-1 preprocessor-only roundtrip verification (< 5s on 1MB).
+2. **Serialized Heavy `cmix_v21.exe` Runner Queue (Max 1 Heavy Process at a Time)**:
+   - Only **one** full `cmix_v21.exe` benchmark (15KB / 100KB / 1MB) runs at any moment under coordinator control, ensuring full physical RAM residency and zero pagefile stalls while parallel worktrees prepare, compile, and pre-screen the next experiments.
+3. **1GB (`enwik9`) Policy**:
+   - Multi-hour 100MB / 1GB benchmarks are strictly gated until after speed optimizations and `100KB -> 1MB` / batched ratio improvements are locked in on `master`.
 
 ---
 
