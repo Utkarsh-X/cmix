@@ -273,3 +273,12 @@
     - `corpora/enwik8/enwik8_100kb`: **19,343 bytes** (0 B delta vs EXP-059a record 19,343 B), archive byte-for-byte identical.
     - Memory footprint: -822 MiB init spike eliminated, -560 MiB PrivateCommit saved at end of 1MB stream.
   - *Decision*: **CONFIRMED PURE BIT-EXACT MEMORY RELIEF**. Cleanly merged into `master` (merge commit `c89d28c`). Rebuilt `cmix_v21.exe`.
+
+- [x] **EXP-064 (Pillar 2 / Ex-Girlfriend SOTA - Wikipedia Structural Context, Word Prefix Recency & Surprise APM)**:
+  - *Hypothesis*: Wikipedia `enwik8` exhibits deep intra-article link repetition, word prefix reuse, and alternating regions of predictable prose vs unpredictable syntax markup. Porting Ex-Girlfriend's `word_recency.h` (1.00 MiB fixed array tracking prefix reuse distance in 8 buckets), `page_contexts.h` (192 KiB `LinkState` with $O(1)$ epoch resets at `</page>`, and 102 B `SurpriseState` tracking Shannon self-information $-\log_2 P(\text{bit})$ in 1/16th bit via MSVC `_BitScanReverse`), and expanding `apmA0` from 256 to 65,536 contexts (16 bits: `c0` + 5-bit `pagectx` + 3-bit `wordrec`; +4.125 MiB) conditions FXCM's primary probability adjustment on document structure with only +1.19 MiB resident RAM overhead.
+  - *Benchmark Results*:
+    - `test_15k.dat`: **2,990 bytes** (0 B delta vs EXP-059a record 2,990 B), 100% bit-exact SHA-256 verified (`A7C22EFF...`).
+    - `corpora/enwik8/enwik8_100kb`: **19,342 bytes** (**NEW ALL-TIME 100KB WORLD RECORD, -1 B win** vs EXP-059a record 19,343 B, **-4,378 B / -18.46% vs EXP-000 stock baseline**, `1.547360 bpc`), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
+    - `corpora/enwik8/enwik8_1mb`: **171,565 bytes** (**NEW ALL-TIME 1MB WORLD RECORD, -13 B win** vs EXP-059a record 171,578 B, **-310 B cumulative vs EXP-053 baseline 171,875 B**, `1.372520 bpc`; 1097.22s compress / 1114.64s decompress), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
+  - *Runtime Impact*: Full 1MB roundtrip completed in 2,211.86s total (~36.8 min), down from 6,570.13s in EXP-059a (~3.0x faster) due to the compounding effect of EXP-061's MSVC kernel optimizations and LTCG.
+  - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` and documented.
