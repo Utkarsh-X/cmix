@@ -53,7 +53,7 @@ flowchart TD
   - Check `compressed_size` against active master record.
   - **Halt Condition**: If delta $\ge 0\text{ bytes}$, halt immediately. **Do not run decompression.**
   - **Promotion Condition**: If delta $< 0\text{ bytes}$, execute decompression pass and verify SHA-256 (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
-- **Runtime**: ~8 minutes for compress-only (saving ~9 minutes of decompression on failed attempts).
+- **Runtime**: ~9 minutes (532s measured in EXP-060) for compress-only, saving ~9.5 minutes (574s measured) of decompression on failed attempts.
 
 ### Tier 3: Production Scale Benchmark (`corpora/enwik8/enwik8_1mb`, 1,000,000 bytes)
 - **Purpose**: True world-record validation: asymptotic table load, long-distance context correlation, and bits-per-character (bpc) density.
@@ -61,7 +61,11 @@ flowchart TD
   - Run `cmix_v21.exe -c <dict> <input> <comp>`.
   - If compressed size $\le$ master record, immediately trigger decompression and verify SHA-256 (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
   - If compressed size $>$ master record, log the regression and revert cleanly without decompressing.
-- **Runtime**: ~18 minutes for compress-only (saving ~20 minutes on regressions).
+- **Runtime**: ~31–38 minutes (`1,874s` measured on EXP-053 baseline) for compress-only, saving ~31–38 minutes (`1,836s` measured) of decompression on regressions.
+- **Why Tier 3 Is Required Before `master` Merge (Even After Tier 1 & Tier 2 Pass)**:
+  - **False Positives on 100KB**: In **EXP-057**, 15KB tied (`2,995 B`) and 100KB dropped by **$-6\text{ B}$** (`19,363 B`), yet **1MB regressed by $+93\text{ B}$** (`171,912 B`) once steady-state multi-article topic shifts started past ~200 KB.
+  - **False Negatives on 100KB**: In **EXP-058**, 100KB showed **$+1\text{ B}$** noise (`19,370 B` at <0.4% hash table fill), yet **1MB won by $-4\text{ B}$** (`171,815 B`) once hash collisions ramped up.
+  - **Batching Option for Higher Velocity**: When iterating rapidly on multiple orthogonal changes, small independent Tier-2 wins can be stacked/batched before running one combined Tier-3 1MB verification gate instead of running a 35-minute 1MB pass after every single micro-edit.
 
 ---
 
