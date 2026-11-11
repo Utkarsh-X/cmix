@@ -282,3 +282,11 @@
     - `corpora/enwik8/enwik8_1mb`: **171,565 bytes** (**NEW ALL-TIME 1MB WORLD RECORD, -13 B win** vs EXP-059a record 171,578 B, **-310 B cumulative vs EXP-053 baseline 171,875 B**, `1.372520 bpc`; 1097.22s compress / 1114.64s decompress), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
   - *Runtime Impact*: Full 1MB roundtrip completed in 2,211.86s total (~36.8 min), down from 6,570.13s in EXP-059a (~3.0x faster) due to the compounding effect of EXP-061's MSVC kernel optimizations and LTCG.
   - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` and documented.
+
+- [x] **EXP-065 (Pillar 4 / Ex-Girlfriend SOTA - PPMd Residual Logit Prior Injection)**:
+  - *Hypothesis*: Inverting the LSTM output layer into a residual predictor by injecting $0.55 \ln(p_i^{\text{PPMd}})$ directly into output logits before softmax relieves the neural mixer from learning basic character transitions.
+  - *Benchmark Results*:
+    - `test_15k.dat`: **2,990 bytes** (0 B delta vs EXP-064 record 2,990 B), 100% bit-exact SHA-256 verified (`A7C22EFF...`).
+    - `corpora/enwik8/enwik8_100kb`: **19,351 bytes** (+9 B regression vs EXP-064 record 19,342 B), win-gated verification: decompression skipped.
+  - *Diagnosis (Cold-Start Sharp Prior Penalty)*: For low-probability symbols ($p_i \approx 10^{-4}$), $0.55 \ln(10^{-4}) \approx -5.06$ shifts logits down severely, over-sharpening the softmax distribution. On cold-start 100KB streams before the LSTM weights adapt to counteract PPMd errors, this induced overconfidence penalties on anomalous bytes (+9 B).
+  - *Decision*: **CLEANLY REVERTED UNDER SUPREME CONSTITUTION PRINCIPLE 3 & 7**. Zero regressions tolerated on `master`. Master preserved at EXP-064 (**19,342 B** on 100KB, **171,565 B** on 1MB).
