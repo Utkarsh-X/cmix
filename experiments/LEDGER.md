@@ -6,8 +6,9 @@
 - **Rule of Work**:
   1. No toy rewrites in isolation. We operate directly on real SOTA components.
   2. Every change is an explicit hypothesis with a tracked experiment ID.
-  3. No speculation: every experiment must record exact byte deltas on standard fixtures (`enwik8_1mb`, `12mb_metadata_fixture`, `enwik8_10mb`).
-  4. 100% bit-exact lossless invertibility verification is mandatory for every trial.
+  3. No speculation: every experiment must record exact byte deltas on standard fixtures (`enwik8_1mb`, `enwik8_100kb`, `test_15k.dat`).
+  4. 100% bit-exact lossless invertibility verification is mandatory for every merged trial.
+  5. **Standard Operating Protocols**: Adhere strictly to [`PROTOCOLS.md`](../PROTOCOLS.md) for the 3-Tier Gated Verification lifecycle, hardware limits (<= 10 GB RAM), and research subagent standards.
 
 ---
 

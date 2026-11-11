@@ -78,5 +78,13 @@ cargo build --release
 
 ---
 
+## Extreme-Ratio World-Record Engine (`research/cmix`)
+
+For research on pure compression density targeting the Large Text Compression Benchmark (LTCB) and Hutter Prize on `enwik8` / `enwik9`:
+- **Experiments Ledger**: See [`experiments/LEDGER.md`](experiments/LEDGER.md) for empirical trial records, deltas, and SHA-256 verifications.
+- **Operating Protocols**: See [`PROTOCOLS.md`](PROTOCOLS.md) for the 3-Tier Gated Verification lifecycle, hardware limits, and research subagent standards.
+
+---
+
 ## License
 MIT License.
