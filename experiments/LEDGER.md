@@ -111,7 +111,7 @@
 | **EXP-053** | 2026-11-10 | Scale Baseline (1MB Scale Benchmark & Amortization) | Full 1MB benchmark of master binary and proof of Horizon Amortization Law | enwik8_1mb (1,000,000 B) | 171,875 B (1.3750 bpc) | **Baseline Record at 1MB scale (100% Bit-Exact SHA-256)** | SHA-256 Bit-Exact Pass (`369B6889...`) | **CONFIRMED 1MB SCALE MASTER BASELINE** |
 | **EXP-054** | 2026-11-11 | Pillar 1 (E3b Timestamp Secular Drift Forecasting) | Project revision timestamps via B2Basis 8-step linear drift forecaster | enwik8_100kb (100,000 B) | 19,399 B (1.5519 bpc) | **+25 B (+0.129% vs EXP-047 record 19,374 B)** | SHA-256 Bit-Exact Pass (`581BEE97...`) | **REVERTED (REGRESSION)** |
 | **EXP-055** | 2026-11-11 | Pillar 3 (GrammarMatch Piped-Link & Title Echo Predictor) | Zero-overhead grammar predictor tracking [[target|label]] and <title> KMP echoes | enwik8_100kb (100k) / enwik8_1mb (1M) | 19,374 B (100k) / 171,835 B (1M) | **-40 B (-0.0233% on 1MB vs EXP-053; Tied WR on 100k)** | SHA-256 Bit-Exact Pass (`369B6889...` on 1MB, `581BEE97...` on 100k) | **CONFIRMED NEW ALL-TIME 1MB RECORD (MERGED)** |
-| **EXP-056** | 2026-11-11 | Pillar 4 (Asymmetric Mixer Layer Gains & Floored Discrete Decay) | Asymmetric layer multipliers (1.300x Layer 0, 0.750x Layer 1), 0.100f decay floor, disabled periodic weight decay | enwik8_100kb (100,000 B) | 19,369 B (1.549520 bpc) | **-5 B (-0.0258% vs EXP-047/EXP-055 record 19,374 B, -4,351 B vs baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `A7C22EFF...` on 15k) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
+| **EXP-056** | 2026-11-11 | Pillar 4 (Asymmetric Mixer Layer Gains & Floored Discrete Decay) | Asymmetric layer multipliers (1.300x Layer 0, 0.750x Layer 1), 0.100f decay floor, disabled periodic weight decay | enwik8_100kb (100k) / enwik8_1mb (1M) | 19,369 B (100k) / 171,819 B (1M) | **-5 B on 100k (WR Leap); -16 B on 1MB vs EXP-055 (-56 B vs EXP-053 baseline)** | SHA-256 Bit-Exact Pass (`581BEE97...` on 100k, `369B6889...` on 1MB, `A7C22EFF...` on 15k) | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
 
 ---
 
@@ -215,4 +215,5 @@
   - *Benchmark Results*:
     - `test_15k.dat`: **2,995 bytes** (**-2 B win vs EXP-055 control 2,997 B**), 100% bit-exact SHA-256 verified (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`).
     - `corpora/enwik8/enwik8_100kb`: **19,369 bytes** (**NEW ALL-TIME WORLD RECORD, -5 B leap vs 19,374 B, -4,351 B / -18.34% vs stock baseline, 1.549520 bpc**), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
+    - `corpora/enwik8/enwik8_1mb`: **171,819 bytes** (**-16 B win vs EXP-055 171,835 B, -56 B win vs EXP-053 baseline 171,875 B, 1.374552 bpc**), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
   - *Decision*: **CONFIRMED NEW ALL-TIME WORLD RECORD**. Cleanly merged into master (commit `9ba8b02`).
