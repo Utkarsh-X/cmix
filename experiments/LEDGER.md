@@ -265,3 +265,11 @@
     - `corpora/enwik8/enwik8_100kb`: **19,343 bytes** (**NEW ALL-TIME 100KB WORLD RECORD, -23 B massive win** vs EXP-060 record 19,366 B, **-4,377 B / -18.45% vs EXP-000 stock baseline**, `1.547440 bpc`; 728.78s c / 841.30s d), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
     - `corpora/enwik8/enwik8_1mb`: **171,578 bytes** (**NEW ALL-TIME 1MB WORLD RECORD, -198 B massive win** vs EXP-060 record 171,776 B, **-297 B cumulative vs EXP-053 baseline 171,875 B**, `1.372624 bpc`; 3766.66s c / 2803.47s d), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
   - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` and documented.
+
+- [x] **EXP-062 (Engineering Infrastructure - DemandBuffer & LazyDirectTable Memory Relief)**:
+  - *Hypothesis*: `Direct` (4 models, 85.31 MiB) and `DirectHash` (2 models, 737.00 MiB) previously eagerly allocated 822.31 MiB at startup via `new T[size]`, even though <10% of slots are touched on 100KB/1MB. Refactoring both models to `DemandBuffer<T>` with `LazyDirectTable` on Windows `VirtualAlloc(MEM_RESERVE)` + 4 KiB `MEM_COMMIT` on write eliminates the 822.31 MiB startup allocation spike and recovers -560.39 MiB of dead PrivateCommit on 1MB streams, maintaining 100% bit-exact parity.
+  - *Verification Results*:
+    - `test_15k.dat`: **2,990 bytes** (0 B delta vs EXP-059a record 2,990 B), 100% bit-exact SHA-256 verified (`A7C22EFF...`).
+    - `corpora/enwik8/enwik8_100kb`: **19,343 bytes** (0 B delta vs EXP-059a record 19,343 B), archive byte-for-byte identical.
+    - Memory footprint: -822 MiB init spike eliminated, -560 MiB PrivateCommit saved at end of 1MB stream.
+  - *Decision*: **CONFIRMED PURE BIT-EXACT MEMORY RELIEF**. Cleanly merged into `master` (merge commit `c89d28c`). Rebuilt `cmix_v21.exe`.
