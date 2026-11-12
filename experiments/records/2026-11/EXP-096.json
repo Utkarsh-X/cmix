@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-096",
+  "timestamp_utc": "2026-11-12T17:15:00Z",
+  "git_context": {
+    "commit_sha": "20862af",
+    "branch": "exp/096-stack-088-087"
+  },
+  "tiers": {
+    "tier1": {
+      "fixture_name": "test_15k.dat",
+      "raw_bytes": 15000,
+      "compressed_bytes": 2980,
+      "delta_vs_champion": 0,
+      "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "bit_exact_pass": true
+    },
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 19327,
+      "delta_vs_champion": 1,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": true
+    },
+    "tier3": {
+      "fixture_name": "enwik8_1mb",
+      "raw_bytes": 1048576,
+      "compressed_bytes": 171509,
+      "delta_vs_champion": -5,
+      "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "CONFIRMED NEW ALL-TIME WORLD RECORD (171,509 B ON 1MB, -5 B VS CHAMPION 171,514 B)"
+}
