@@ -126,6 +126,8 @@
 | **EXP-079** | 2026-11-12 | preprocess/metadata | Pass E1 2D linear page-id to rev-id interpolation replaces naive 1D predecessor forecast, eliminating out-of-order residual oscillations with 0 memory overhead | enwik8_100kb | 19,332 B (1.5466 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-075** | 2026-11-12 | Pillar 1 / FastWordMap & Preprocessor Memory Optimization | Replace std::unordered_map and std::list in dictionary preprocessor with contiguous flat-array FastWordMap and 1024-byte circular FIFO, slashing heap allocations by -99.98% and resident RAM by -75.3% while maintaining 100.000% bit-exact SHA-256 reversibility | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD ON 1MB (171,533 B, -2 B WIN, 35% SPEEDUP, MERGED INTO MASTER)** |
 | **EXP-081** | 2026-11-12 | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility | enwik8_100kb | 19,329 B (1.5463 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-084** | 2026-11-12 | Pillar 3 / Wikitext Grammar & Dense Bracket Context | Fix dead-code stack eviction bug and replace sparse 65,792-entry table in bracket-context.cpp with dense 4,096-entry depth-conditioned projection saving 31.5 MiB RAM. | enwik8_100kb | 19,330 B (1.5464 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-086** | 2026-11-12 | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | Fix missing kBrClose2 state in GrammarMatch so the second closing bracket ]] is predicted on piped and non-piped internal Wikipedia links with 98% domain prior confidence. | enwik8_100kb | 19,329 B (1.5463 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -135,7 +137,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-081** | **2,982 bytes** (1.5531 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-50 B** |
 | **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-071** | **19,329 bytes** (1.5463 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4391 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-081** | **171,520 bytes** (1.3722 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-355 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-086** | **171,519 bytes** (1.3722 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-356 B** |
 
 ---
 
