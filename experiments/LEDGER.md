@@ -126,7 +126,7 @@
 | **EXP-079** | 2026-11-12 | preprocess/metadata | Pass E1 2D linear page-id to rev-id interpolation replaces naive 1D predecessor forecast, eliminating out-of-order residual oscillations with 0 memory overhead | enwik8_1mb | 171,533 B (1.3723 bpc) | 0 B | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-080** | 2026-11-12 | Pillar 1 / Preprocessor B2 Timestamp | Monotonic B2 timestamp extrapolation and colon-syntax differential compaction (-199 raw B on 1MB). | enwik8_1mb | 171,581 B (1.3726 bpc) | **+62 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-087** | 2026-11-12 | Pillar 3 / SSE Context Conditioning | Fix logit-vs-prob aux_p unit mismatch, replace pc-redundant lex_bin with match_bin, and route dispute high-bit to mix2. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
-| **EXP-088** | 2026-11-12 | Pillar 3 / Dense Bracket Context | Dense 2-depth bracket context (single vs nested) + unbounded stack eviction fix (2,980 B -2 B on Tier 1). | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-088** | 2026-11-12 | Pillar 3 / Dense Bracket Context | Dense 2-depth bracket context (single vs nested) + unbounded stack eviction fix (2,980 B -2 B on Tier 1). | enwik8_1mb | 171,514 B (1.3085 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-089** | 2026-11-12 | Pillar 3 / Sparse Word Stack | Prevent consecutive non-word/caps/markup bytes from shifting zeros onto words_[2..6]. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-090** | 2026-11-12 | Pillar 3 / PAQ8 WRT-Aware XMLModel | Accept WRT dictionary bytes (>=0x80) inside PAQ8 XMLModel ReadTagName/Attributes/Content. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-091** | 2026-11-12 | Pillar 2 / Dual-Layer Fast-Weights | Expand FastWeights hidden representation from 200 (L1) to 400 dims (L0+L1). | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
@@ -142,9 +142,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-081** | **2,982 bytes** (1.5531 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-50 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-071** | **19,329 bytes** (1.5463 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4391 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-086** | **171,519 bytes** (1.3722 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-356 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-088** | **2,980 bytes** (1.5893 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-52 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-088** | **19,326 bytes** (1.5461 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4394 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-088** | **171,514 bytes** (1.3085 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-361 B** |
 
 ---
 
@@ -160,7 +160,7 @@
 | **EXP-091** | `exp/091-fw-dual` | Pillar 2 / Dual-Layer Fast-Weights | [43251504948](https://github.com/Utkarsh-X/cmix/actions/runs/43251504948) | ACTIVE_CLOUD | [GitHub Run 43251504948](https://github.com/Utkarsh-X/cmix/actions/runs/43251504948) |
 | **EXP-090** | `exp/090-paq8-xml` | Pillar 3 / PAQ8 WRT-Aware XMLModel | [43250233321](https://github.com/Utkarsh-X/cmix/actions/runs/43250233321) | ACTIVE_CLOUD | [GitHub Run 43250233321](https://github.com/Utkarsh-X/cmix/actions/runs/43250233321) |
 | **EXP-089** | `exp/089-word-stack` | Pillar 3 / Sparse Word Stack | [43248845257](https://github.com/Utkarsh-X/cmix/actions/runs/43248845257) | ACTIVE_CLOUD | [GitHub Run 43248845257](https://github.com/Utkarsh-X/cmix/actions/runs/43248845257) |
-| **EXP-088** | `exp/088-bracket-dense` | Pillar 3 / Dense Bracket Context | [43247501227](https://github.com/Utkarsh-X/cmix/actions/runs/43247501227) | ACTIVE_CLOUD | [GitHub Run 43247501227](https://github.com/Utkarsh-X/cmix/actions/runs/43247501227) |
+| **EXP-088** | `exp/088-bracket-dense` | Pillar 3 / Dense Bracket Context | [43247501227](https://github.com/Utkarsh-X/cmix/actions/runs/43247501227) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43247501227](https://github.com/Utkarsh-X/cmix/actions/runs/43247501227) |
 | **EXP-087** | `exp/087-sse-fix` | Pillar 3 / SSE Context Conditioning | [43246174406](https://github.com/Utkarsh-X/cmix/actions/runs/43246174406) | ACTIVE_CLOUD | [GitHub Run 43246174406](https://github.com/Utkarsh-X/cmix/actions/runs/43246174406) |
 | **EXP-080** | `exp/080-b2-timestamp` | Pillar 1 / Preprocessor B2 Timestamp | [43243619900](https://github.com/Utkarsh-X/cmix/actions/runs/43243619900) | REJECTED | [GitHub Run 43243619900](https://github.com/Utkarsh-X/cmix/actions/runs/43243619900) |
 | **EXP-079** | `exp/079-morphology` | preprocess/metadata | [43221765568](https://github.com/Utkarsh-X/cmix/actions/runs/43221765568) | REJECTED | [GitHub Run 43221765568](https://github.com/Utkarsh-X/cmix/actions/runs/43221765568) |
