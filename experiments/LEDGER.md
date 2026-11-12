@@ -309,6 +309,15 @@
   - *Cloud Architecture Validation*: Executed autonomously on GitHub Actions Windows Server 2025 Azure VM runner (Run 43173244866) in 49m 39s total with 0% host CPU load and 0 MB host RAM committed.
   - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` (commit `1dcebc0`). Rebuilt master binary `cmix_v21.exe`.
 
+- [x] **EXP-066 (Pillar 3 / Ex-Girlfriend SOTA - BigTab CM3 ContextMap2 Expansion)**:
+  - *Hypothesis*: Doubling all `ContextMap2` hash table capacity (`m = m1 * 4` vs stock `m1 * 2`) across all FXCM models in `src/models/fxcmv1.cpp` aims to eliminate hash collisions across large text horizons.
+  - *Benchmark Results (Run 43173263668 on GitHub Actions Azure VM, 1h 37m 29s)*:
+    - `test_15k.dat`: **2,984 bytes** (0 B delta vs EXP-068 record 2,984 B; 133.66s c / 129.90s d), 100% bit-exact SHA-256 verified (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`).
+    - `corpora/enwik8/enwik8_100kb`: **19,331 bytes** (0 B delta vs EXP-068 record 19,331 B; 173.80s c / 183.50s d), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
+    - `corpora/enwik8/enwik8_1mb`: **171,559 bytes** (+5 B delta vs EXP-068 record 171,554 B, +20 B vs EXP-069 World Record 171,539 B; 2059.80s c / 3120.24s d), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
+  - *Diagnosis & Root Cause*: Invertibility was 100% mathematically verified across all 3 tiers. However, uniformly doubling ContextMap2 capacity across all order models diluted low-frequency context states across too many sparse buckets, reducing early adaptation density on 1MB (+20 B).
+  - *Decision*: **STRICTLY REJECTED UNDER SUPREME CONSTITUTION PRINCIPLE 3 & 7**. Preserved in branch `exp/066-bigtab-cm3`. Master cleanly preserved at 171,539 bytes.
+
 - [x] **EXP-070 (Pillar 2 / Standalone BITLSTM16 Neural Bit-Head)**:
   - *Hypothesis*: The neural bit-head (`bit_head`) extracted from Ex-Girlfriend conditions next-bit predictions on byte-to-bit interval trees (`Tf1Slot`). Running the bit-head with offline pretrained weights (`kBlob`) integrated into `ByteMixer` without requiring the heavy transformer executable would provide auxiliary neural logits directly to the mixer.
   - *Benchmark Results (Run 43175729242 on GitHub Actions Azure VM, 45m 15s)*:
@@ -334,10 +343,10 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-066** | `worktrees/exp-066-bigtab-cm3` (`exp/066-bigtab-cm3`) | Pillar 3 (BigTab CM3 Table Expansion) | [43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) | In Progress (Finishing 1MB) | [GitHub Run 43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) |
+| **EXP-066** | `worktrees/exp-066-bigtab-cm3` (`exp/066-bigtab-cm3`) | Pillar 3 (BigTab CM3 Table Expansion) | [43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) | Completed (Rejected: +20 B) | [GitHub Run 43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) |
 | **EXP-067** | `worktrees/exp-067-ppmd-order` (`exp/067-ppmd-order`) | Pillar 3 (Dynamic PPMd Order Tables) | [43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) | In Progress (Tier 2 Running) | [GitHub Run 43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) |
 | **EXP-070** | `worktrees/exp-070-bit-head` (`exp/070-bit-head`) | Pillar 2 (BITLSTM16 Neural Bit-Head) | [43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) | Completed (Rejected: +1,705 B) | [GitHub Run 43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) |
-| **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | Pending Implementation | Staged | Ready for implementation |
+| **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | Local Tier 1 Active | Built & Testing Locally | Ready for Cloud Benchmark |
 
 ---
 
