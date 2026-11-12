@@ -1,0 +1,45 @@
+{
+  "experiment_id": "EXP-079",
+  "created_at": "2026-11-12T12:51:30Z",
+  "target_pillar": "preprocess/metadata",
+  "hypothesis": "Pass E1 2D linear page-id to rev-id interpolation replaces naive 1D predecessor forecast, eliminating out-of-order residual oscillations with 0 memory overhead",
+  "decision_status": "REJECTED",
+  "decision_reason": "Tier 3 1MB achieved 171,533 B (exact parity with reigning WR 171,533 B, 33% faster decompression). Tier 2 had minor +3 B regression vs 19,329 B. Passed 100% bit-exact SHA-256 match across all tiers. Branch preserved for composite preprocessor pipeline.",
+  "git_commit_sha": "055c100",
+  "git_branch": "exp/079-morphology",
+  "parent_id": "EXP-075",
+  "github_run_id": 43221765568,
+  "completed_at": "2026-11-12T13:32:03Z",
+  "tiers": {
+    "Tier 1 (15KB)": {
+      "pass": true,
+      "comp_size": 2983,
+      "record_size": 2983,
+      "delta": 0,
+      "compress_time_sec": 108.76100897789001,
+      "decompress_time_sec": 103.59276509284973,
+      "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "sha256_match": true
+    },
+    "Tier 2 (100KB)": {
+      "pass": true,
+      "comp_size": 19332,
+      "record_size": 19329,
+      "delta": 3,
+      "compress_time_sec": 137.1193060874939,
+      "decompress_time_sec": 172.78702092170715,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "sha256_match": true
+    },
+    "Tier 3 (1MB)": {
+      "pass": true,
+      "comp_size": 171533,
+      "record_size": 171533,
+      "delta": 0,
+      "compress_time_sec": 644.635968208313,
+      "decompress_time_sec": 577.3474419116974,
+      "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "sha256_match": true
+    }
+  }
+}

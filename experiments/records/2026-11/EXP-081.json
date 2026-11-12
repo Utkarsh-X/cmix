@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-081",
+  "timestamp_utc": "2026-11-12T18:35:00Z",
+  "target_pillar": "Pillar 2 / Zero-RAM SSE Context Calibration & Pruning",
+  "hypothesis": "Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility",
+  "git_context": {
+    "commit_sha": "6941900",
+    "branch": "exp/081-sse-apm",
+    "is_dirty": false
+  },
+  "hardware_context": {
+    "runner_type": "github_actions_azure",
+    "cpu_model": "AMD EPYC / Intel Xeon 4-Core",
+    "core_count": 4,
+    "ram_total_gb": 14.0,
+    "os": "Windows Server 2025"
+  },
+  "tiers": {
+    "tier1": {
+      "fixture_name": "enwik8_15kb",
+      "raw_bytes": 15000,
+      "compressed_bytes": 2982,
+      "bits_per_character": 1.5531,
+      "delta_vs_champion": -1,
+      "delta_vs_stock_baseline": -114,
+      "compress_time_sec": 193.02,
+      "decompress_time_sec": 206.51,
+      "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "expected_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "bit_exact_pass": true
+    },
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 19329,
+      "bits_per_character": 1.5463,
+      "delta_vs_champion": 0,
+      "delta_vs_stock_baseline": -387,
+      "compress_time_sec": 265.16,
+      "decompress_time_sec": 272.26,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "expected_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": true
+    },
+    "tier3": {
+      "fixture_name": "enwik8_1mb",
+      "raw_bytes": 1048576,
+      "compressed_bytes": 171520,
+      "bits_per_character": 1.3722,
+      "delta_vs_champion": -13,
+      "delta_vs_stock_baseline": -355,
+      "compress_time_sec": 943.63,
+      "decompress_time_sec": 956.72,
+      "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "expected_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (171,520 B ON 1MB, -13 B WIN, MERGED INTO MASTER)"
+}

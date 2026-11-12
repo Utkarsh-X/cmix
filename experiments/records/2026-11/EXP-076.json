@@ -1,0 +1,43 @@
+{
+  "experiment_id": "EXP-076",
+  "parent_id": "EXP-075",
+  "created_at": "2026-11-12T11:05:00Z",
+  "completed_at": "2026-11-12T11:51:00Z",
+  "target_pillar": "Pillar 3 (Classical Context Ensemble - PPMd)",
+  "hypothesis": "Tighter bigram order depth gating via kGrenze3[10][10] in PPMd to prune over-context overfitting on rare transitions (-248 aggregate orders across 59/100 cells)",
+  "decision_status": "REJECTED",
+  "decision_reason": "Regression of +2 B on Tier 2 (19,331 B vs 19,329 B) and +9 B on Tier 3 (171,542 B vs 171,533 B) despite 100.000% bit-exact SHA-256 invertibility across all 3 tiers. Gating cut off valid high-order context in Wikipedia markup.",
+  "git_commit_sha": "6b5fc78",
+  "git_branch": "exp/076-ppmd-grenze3",
+  "github_run_id": 43206020716,
+  "telemetry_url": "https://github.com/Utkarsh-X/cmix/actions/runs/43206020716",
+  "tiers": {
+    "tier1_15k": {
+      "compressed_bytes": 2983,
+      "reigning_bytes": 2983,
+      "delta_bytes": 0,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "sha256_match": true,
+      "compress_time_sec": 182.28,
+      "decompress_time_sec": 180.48
+    },
+    "tier2_100k": {
+      "compressed_bytes": 19331,
+      "reigning_bytes": 19329,
+      "delta_bytes": 2,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "sha256_match": true,
+      "compress_time_sec": 237.63,
+      "decompress_time_sec": 235.04
+    },
+    "tier3_1mb": {
+      "compressed_bytes": 171542,
+      "reigning_bytes": 171533,
+      "delta_bytes": 9,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "sha256_match": true,
+      "compress_time_sec": 919.99,
+      "decompress_time_sec": 921.73
+    }
+  }
+}

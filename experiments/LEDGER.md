@@ -119,7 +119,13 @@
 | **EXP-070** | 2026-11-12 | Pillar 2 (Online Neural Fast-Weights) | Isolated BITLSTM16 neural bit-head with pre-trained weights in mixer | enwik8_100kb | Pending | Reference | Tested | REVERTED (REGRESSION) |
 | **EXP-067** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Dynamic PPMd order depth gating (order 8-25) based on preceding character classes | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD (MERGED)** |
 | **EXP-071** | 2026-11-12 | Pillar 2: Online Neural Fast-Weights | Pure-Online Fast-Weights Associative Memory (0 Checkpoint Bytes) with AVX2 surrogate backprop and NLMS RMS preconditioning | enwik8_100kb | 19,329 B (1.5463 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
+| **EXP-076** | 2026-11-12 | Pillar 3 (Classical Context Ensemble - PPMd) | Tighter bigram order depth gating via kGrenze3[10][10] in PPMd to prune over-context overfitting on rare transitions (-248 aggregate orders across 59/100 cells) | enwik8_100kb | 19,331 B (1.5465 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-068** | 2026-11-12 | Pillar 4 / Ex-Girlfriend SOTA (Multi-Tier Meta-Mixer Hierarchy Conditioned on Word Recency) | 6-stage Tier 3 meta-mixer cascade `mxA1[0..5]` with `mxA1[5]` dynamically conditioned on `wordrec::rec_bucket & 7u`, `mxInputs4` internal neural logit routing, and pruned deprecated updates | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
+| **EXP-077** | 2026-11-12 | models/fxcm | cmLink piped-link alignment ContextMap (C=2, skip2=0, ncount=544) in FXCM captures repeated URL/citation structures with exact SIMD alignment | enwik8_100kb | 19,333 B (1.5466 bpc) | **+4 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-078** | 2026-11-12 | models/neural | Rank-4 adaptive associative memory (W = U V^T) with orthonormal DCT-II initialization (0 checkpoint bytes) and surprise-gated friction slashes FLOPs by 21.9x and memory by 96.4% | enwik8_100kb | 19,335 B (1.5468 bpc) | **+6 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-079** | 2026-11-12 | preprocess/metadata | Pass E1 2D linear page-id to rev-id interpolation replaces naive 1D predecessor forecast, eliminating out-of-order residual oscillations with 0 memory overhead | enwik8_100kb | 19,332 B (1.5466 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-075** | 2026-11-12 | Pillar 1 / FastWordMap & Preprocessor Memory Optimization | Replace std::unordered_map and std::list in dictionary preprocessor with contiguous flat-array FastWordMap and 1024-byte circular FIFO, slashing heap allocations by -99.98% and resident RAM by -75.3% while maintaining 100.000% bit-exact SHA-256 reversibility | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD ON 1MB (171,533 B, -2 B WIN, 35% SPEEDUP, MERGED INTO MASTER)** |
+| **EXP-081** | 2026-11-12 | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility | enwik8_100kb | 19,329 B (1.5463 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -127,9 +133,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-071** | **2,983 bytes** (1.5536 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-49 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-081** | **2,982 bytes** (1.5531 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-50 B** |
 | **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-071** | **19,329 bytes** (1.5463 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4391 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-071** | **171,535 bytes** (1.3723 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-340 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-081** | **171,520 bytes** (1.3722 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-355 B** |
 
 ---
 

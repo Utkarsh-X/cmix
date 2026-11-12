@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-074",
+  "timestamp_utc": "2026-11-12T15:40:00Z",
+  "target_pillar": "Pillar 4 / Zero-Init Online Adam Bit-Head Calibrator",
+  "hypothesis": "Zero-init 8-position bit-head trained per bit with Adam using LSTM hidden representation to calibrate post-SSE probability with zero checkpoint bytes",
+  "git_context": {
+    "commit_sha": "uncommitted_worktree",
+    "branch": "exp/074-bit-head",
+    "is_dirty": true
+  },
+  "hardware_context": {
+    "runner_type": "local_msvc",
+    "cpu_model": "Host x64 AVX2",
+    "core_count": 16,
+    "ram_total_gb": 32.0,
+    "os": "Windows 11"
+  },
+  "tiers": {
+    "tier1": {
+      "fixture_name": "enwik8_15kb",
+      "raw_bytes": 15000,
+      "compressed_bytes": 3096,
+      "bits_per_character": 1.6512,
+      "delta_vs_champion": 113,
+      "delta_vs_stock_baseline": 0,
+      "compress_time_sec": 277.14,
+      "decompress_time_sec": 245.12,
+      "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "expected_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "REJECTED (Tier 1 Regression +113 B; unregularized post-SSE perturbation adds variance; cloud dispatch cancelled under Supreme Protocol)"
+}
