@@ -327,6 +327,14 @@
   - *Diagnosis & Root Cause*: Invertibility was 100% mathematically proven (lossless roundtrip pass). However, `kBlob` was trained with live 192-dimensional latent vectors from the 8M transformer. Feeding zeros into the offline linear projection produced distorted logits that corrupted the mixer's probability distribution. Furthermore, offline weight containers cannot be used on 1MB streams due to the 3.71 MB container penalty.
   - *Decision*: **STRICTLY REJECTED UNDER SUPREME CONSTITUTION PRINCIPLE 3 & 7**. Preserved in branch `exp/070-bit-head`. Master cleanly preserved at 171,539 bytes.
 
+- [ ] **EXP-071 (Pillar 2 / Pure-Online Fast-Weights Associative Memory - 0 Checkpoint Bytes)**:
+  - *Hypothesis*: Online rank-1 associative matrix $W \in \mathbb{R}^{256 \times 200}$ zero-initialized at startup (0 archive bytes overhead) adapts online per-bit via surrogate cross-entropy backpropagation using Normalized Least Mean Squares (NLMS) with per-feature RMS preconditioning (FW-ROW) and dynamic DIC learning rate schedule ($\kappa_t$). Driven by `ByteMixer::lstm_->Hidden()` Layer-1 representations ($D=200$), it captures neural semantic token associations with zero weight container penalty.
+  - *Benchmark Results (Tier 1 Sanity Locally Passed, Full 3-Tier Suite Dispatched to GitHub Actions)*:
+    - `test_15k.dat`: **2,983 bytes** (**0 B delta** vs EXP-069 record 2,983 B; 230.92s c / 218.81s d), **100% bit-exact SHA-256 verified** (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`).
+    - `corpora/enwik8/enwik8_100kb`: Dispatched to Cloud Run [43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530).
+    - `corpora/enwik8/enwik8_1mb`: Dispatched to Cloud Run [43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530).
+  - *Status*: **ACTIVE ON GITHUB ACTIONS AZURE RUNNER**. Local invertibility proven 100% bit-exact.
+
 ---
 
 ## 4. Multi-Scale Validation Registry (Current Reigning World Records)
@@ -346,7 +354,7 @@
 | **EXP-066** | `worktrees/exp-066-bigtab-cm3` (`exp/066-bigtab-cm3`) | Pillar 3 (BigTab CM3 Table Expansion) | [43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) | Completed (Rejected: +20 B) | [GitHub Run 43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) |
 | **EXP-067** | `worktrees/exp-067-ppmd-order` (`exp/067-ppmd-order`) | Pillar 3 (Dynamic PPMd Order Tables) | [43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) | In Progress (Tier 2 Running) | [GitHub Run 43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) |
 | **EXP-070** | `worktrees/exp-070-bit-head` (`exp/070-bit-head`) | Pillar 2 (BITLSTM16 Neural Bit-Head) | [43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) | Completed (Rejected: +1,705 B) | [GitHub Run 43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) |
-| **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | Local Tier 1 Active | Built & Testing Locally | Ready for Cloud Benchmark |
+| **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | [43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) | In Progress (Tier 1 Verified 0 B, Azure Active) | [GitHub Run 43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) |
 
 ---
 
