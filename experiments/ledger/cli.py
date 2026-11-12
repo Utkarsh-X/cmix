@@ -30,16 +30,22 @@ def cmd_status(args):
         sha_short = c['golden_sha256'][:8] + "..."
         print(f"  {t_str}: {c['current_experiment_id']} | {c['best_compressed_bytes']:,} B | {c['best_bpc']:.4f} bpc | SHA: {sha_short} (Pass)")
     
-    # Active experiments
+    # Active and recent champion experiments
     active = conn.execute("""
-        SELECT experiment_id, git_branch, decision_status
-        FROM experiments
-        WHERE decision_status LIKE '%ACTIVE%' OR decision_status LIKE '%CONFIRMED%'
-        ORDER BY created_at DESC LIMIT 5
+        SELECT e.experiment_id, e.git_branch, e.decision_status, br.github_run_id
+        FROM experiments e
+        LEFT JOIN benchmark_runs br ON br.run_uuid = (
+            SELECT br2.run_uuid FROM benchmark_runs br2
+            WHERE br2.experiment_id = e.experiment_id
+            ORDER BY br2.executed_at DESC LIMIT 1
+        )
+        WHERE e.decision_status LIKE '%ACTIVE%' OR e.decision_status LIKE '%ACCEPTED%' OR e.decision_status LIKE '%CONFIRMED%'
+        ORDER BY e.created_at DESC LIMIT 10
     """).fetchall()
-    print("\n[RECENT CHAMPIONS & ACTIVE BRANCHES]")
+    print("\n[RECENT CHAMPIONS & ACTIVE CLOUD BRANCHES]")
     for a in active:
-        print(f"  {a['experiment_id']:<10} | Branch: {a['git_branch']:<25} | Status: {a['decision_status']}")
+        rid = a['github_run_id'] or '-'
+        print(f"  {a['experiment_id']:<10} | Branch: {a['git_branch']:<24} | Run: {rid:<12} | Status: {a['decision_status']}")
     print("=" * 88)
     conn.close()
 

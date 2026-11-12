@@ -28,7 +28,7 @@ def compile_ledger_markdown(
         ORDER BY tier_level ASC
     """).fetchall()
 
-    # 2. Fetch all experiments in chronological order
+    # 2. Fetch all experiments in chronological order, selecting the highest evaluated tier per experiment
     experiments = conn.execute("""
         SELECT e.experiment_id, strftime('%Y-%m-%d', e.created_at) as exp_date,
                e.target_pillar, e.hypothesis, e.decision_status, e.decision_reason,
@@ -37,8 +37,16 @@ def compile_ledger_markdown(
                tm.delta_vs_reigning_champ, tm.delta_vs_stock_baseline,
                tm.decomp_sha256, tm.sha256_match, tm.is_world_record
         FROM experiments e
-        LEFT JOIN benchmark_runs br ON e.experiment_id = br.experiment_id
-        LEFT JOIN tier_metrics tm ON br.run_uuid = tm.run_uuid AND tm.tier_level = 2
+        LEFT JOIN benchmark_runs br ON br.run_uuid = (
+            SELECT br2.run_uuid FROM benchmark_runs br2
+            WHERE br2.experiment_id = e.experiment_id
+            ORDER BY br2.executed_at DESC LIMIT 1
+        )
+        LEFT JOIN tier_metrics tm ON tm.metric_id = (
+            SELECT tm2.metric_id FROM tier_metrics tm2
+            WHERE tm2.run_uuid = br.run_uuid
+            ORDER BY tm2.tier_level DESC LIMIT 1
+        )
         ORDER BY e.created_at ASC, e.experiment_id ASC
     """).fetchall()
 
@@ -150,10 +158,25 @@ def compile_ledger_markdown(
     lines.append("## 5. Active Experiment Matrix & Cloud Pipeline\n")
     lines.append("| Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |")
     lines.append("| :--- | :--- | :--- | :--- | :--- | :--- |")
-    lines.append("| **EXP-066** | `worktrees/exp-066-bigtab-cm3` (`exp/066-bigtab-cm3`) | Pillar 3 (BigTab CM3 Table Expansion) | [43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) | Completed (Rejected: +20 B) | [GitHub Run 43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) |")
-    lines.append("| **EXP-067** | `worktrees/exp-067-ppmd-order` (`exp/067-ppmd-order`) | Pillar 3 (Dynamic PPMd Order Tables) | [43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) | Completed (**NEW WORLD RECORD -2 B, MERGED**) | [GitHub Run 43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) |")
-    lines.append("| **EXP-070** | `worktrees/exp-070-bit-head` (`exp/070-bit-head`) | Pillar 2 (BITLSTM16 Neural Bit-Head) | [43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) | Completed (Rejected: +1,722 B) | [GitHub Run 43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) |")
-    lines.append("| **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | [43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) | In Progress (Azure Active) | [GitHub Run 43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) |\n")
+    cloud_rows = conn.execute("""
+        SELECT e.experiment_id, e.git_branch, e.target_pillar, e.decision_status, br.github_run_id
+        FROM experiments e
+        LEFT JOIN benchmark_runs br ON br.run_uuid = (
+            SELECT br2.run_uuid FROM benchmark_runs br2
+            WHERE br2.experiment_id = e.experiment_id
+            ORDER BY br2.executed_at DESC LIMIT 1
+        )
+        WHERE e.decision_status LIKE '%ACTIVE%' OR br.github_run_id IS NOT NULL
+        ORDER BY e.created_at DESC, e.experiment_id DESC
+        LIMIT 12
+    """).fetchall()
+    for cr in cloud_rows:
+        rid = cr['github_run_id'] or 'Pending'
+        url = f"[GitHub Run {rid}](https://github.com/Utkarsh-X/cmix/actions/runs/{rid})" if cr['github_run_id'] else "Local / Pending"
+        rid_link = f"[{rid}](https://github.com/Utkarsh-X/cmix/actions/runs/{rid})" if cr['github_run_id'] else "Local"
+        br = cr['git_branch'] or "master"
+        lines.append(f"| **{cr['experiment_id']}** | `{br}` | {cr['target_pillar']} | {rid_link} | {cr['decision_status']} | {url} |")
+    lines.append("")
 
     content = "\n".join(lines) + "\n"
     
