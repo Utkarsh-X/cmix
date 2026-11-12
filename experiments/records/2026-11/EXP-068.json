@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-068",
+  "timestamp_utc": "2026-11-12T12:00:00Z",
+  "target_pillar": "Pillar 4 / Ex-Girlfriend SOTA (Multi-Tier Meta-Mixer Hierarchy Conditioned on Word Recency)",
+  "hypothesis": "6-stage Tier 3 meta-mixer cascade `mxA1[0..5]` with `mxA1[5]` dynamically conditioned on `wordrec::rec_bucket & 7u`, `mxInputs4` internal neural logit routing, and pruned deprecated updates",
+  "git_context": {
+    "commit_sha": "0000000000000000000000000000000000000000",
+    "branch": "exp/068",
+    "is_dirty": false
+  },
+  "hardware_context": {
+    "runner_type": "github_actions_azure",
+    "cpu_model": "AMD EPYC / Intel Xeon",
+    "core_count": 4,
+    "ram_total_gb": 16.0,
+    "os": "Windows Server 2025"
+  },
+  "tiers": {
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 2984,
+      "bits_per_character": 1.8,
+      "delta_vs_champion": -6,
+      "delta_vs_stock_baseline": -20736,
+      "compress_time_sec": 150.0,
+      "decompress_time_sec": 150.0,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "expected_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)"
+}

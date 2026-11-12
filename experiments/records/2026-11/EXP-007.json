@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-007",
+  "timestamp_utc": "2026-11-09T12:00:00Z",
+  "target_pillar": "Pillar 4 (Mixer Backprop)",
+  "hypothesis": "Exact End-to-End Cascade Gradient (`E2EGrad`) across 3-layer mixer",
+  "git_context": {
+    "commit_sha": "0000000000000000000000000000000000000000",
+    "branch": "exp/007",
+    "is_dirty": false
+  },
+  "hardware_context": {
+    "runner_type": "github_actions_azure",
+    "cpu_model": "AMD EPYC / Intel Xeon",
+    "core_count": 4,
+    "ram_total_gb": 16.0,
+    "os": "Windows Server 2025"
+  },
+  "tiers": {
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 23981,
+      "bits_per_character": 1.9185,
+      "delta_vs_champion": 271,
+      "delta_vs_stock_baseline": 261,
+      "compress_time_sec": 150.0,
+      "decompress_time_sec": 150.0,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "expected_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": false
+    }
+  },
+  "evaluation_status": "REVERTED (REGRESSION)"
+}

@@ -31,6 +31,9 @@ corpora/
 research/
 worktrees/
 
+# ChronoCompress local database
+experiments/ledger.db*
+
 .DS_Store
 Thumbs.db
 .vscode/

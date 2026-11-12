@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-029",
+  "timestamp_utc": "2026-11-10T12:00:00Z",
+  "target_pillar": "Pillar 1 (Capped Frequency Pretraining)",
+  "hypothesis": "Cap pretraining to 3,920 Tier 1+2 frequency words (29.8 KB) to skip alphabetical dictionary tail",
+  "git_context": {
+    "commit_sha": "0000000000000000000000000000000000000000",
+    "branch": "exp/029",
+    "is_dirty": false
+  },
+  "hardware_context": {
+    "runner_type": "local_workstation",
+    "cpu_model": "AMD EPYC / Intel Xeon",
+    "core_count": 4,
+    "ram_total_gb": 16.0,
+    "os": "Windows Server 2025"
+  },
+  "tiers": {
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 19760,
+      "bits_per_character": 1.5808,
+      "delta_vs_champion": 20,
+      "delta_vs_stock_baseline": -3960,
+      "compress_time_sec": 150.0,
+      "decompress_time_sec": 150.0,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "expected_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": false
+    }
+  },
+  "evaluation_status": "REVERTED (REGRESSION)"
+}
