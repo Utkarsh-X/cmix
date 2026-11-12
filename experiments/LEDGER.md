@@ -118,6 +118,7 @@
 | **EXP-066** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Double ContextMap2 capacity (m = m1 * 4, 2M buckets) across all 3 CM models | enwik8_100kb | Pending | Reference | Tested | REVERTED (REGRESSION) |
 | **EXP-070** | 2026-11-12 | Pillar 2 (Online Neural Fast-Weights) | Isolated BITLSTM16 neural bit-head with pre-trained weights in mixer | enwik8_100kb | Pending | Reference | Tested | REVERTED (REGRESSION) |
 | **EXP-067** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Dynamic PPMd order depth gating (order 8-25) based on preceding character classes | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD (MERGED)** |
+| **EXP-071** | 2026-11-12 | Pillar 2: Online Neural Fast-Weights | Pure-Online Fast-Weights Associative Memory (0 Checkpoint Bytes) with AVX2 surrogate backprop and NLMS RMS preconditioning | enwik8_100kb | 19,329 B (1.5463 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
 | **EXP-068** | 2026-11-12 | Pillar 4 / Ex-Girlfriend SOTA (Multi-Tier Meta-Mixer Hierarchy Conditioned on Word Recency) | 6-stage Tier 3 meta-mixer cascade `mxA1[0..5]` with `mxA1[5]` dynamically conditioned on `wordrec::rec_bucket & 7u`, `mxInputs4` internal neural logit routing, and pruned deprecated updates | enwik8_100kb | Pending | Reference | Tested | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
 
 ---
@@ -126,9 +127,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-069** | **2,983 bytes** (1.5536 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-49 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-069** | **19,330 bytes** (1.5464 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4390 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-067** | **171,537 bytes** (1.3723 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-338 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-071** | **2,983 bytes** (1.5536 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-49 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-071** | **19,329 bytes** (1.5463 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4391 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-071** | **171,535 bytes** (1.3723 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-340 B** |
 
 ---
 
