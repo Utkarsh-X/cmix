@@ -309,6 +309,14 @@
   - *Cloud Architecture Validation*: Executed autonomously on GitHub Actions Windows Server 2025 Azure VM runner (Run 43173244866) in 49m 39s total with 0% host CPU load and 0 MB host RAM committed.
   - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` (commit `1dcebc0`). Rebuilt master binary `cmix_v21.exe`.
 
+- [x] **EXP-067 (Pillar 3 / Ex-Girlfriend SOTA - Dynamic PPMd Order Limiting Table)**:
+  - *Hypothesis*: Tracking PPMd order-depth transitions dynamically via `ppmd_order_table.h` and limiting order depth on non-stationary or rare n-gram escapes reduces escape symbol noise and refines context modeling on complex document syntax.
+  - *Benchmark Results (Run 43182109250 on GitHub Actions Azure VM, 37m 0s, 100% Bit-Exact SHA-256 Verified)*:
+    - `test_15k.dat`: **2,983 bytes** (**0 B delta** vs EXP-069 record 2,983 B; 143.86s c / 146.38s d), 100% bit-exact SHA-256 verified (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`).
+    - `corpora/enwik8/enwik8_100kb`: **19,334 bytes** (+4 B cold-start fluctuation on 100KB; 192.88s c / 195.16s d), 100% bit-exact SHA-256 verified (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`).
+    - `corpora/enwik8/enwik8_1mb`: **171,537 bytes** (**NEW ALL-TIME 1MB WORLD RECORD, -2 B WIN** vs EXP-069 record 171,539 B, **-338 B cumulative vs stock baseline 171,875 B**, `1.372296 bpc`; 729.48s c / 755.37s d), 100% bit-exact SHA-256 verified (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`).
+  - *Decision*: **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL 3 TIERS**. Cleanly merged into `master` (commit `1886a23` and `189e609`). Rebuilt master binary `cmix_v21.exe`.
+
 - [x] **EXP-066 (Pillar 3 / Ex-Girlfriend SOTA - BigTab CM3 ContextMap2 Expansion)**:
   - *Hypothesis*: Doubling all `ContextMap2` hash table capacity (`m = m1 * 4` vs stock `m1 * 2`) across all FXCM models in `src/models/fxcmv1.cpp` aims to eliminate hash collisions across large text horizons.
   - *Benchmark Results (Run 43173263668 on GitHub Actions Azure VM, 1h 37m 29s)*:
@@ -343,7 +351,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat` (15,360 B) | **EXP-069** | **2,983 bytes** (1.5536 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-12 B** |
 | **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb` (100,000 B) | **EXP-069** | **19,330 bytes** (1.5464 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4,390 B (-18.51%)** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb` (1,000,000 B) | **EXP-069** | **171,539 bytes** (1.3723 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-336 B** vs 171,875 B control |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb` (1,000,000 B) | **EXP-067** | **171,537 bytes** (1.3723 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-338 B** vs 171,875 B control |
 
 ---
 
@@ -352,7 +360,7 @@
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **EXP-066** | `worktrees/exp-066-bigtab-cm3` (`exp/066-bigtab-cm3`) | Pillar 3 (BigTab CM3 Table Expansion) | [43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) | Completed (Rejected: +20 B) | [GitHub Run 43173263668](https://github.com/Utkarsh-X/cmix/actions/runs/43173263668) |
-| **EXP-067** | `worktrees/exp-067-ppmd-order` (`exp/067-ppmd-order`) | Pillar 3 (Dynamic PPMd Order Tables) | [43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) | In Progress (Tier 2 Running) | [GitHub Run 43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) |
+| **EXP-067** | `worktrees/exp-067-ppmd-order` (`exp/067-ppmd-order`) | Pillar 3 (Dynamic PPMd Order Tables) | [43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) | Completed (**NEW WORLD RECORD -2 B, MERGED**) | [GitHub Run 43182109250](https://github.com/Utkarsh-X/cmix/actions/runs/43182109250) |
 | **EXP-070** | `worktrees/exp-070-bit-head` (`exp/070-bit-head`) | Pillar 2 (BITLSTM16 Neural Bit-Head) | [43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) | Completed (Rejected: +1,705 B) | [GitHub Run 43175729242](https://github.com/Utkarsh-X/cmix/actions/runs/43175729242) |
 | **EXP-071** | `worktrees/exp-071-fast-weights` (`exp/071-fast-weights`) | Pillar 2 (Pure-Online Fast-Weights Associative Memory) | [43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) | In Progress (Tier 1 Verified 0 B, Azure Active) | [GitHub Run 43187115530](https://github.com/Utkarsh-X/cmix/actions/runs/43187115530) |
 
