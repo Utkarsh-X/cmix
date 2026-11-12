@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-080",
+  "timestamp_utc": "2026-11-12T15:03:18Z",
+  "git_context": {
+    "commit_sha": "9649408",
+    "branch": "exp/080-b2-timestamp"
+  },
+  "tiers": {
+    "tier1": {
+      "fixture_name": "test_15k.dat",
+      "compressed_bytes": 2983,
+      "delta_vs_champion": 1,
+      "bit_exact_pass": true
+    },
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "compressed_bytes": 19332,
+      "delta_vs_champion": 3,
+      "bit_exact_pass": true
+    },
+    "tier3": {
+      "fixture_name": "enwik8_1mb",
+      "compressed_bytes": 171581,
+      "delta_vs_champion": 62,
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "REJECTED (+62 B ON 1MB DUE TO FIXED-SCHEMA ALIGNMENT BREAK)"
+}
