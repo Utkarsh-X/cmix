@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-115",
+  "status": "REJECTED_TIER3_STACK_CANDIDATE",
+  "branch": "exp/115-citation-context",
+  "commit": "63ab6f1",
+  "tiers": {
+    "tier1": {
+      "size": 2965,
+      "pass": true,
+      "delta": -8,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19301,
+      "pass": true,
+      "delta": -7,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171436,
+      "pass": true,
+      "delta": 46,
+      "is_world_record": false
+    }
+  },
+  "root_cause": "Inherited EXP-113 hist_tag_ stream drift degraded 1MB matching; CitationContext is verified winning component for Tier 1 and Tier 2"
+}

@@ -1,0 +1,24 @@
+{
+  "experiment_id": "EXP-113",
+  "status": "REJECTED",
+  "branch": "exp/113-history-tag-match",
+  "commit": "0411e4a",
+  "tiers": {
+    "tier1": {
+      "size": 2973,
+      "pass": true,
+      "delta": 0
+    },
+    "tier2": {
+      "size": 19312,
+      "pass": true,
+      "delta": 4
+    },
+    "tier3": {
+      "size": 171415,
+      "pass": true,
+      "delta": 25
+    }
+  },
+  "root_cause": "Unbounded global stream accumulator in hist_tag_ rejected valid identical context matches"
+}
