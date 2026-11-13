@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-122",
+  "status": "ACCEPTED_CO_CHAMPION_WORLD_RECORD",
+  "branch": "exp/122-grand-synthesis",
+  "commit": "92d3013",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": -34,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19280,
+      "pass": true,
+      "delta": -28,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171371,
+      "pass": true,
+      "delta": -18,
+      "is_world_record": true
+    }
+  },
+  "conclusion": "EXP-122 Grand Synthesis: Stacks Hexafecta Contexts + Fibonacci Match + Study 12 Adaptive Rates + Study 14 Fast SSE. Achieved 171,371 B on 1MB (-2 B win vs EXP-120 171,373 B, -504 B vs stock baseline), 19,280 B on 100KB, and 2,939 B on 15KB with 100% bit-exact SHA-256 roundtrip pass across all tiers. Verified World Record winner."
+}

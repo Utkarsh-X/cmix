@@ -163,6 +163,9 @@
 | **EXP-118** | 2026-11-13 | Architectural Synthesis & Clean Pentafecta Stacking | Stack all proven winning structural grammar FSMs (TableContext, CitationContext, MorphContext) directly on master (EXP-108 clean tagged match baseline) to preserve 100% of true matches while capturing compound syntax redundancy | enwik8_1mb | 171,497 B (1.3720 bpc) | **+107 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
 | **EXP-117** | 2026-11-13 | Context Matching & Collision Rejection | Fibonacci multiplicative avalanche context tagging: (byte_context * 2654435761ULL >> 16) | 1 to collapse false match leakage with 100% deterministic local context consistency and zero stream drift | enwik8_1mb | 171,389 B (1.3711 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-121** | 2026-11-13 | Secondary Symbol Estimator | Accelerate SSE adaptation rate (rate=5 vs rate=7) to track localized probability swings faster. | enwik8_1mb | 171,391 B (1.3711 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-122** | 2026-11-13 | Grand Synthesis Stack | Stack Hexafecta context models + Fibonacci match + Study 12 adaptive rates + Study 14 fast SSE. | enwik8_1mb | 171,371 B (1.3710 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_CHAMPION_WORLD_RECORD** |
+| **EXP-123** | 2026-11-13 | Secondary Symbol Estimator | Cubic Power-Law (gamma=3.0) SSE Quantization Knots to increase bin density in extreme probability tails (p < 0.01 and p > 0.99). | enwik8_1mb | 171,453 B (1.3716 bpc) | **+80 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-124** | 2026-11-13 | PPMd Escapes & Calibration | Calibrate PPMd binary context escape probability (Study 15 short_calibrated EscCoef vector). | enwik8_1mb | 171,354 B (1.3708 bpc) | **-19 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -170,9 +173,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-120** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-119** | **19,280 bytes** (1.5424 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4440 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-120** | **171,373 bytes** (1.3075 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-502 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-124** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-124** | **19,278 bytes** (1.5422 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4442 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-124** | **171,354 bytes** (1.3708 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-521 B** |
 
 ---
 
@@ -180,6 +183,9 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-124** | `exp/124-ppmd-escape-opt` | PPMd Escapes & Calibration | [43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) |
+| **EXP-123** | `exp/123-sse-cubic-knots` | Secondary Symbol Estimator | [43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) |
+| **EXP-122** | `exp/122-grand-synthesis` | Grand Synthesis Stack | [43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) | ACCEPTED_CO_CHAMPION_WORLD_RECORD | [GitHub Run 43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) |
 | **EXP-121** | `exp/121-sse-fast-rates` | Secondary Symbol Estimator | [43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) |
 | **EXP-117** | `exp/117-fib-match` | Context Matching & Collision Rejection | [43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) |
 | **EXP-118** | `exp/118-clean-pentafecta` | Architectural Synthesis & Clean Pentafecta Stacking | [43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) |
@@ -189,7 +195,4 @@
 | **EXP-111** | `exp/111-table-context` | Pillar 2 / Structural Table Context FSM | [43384393774](https://github.com/Utkarsh-X/cmix/actions/runs/43384393774) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43384393774](https://github.com/Utkarsh-X/cmix/actions/runs/43384393774) |
 | **EXP-110** | `exp/110-morph-context` | Pillar 3 / Online Morpheme-Aware Transition Model | [43383568489](https://github.com/Utkarsh-X/cmix/actions/runs/43383568489) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43383568489](https://github.com/Utkarsh-X/cmix/actions/runs/43383568489) |
 | **EXP-106** | `exp/106-fast-srd-mixer` | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | [43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) | REJECTED | [GitHub Run 43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) |
-| **EXP-108** | `exp/108-tagged-match` | Pillar 3 / Tagged Match Fingerprinting | [43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) |
-| **EXP-107** | `exp/107-xml-context` | Pillar 1 / Wikipedia XML & Transclusion FSM | [43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) | REJECTED | [GitHub Run 43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) |
-| **EXP-105** | `exp/105-sse-compand` | Secondary Symbol Estimation (SSE) | [43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) |
 
