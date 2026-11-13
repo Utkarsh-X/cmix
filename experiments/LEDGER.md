@@ -145,8 +145,10 @@
 | **EXP-081** | 2026-11-12 | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility | enwik8_1mb | 171,520 B (1.3722 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-084** | 2026-11-12 | Pillar 3 / Wikitext Grammar & Dense Bracket Context | Fix dead-code stack eviction bug and replace sparse 65,792-entry table in bracket-context.cpp with dense 4,096-entry depth-conditioned projection saving 31.5 MiB RAM. | enwik8_1mb | 171,530 B (1.3722 bpc) | **+10 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-086** | 2026-11-12 | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | Fix missing kBrClose2 state in GrammarMatch so the second closing bracket ]] is predicted on piped and non-piped internal Wikipedia links with 98% domain prior confidence. | enwik8_1mb | 171,519 B (1.3722 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-103** | 2026-11-13 | Pillar 3 / High-Order Match & Mixers | High-Order Match Models (orders 9, 10, 12 with 4M/1M caps) and Layer-0 ContextHash Mixers (orders 8, 12) | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-103** | 2026-11-13 | Pillar 3 / High-Order Match & Mixers | High-Order Match Models (orders 9, 10, 12 with 4M/1M caps) and Layer-0 ContextHash Mixers (orders 8, 12) | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-104** | 2026-11-13 | Pillar 3 / Wikilink & Section Header FSM | Dense 64-state WikilinkContext FSM for Wikilink Target (1..16), Anchor (17..32), Category (33..48), and Section Header (49..63) | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-105** | 2026-11-13 | Secondary Symbol Estimation (SSE) | Fisher-optimal sqrt-companded probability knots (t_compand[32768]) in SSEi<7> allocate 3x-6x denser knots in extreme tails, slashing tail estimation regret by 6.4x without memory bloat. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-107** | 2026-11-13 | Pillar 1 / Wikipedia XML & Transclusion FSM | 39-state XmlContext FSM conditions Order-0 and Order-1 estimators on XML tags, entities (&quot;, &amp;, &lt;, &gt;), and attribute states, reducing Order-0 entropy by 0.178 b/B across 19,191 bytes in enwik8. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 
 ---
 
@@ -156,7 +158,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-102** | **2,973 bytes** (1.5856 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-59 B** |
 | **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-102** | **19,310 bytes** (1.5448 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4410 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-102** | **171,404 bytes** (1.3077 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-471 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-103** | **171,397 bytes** (1.3077 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-478 B** |
 
 ---
 
@@ -164,6 +166,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-103** | `exp/103-high-order-match` | Pillar 3 / High-Order Match & Mixers | [43372448028](https://github.com/Utkarsh-X/cmix/actions/runs/43372448028) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43372448028](https://github.com/Utkarsh-X/cmix/actions/runs/43372448028) |
 | **EXP-086** | `exp/086-grammar-bracket` | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | [43234752499](https://github.com/Utkarsh-X/cmix/actions/runs/43234752499) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43234752499](https://github.com/Utkarsh-X/cmix/actions/runs/43234752499) |
 | **EXP-084** | `exp/084-bracket-grammar` | Pillar 3 / Wikitext Grammar & Dense Bracket Context | [43232725819](https://github.com/Utkarsh-X/cmix/actions/runs/43232725819) | REJECTED | [GitHub Run 43232725819](https://github.com/Utkarsh-X/cmix/actions/runs/43232725819) |
 | **EXP-081** | `exp/081-sse-apm` | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | [43224125661](https://github.com/Utkarsh-X/cmix/actions/runs/43224125661) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43224125661](https://github.com/Utkarsh-X/cmix/actions/runs/43224125661) |
@@ -175,5 +178,4 @@
 | **EXP-092** | `exp/092-grammar-curly` | Pillar 3 / GrammarMatch Double Curly & Opening Braces | [43252991616](https://github.com/Utkarsh-X/cmix/actions/runs/43252991616) | STACK_CANDIDATE | [GitHub Run 43252991616](https://github.com/Utkarsh-X/cmix/actions/runs/43252991616) |
 | **EXP-093** | `exp/093-match-zero` | Pillar 3 / Match Model Conditioning | [43260550908](https://github.com/Utkarsh-X/cmix/actions/runs/43260550908) | STACK_CANDIDATE | [GitHub Run 43260550908](https://github.com/Utkarsh-X/cmix/actions/runs/43260550908) |
 | **EXP-091** | `exp/091-fw-dual` | Pillar 2 / Dual-Layer Fast-Weights | [43251504948](https://github.com/Utkarsh-X/cmix/actions/runs/43251504948) | STACK_CANDIDATE | [GitHub Run 43251504948](https://github.com/Utkarsh-X/cmix/actions/runs/43251504948) |
-| **EXP-090** | `exp/090-paq8-xml` | Pillar 3 / PAQ8 WRT-Aware XMLModel | [43250233321](https://github.com/Utkarsh-X/cmix/actions/runs/43250233321) | REJECTED | [GitHub Run 43250233321](https://github.com/Utkarsh-X/cmix/actions/runs/43250233321) |
 
