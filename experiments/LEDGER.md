@@ -116,6 +116,9 @@
 | **EXP-061** | 2026-11-11 | Engineering Infrastructure (Pure Bit-Exact Throughput Acceleration) | Fixed x64 MSVC scalar fallback in `PAQ8` (`AVX2`+`emhash6`), LSTM `/DP3_REGBLOCK`/`/DOERR_REGBLOCK`+8-row tiling+fused Adam, branchless `EKMC6`, lazy `mxA` fill, `Div64`, batched `MixBank`, `_mm_prefetch`, `/GL /LTCG` | enwik8_100kb | 19,366 B (1.8000 bpc) | 0 B | SHA-256 Bit-Exact Pass | CONFIRMED PURE BIT-EXACT SPEEDUP (MERGED) |
 | **EXP-095** | 2026-11-12 | Classical PAQ8 | Deep PAQ8 nested context extraction and stack depth expansion | enwik8_1mb | 171,507 B (1.3085 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
 | **EXP-099** | 2026-11-12 | Full Stack Integration | Pentafecta Stack: Unites EXP-088 (dense brackets) + EXP-087 (SSE aux scaling) + EXP-091 (FastWeights 400d) + EXP-092 (Grammar closing }} & [[/{{) + EXP-093 (Match neutral 0.5f on empty slot) | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-100** | 2026-11-12 | Grammar & Bracket | Track WRT tokens kLt/kGt (0x02/0x03) and kQuote (0x08) in Bracket and BracketContext models | enwik8_1mb | 171,504 B (1.3085 bpc) | 0 B | SHA-256 Bit-Exact Pass | NEUTRAL |
+| **EXP-101** | 2026-11-12 | Secondary Symbol Estimation (SSE) | Zero-RAM SSE PPMd joint confidence manifold (Order x Escape) | enwik8_1mb | 171,512 B (1.3085 bpc) | **+8 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-102** | 2026-11-12 | Grammar & Structure | Dense 49-state TemplateContext tracking 4-state FSM (Outside, Title, Key, Value) with clamped distance (0..15) | enwik8_1mb | 171,404 B (1.3077 bpc) | **-98 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-069** | 2026-11-12 | Pillar 5 (Secondary Symbol Estimation & APM) | 16-bin discretized dynamic state matrix in APM mapper with 4-bit context history | enwik8_100kb | 19,330 B (1.5464 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD (MERGED)** |
 | **EXP-066** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Double ContextMap2 capacity (m = m1 * 4, 2M buckets) across all 3 CM models | enwik8_1mb | 171,559 B (1.3725 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REVERTED (REGRESSION) |
 | **EXP-070** | 2026-11-12 | Pillar 2 (Online Neural Fast-Weights) | Isolated BITLSTM16 neural bit-head with pre-trained weights in mixer | enwik8_1mb | 173,259 B (1.3861 bpc) | **+1722 B** | SHA-256 Bit-Exact Pass | REVERTED (REGRESSION) |
@@ -149,9 +152,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-088** | **2,980 bytes** (1.5893 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-52 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-088** | **19,326 bytes** (1.5461 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4394 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-099** | **171,502 bytes** (1.3085 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-373 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-102** | **2,973 bytes** (1.5856 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-59 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-102** | **19,310 bytes** (1.5448 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4410 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-102** | **171,404 bytes** (1.3077 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-471 B** |
 
 ---
 
