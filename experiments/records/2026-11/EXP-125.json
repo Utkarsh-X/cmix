@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-125",
+  "status": "REJECTED_RATIO_REGRESSION",
+  "branch": "exp/125-gated-sparsity",
+  "commit": "ac02a0d",
+  "tiers": {
+    "tier1": {
+      "size": 2977,
+      "pass": true,
+      "delta": 38,
+      "is_world_record": false
+    },
+    "tier2": {
+      "size": 19505,
+      "pass": true,
+      "delta": 225,
+      "is_world_record": false
+    },
+    "tier3": {
+      "size": 173811,
+      "pass": true,
+      "delta": 2438,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "EXP-125 Confidence-Gated Deadband Updates (eps=0.010) & Passive L2 Weight Decay (lambda=3e-5). Achieved 100% bit-exact SHA-256 match across all tiers with an 18% speedup. However, freezing updates in the 1% error deadband starved the mixer of fine-grained gradient tracking on high-probability symbols (p > 0.99), causing an arithmetic coding penalty (+2,438 B regression on 1MB). Strictly rejected under Supreme Protocol win-gating. Branch preserved in git history."
+}

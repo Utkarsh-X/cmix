@@ -166,6 +166,7 @@
 | **EXP-122** | 2026-11-13 | Grand Synthesis Stack | Stack Hexafecta context models + Fibonacci match + Study 12 adaptive rates + Study 14 fast SSE. | enwik8_1mb | 171,371 B (1.3710 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_CHAMPION_WORLD_RECORD** |
 | **EXP-123** | 2026-11-13 | Secondary Symbol Estimator | Cubic Power-Law (gamma=3.0) SSE Quantization Knots to increase bin density in extreme probability tails (p < 0.01 and p > 0.99). | enwik8_1mb | 171,453 B (1.3716 bpc) | **+80 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-124** | 2026-11-13 | PPMd Escapes & Calibration | Calibrate PPMd binary context escape probability (Study 15 short_calibrated EscCoef vector). | enwik8_1mb | 171,354 B (1.3708 bpc) | **-19 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-125** | 2026-11-13 | Mixer Sparsity & Gating | Confidence-gated deadband updates (eps=0.010) and passive L2 weight shrinkage to prevent weight runaway. | enwik8_1mb | 173,811 B (1.3905 bpc) | **+2457 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
 
 ---
 
@@ -183,6 +184,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-125** | `exp/125-gated-sparsity` | Mixer Sparsity & Gating | [43422339522](https://github.com/Utkarsh-X/cmix/actions/runs/43422339522) | REJECTED_RATIO_REGRESSION | [GitHub Run 43422339522](https://github.com/Utkarsh-X/cmix/actions/runs/43422339522) |
 | **EXP-124** | `exp/124-ppmd-escape-opt` | PPMd Escapes & Calibration | [43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) |
 | **EXP-123** | `exp/123-sse-cubic-knots` | Secondary Symbol Estimator | [43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) |
 | **EXP-122** | `exp/122-grand-synthesis` | Grand Synthesis Stack | [43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) | ACCEPTED_CO_CHAMPION_WORLD_RECORD | [GitHub Run 43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) |
@@ -194,5 +196,4 @@
 | **EXP-114** | `exp/114-table-match-stack` | Grammar & High-Order Matching | [43393176540](https://github.com/Utkarsh-X/cmix/actions/runs/43393176540) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43393176540](https://github.com/Utkarsh-X/cmix/actions/runs/43393176540) |
 | **EXP-111** | `exp/111-table-context` | Pillar 2 / Structural Table Context FSM | [43384393774](https://github.com/Utkarsh-X/cmix/actions/runs/43384393774) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43384393774](https://github.com/Utkarsh-X/cmix/actions/runs/43384393774) |
 | **EXP-110** | `exp/110-morph-context` | Pillar 3 / Online Morpheme-Aware Transition Model | [43383568489](https://github.com/Utkarsh-X/cmix/actions/runs/43383568489) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43383568489](https://github.com/Utkarsh-X/cmix/actions/runs/43383568489) |
-| **EXP-106** | `exp/106-fast-srd-mixer` | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | [43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) | REJECTED | [GitHub Run 43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) |
 
