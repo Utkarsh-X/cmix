@@ -145,6 +145,8 @@
 | **EXP-081** | 2026-11-12 | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility | enwik8_1mb | 171,520 B (1.3722 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-084** | 2026-11-12 | Pillar 3 / Wikitext Grammar & Dense Bracket Context | Fix dead-code stack eviction bug and replace sparse 65,792-entry table in bracket-context.cpp with dense 4,096-entry depth-conditioned projection saving 31.5 MiB RAM. | enwik8_1mb | 171,530 B (1.3722 bpc) | **+10 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-086** | 2026-11-12 | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | Fix missing kBrClose2 state in GrammarMatch so the second closing bracket ]] is predicted on piped and non-piped internal Wikipedia links with 98% domain prior confidence. | enwik8_1mb | 171,519 B (1.3722 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-103** | 2026-11-13 | Pillar 3 / High-Order Match & Mixers | High-Order Match Models (orders 9, 10, 12 with 4M/1M caps) and Layer-0 ContextHash Mixers (orders 8, 12) | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-104** | 2026-11-13 | Pillar 3 / Wikilink & Section Header FSM | Dense 64-state WikilinkContext FSM for Wikilink Target (1..16), Anchor (17..32), Category (33..48), and Section Header (49..63) | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 
 ---
 
