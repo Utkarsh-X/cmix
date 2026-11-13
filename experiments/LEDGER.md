@@ -153,6 +153,7 @@
 | **EXP-106** | 2026-11-13 | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | Fast Sustained Regime Detector (FastSRD-SGD) tracks dual-window moving variance (alpha_fast=0.015, alpha_slow=0.0005) with 32KB warmup gate, boosting learning rates up to 2.5x during non-stationary XML/wikitext domain shifts to slash log loss by -188 B on 1MB. | enwik8_1mb | 171,655 B (1.3096 bpc) | **+265 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-110** | 2026-11-13 | Pillar 3 / Online Morpheme-Aware Transition Model | MorphContext 312-state FSM with 16-element rolling stem cache and 26-state Suffix DFA trie predicts root-to-suffix and suffix-to-boundary transitions, reducing suffix boundary entropy by -73.0% and recognizing novel words via cached stems. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 | **EXP-111** | 2026-11-13 | Pillar 2 / Structural Table Context FSM | TableContext 64-state FSM tracks Wikitable syntax ({|, |+, |-, !, |) and column counts; drops Order-1 entropy inside tables by -0.643 b/B and saves 2.768 bits per table newline. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-109** | 2026-11-13 | Pillar 4 / Zero-Weight Online Streaming Attention | OnlineLinearAttentionEngine with D=64 deterministic SplitMix64 RFF projections and Schlag Delta-Rule associative memory (S in R^{64x64}, 16 KB) captures long-range self-attention across 400d LSTM features with 0 static checkpoint bytes overhead. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 
 ---
 
