@@ -162,6 +162,7 @@
 | **EXP-116** | 2026-11-13 | Architectural Synthesis & Pentafecta Stacking | Stack all orthogonal winning structural models (TableContext, CitationContext, MorphContext) on top of tagged match to simultaneously model wikitable layouts, reference templates, and English morphology | enwik8_1mb | 171,543 B (1.3723 bpc) | **+153 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
 | **EXP-118** | 2026-11-13 | Architectural Synthesis & Clean Pentafecta Stacking | Stack all proven winning structural grammar FSMs (TableContext, CitationContext, MorphContext) directly on master (EXP-108 clean tagged match baseline) to preserve 100% of true matches while capturing compound syntax redundancy | enwik8_1mb | 171,497 B (1.3720 bpc) | **+107 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
 | **EXP-117** | 2026-11-13 | Context Matching & Collision Rejection | Fibonacci multiplicative avalanche context tagging: (byte_context * 2654435761ULL >> 16) | 1 to collapse false match leakage with 100% deterministic local context consistency and zero stream drift | enwik8_1mb | 171,389 B (1.3711 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-121** | 2026-11-13 | Secondary Symbol Estimator | Accelerate SSE adaptation rate (rate=5 vs rate=7) to track localized probability swings faster. | enwik8_1mb | 171,391 B (1.3711 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 
 ---
 
@@ -179,6 +180,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-121** | `exp/121-sse-fast-rates` | Secondary Symbol Estimator | [43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) |
 | **EXP-117** | `exp/117-fib-match` | Context Matching & Collision Rejection | [43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) |
 | **EXP-118** | `exp/118-clean-pentafecta` | Architectural Synthesis & Clean Pentafecta Stacking | [43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) |
 | **EXP-116** | `exp/116-pentafecta-stack` | Architectural Synthesis & Pentafecta Stacking | [43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) |
@@ -190,5 +192,4 @@
 | **EXP-108** | `exp/108-tagged-match` | Pillar 3 / Tagged Match Fingerprinting | [43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) |
 | **EXP-107** | `exp/107-xml-context` | Pillar 1 / Wikipedia XML & Transclusion FSM | [43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) | REJECTED | [GitHub Run 43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) |
 | **EXP-105** | `exp/105-sse-compand` | Secondary Symbol Estimation (SSE) | [43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) |
-| **EXP-120** | `exp/120-hexafecta-stack` | stack | [43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) |
 

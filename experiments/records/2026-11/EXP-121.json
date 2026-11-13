@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-121",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "branch": "exp/121-sse-fast-rates",
+  "commit": "39ffd45",
+  "tiers": {
+    "tier1": {
+      "size": 2973,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false
+    },
+    "tier2": {
+      "size": 19308,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false
+    },
+    "tier3": {
+      "size": 171391,
+      "pass": true,
+      "delta": 18,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "Standalone Secondary Symbol Estimator (SSE) Fast Adaptation Rates (rate=5 vs rate=7). Achieved 171,391 B on Tier 3 1MB (-484 B vs stock baseline 171,875 B, 100% bit-exact SHA-256 match). However, regressed by +18 B vs reigning record EXP-120 (171,373 B). Strictly rejected from merging into master under Supreme Protocol win-gating. Branch preserved."
+}

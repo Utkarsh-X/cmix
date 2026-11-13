@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-123",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "branch": "exp/123-sse-cubic-knots",
+  "commit": "9fff5f3",
+  "tiers": {
+    "tier1": {
+      "size": 2942,
+      "pass": true,
+      "delta": 3,
+      "is_world_record": false
+    },
+    "tier2": {
+      "size": 19290,
+      "pass": true,
+      "delta": 10,
+      "is_world_record": false
+    },
+    "tier3": {
+      "size": 171453,
+      "pass": true,
+      "delta": 80,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "Study 16 Cubic Power-Law SSE Quantization Knots + Fast Rates. Achieved 171,453 B on 1MB (-422 B vs stock baseline 171,875 B) with a dramatic 42% wall-clock speedup (decompression reduced from 1001s to 576s) and 100% bit-exact SHA-256 match across all tiers. However, regressed by +80 B vs reigning record EXP-120 (171,373 B). Strictly rejected from merging into master as standalone champion under Supreme Protocol win-gating. Branch preserved."
+}
