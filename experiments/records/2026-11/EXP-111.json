@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "EXP-111",
+  "timestamp_utc": "2026-11-13T07:15:07Z",
+  "git_context": {
+    "commit_sha": "f26d273",
+    "branch": "exp/111-table-context"
+  },
+  "tiers": {
+    "tier1": {
+      "fixture_name": "test_15k.dat",
+      "raw_bytes": 15000,
+      "compressed_bytes": 2965,
+      "delta_vs_champion": -8,
+      "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "bit_exact_pass": true
+    },
+    "tier2": {
+      "fixture_name": "enwik8_100kb",
+      "raw_bytes": 100000,
+      "compressed_bytes": 19297,
+      "delta_vs_champion": -11,
+      "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "bit_exact_pass": true
+    },
+    "tier3": {
+      "fixture_name": "enwik8_1mb",
+      "raw_bytes": 1048576,
+      "compressed_bytes": 171409,
+      "delta_vs_champion": 19,
+      "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "bit_exact_pass": true
+    }
+  },
+  "evaluation_status": "REJECTED_TIER3_STACK_CANDIDATE: Shattered all-time World Records on Tier 1 (2,965 B, -8 B win vs EXP-102 2,973 B) and Tier 2 (19,297 B, -11 B win vs EXP-108 19,308 B, -4,423 B vs stock baseline) with 100% bit-exact SHA-256 match. Tier 3 output 171,409 B (+19 B vs reigning EXP-108 171,390 B) because it branched from EXP-105 prior to EXP-108 match tagging. Preserved as highest-conviction stack candidate for EXP-113."
+}
