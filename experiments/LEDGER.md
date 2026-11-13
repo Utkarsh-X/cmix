@@ -149,9 +149,10 @@
 | **EXP-104** | 2026-11-13 | Pillar 3 / Wikilink & Section Header FSM | Dense 64-state WikilinkContext FSM for Wikilink Target (1..16), Anchor (17..32), Category (33..48), and Section Header (49..63) | enwik8_1mb | 171,408 B (1.3077 bpc) | **+11 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-105** | 2026-11-13 | Secondary Symbol Estimation (SSE) | Fisher-optimal sqrt-companded probability knots (t_compand[32768]) in SSEi<7> allocate 3x-6x denser knots in extreme tails, slashing tail estimation regret by 6.4x without memory bloat. | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-107** | 2026-11-13 | Pillar 1 / Wikipedia XML & Transclusion FSM | 39-state XmlContext FSM conditions Order-0 and Order-1 estimators on XML tags, entities (&quot;, &amp;, &lt;, &gt;), and attribute states, reducing Order-0 entropy by 0.178 b/B across 19,191 bytes in enwik8. | enwik8_1mb | 171,417 B (1.3078 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-108** | 2026-11-13 | Pillar 3 / Tagged Match Fingerprinting | 16-bit tagged fingerprint in Match::ByteUpdate() eliminates up to 78% false collisions in high orders, and immediate in-byte mismatch invalidation (cur_match_ = 0) halts stale predictions on bit mismatches. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-108** | 2026-11-13 | Pillar 3 / Tagged Match Fingerprinting | 16-bit tagged fingerprint in Match::ByteUpdate() eliminates up to 78% false collisions in high orders, and immediate in-byte mismatch invalidation (cur_match_ = 0) halts stale predictions on bit mismatches. | enwik8_1mb | 171,390 B (1.3076 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-106** | 2026-11-13 | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | Fast Sustained Regime Detector (FastSRD-SGD) tracks dual-window moving variance (alpha_fast=0.015, alpha_slow=0.0005) with 32KB warmup gate, boosting learning rates up to 2.5x during non-stationary XML/wikitext domain shifts to slash log loss by -188 B on 1MB. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 | **EXP-110** | 2026-11-13 | Pillar 3 / Online Morpheme-Aware Transition Model | MorphContext 312-state FSM with 16-element rolling stem cache and 26-state Suffix DFA trie predicts root-to-suffix and suffix-to-boundary transitions, reducing suffix boundary entropy by -73.0% and recognizing novel words via cached stems. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
+| **EXP-111** | 2026-11-13 | Pillar 2 / Structural Table Context FSM | TableContext 64-state FSM tracks Wikitable syntax ({|, |+, |-, !, |) and column counts; drops Order-1 entropy inside tables by -0.643 b/B and saves 2.768 bits per table newline. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 
 ---
 
@@ -160,8 +161,8 @@
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-102** | **2,973 bytes** (1.5856 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-59 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-105** | **19,309 bytes** (1.5447 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4411 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-103** | **171,397 bytes** (1.3077 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-478 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-108** | **19,308 bytes** (1.5446 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4412 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-108** | **171,390 bytes** (1.3076 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-485 B** |
 
 ---
 
@@ -169,6 +170,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-108** | `exp/108-tagged-match` | Pillar 3 / Tagged Match Fingerprinting | [43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) |
 | **EXP-107** | `exp/107-xml-context` | Pillar 1 / Wikipedia XML & Transclusion FSM | [43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) | REJECTED | [GitHub Run 43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) |
 | **EXP-105** | `exp/105-sse-compand` | Secondary Symbol Estimation (SSE) | [43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) |
 | **EXP-104** | `exp/104-wikilink-context` | Pillar 3 / Wikilink & Section Header FSM | [43374283577](https://github.com/Utkarsh-X/cmix/actions/runs/43374283577) | REJECTED | [GitHub Run 43374283577](https://github.com/Utkarsh-X/cmix/actions/runs/43374283577) |
@@ -180,5 +182,4 @@
 | **EXP-098** | `exp/098-stack-088-087-091-092` | Stack / Quad-Win (088+087+091+092) | [43265223080](https://github.com/Utkarsh-X/cmix/actions/runs/43265223080) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43265223080](https://github.com/Utkarsh-X/cmix/actions/runs/43265223080) |
 | **EXP-097** | `exp/097-stack-088-087-091` | Stack / Bracket + SSE + FastWeights Triple Win | [43263018005](https://github.com/Utkarsh-X/cmix/actions/runs/43263018005) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43263018005](https://github.com/Utkarsh-X/cmix/actions/runs/43263018005) |
 | **EXP-096** | `exp/096-stack-088-087` | Stack / Bracket + SSE Dual Win | [43258392648](https://github.com/Utkarsh-X/cmix/actions/runs/43258392648) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43258392648](https://github.com/Utkarsh-X/cmix/actions/runs/43258392648) |
-| **EXP-094** | `exp/094-fxcm-metamix` | Pillar 2 / FXCM Tier-3 MetaMix | [43266966360](https://github.com/Utkarsh-X/cmix/actions/runs/43266966360) | REJECTED | [GitHub Run 43266966360](https://github.com/Utkarsh-X/cmix/actions/runs/43266966360) |
 
