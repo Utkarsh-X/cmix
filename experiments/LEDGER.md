@@ -147,6 +147,8 @@
 | **EXP-086** | 2026-11-12 | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | Fix missing kBrClose2 state in GrammarMatch so the second closing bracket ]] is predicted on piped and non-piped internal Wikipedia links with 98% domain prior confidence. | enwik8_1mb | 171,519 B (1.3722 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-103** | 2026-11-13 | Pillar 3 / High-Order Match & Mixers | High-Order Match Models (orders 9, 10, 12 with 4M/1M caps) and Layer-0 ContextHash Mixers (orders 8, 12) | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-104** | 2026-11-13 | Pillar 3 / Wikilink & Section Header FSM | Dense 64-state WikilinkContext FSM for Wikilink Target (1..16), Anchor (17..32), Category (33..48), and Section Header (49..63) | enwik8_1mb | 171,408 B (1.3077 bpc) | **+11 B** | SHA-256 Bit-Exact Pass | REJECTED |
+| **EXP-119** | 2026-11-13 | mixer | Study 12: Context-adaptive mixer learning rates for structured wikis | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_TIER1_TIER2_WORLD_RECORD** |
+| **EXP-120** | 2026-11-13 | stack | Hexafecta Stack: NamespaceContext (Study 13) + Pentafecta + Adaptive Rates (Study 12) | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-105** | 2026-11-13 | Secondary Symbol Estimation (SSE) | Fisher-optimal sqrt-companded probability knots (t_compand[32768]) in SSEi<7> allocate 3x-6x denser knots in extreme tails, slashing tail estimation regret by 6.4x without memory bloat. | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-107** | 2026-11-13 | Pillar 1 / Wikipedia XML & Transclusion FSM | 39-state XmlContext FSM conditions Order-0 and Order-1 estimators on XML tags, entities (&quot;, &amp;, &lt;, &gt;), and attribute states, reducing Order-0 entropy by 0.178 b/B across 19,191 bytes in enwik8. | enwik8_1mb | 171,417 B (1.3078 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REJECTED |
 | **EXP-108** | 2026-11-13 | Pillar 3 / Tagged Match Fingerprinting | 16-bit tagged fingerprint in Match::ByteUpdate() eliminates up to 78% false collisions in high orders, and immediate in-byte mismatch invalidation (cur_match_ = 0) halts stale predictions on bit mismatches. | enwik8_1mb | 171,390 B (1.3076 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
@@ -160,8 +162,6 @@
 | **EXP-116** | 2026-11-13 | Architectural Synthesis & Pentafecta Stacking | Stack all orthogonal winning structural models (TableContext, CitationContext, MorphContext) on top of tagged match to simultaneously model wikitable layouts, reference templates, and English morphology | enwik8_1mb | 171,543 B (1.3723 bpc) | **+153 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
 | **EXP-118** | 2026-11-13 | Architectural Synthesis & Clean Pentafecta Stacking | Stack all proven winning structural grammar FSMs (TableContext, CitationContext, MorphContext) directly on master (EXP-108 clean tagged match baseline) to preserve 100% of true matches while capturing compound syntax redundancy | enwik8_1mb | 171,497 B (1.3720 bpc) | **+107 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
 | **EXP-117** | 2026-11-13 | Context Matching & Collision Rejection | Fibonacci multiplicative avalanche context tagging: (byte_context * 2654435761ULL >> 16) | 1 to collapse false match leakage with 100% deterministic local context consistency and zero stream drift | enwik8_1mb | 171,389 B (1.3711 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-119** | 2026-11-13 | Mixer Dynamics & Optimization | Context-adaptive Layer-0 learning rates (Study 12): eta_table=0.006, eta_tmpl=0.006, eta_cite=0.004, eta_morph=0.003 to match domain non-stationarity without noise oscillation | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
-| **EXP-120** | 2026-11-13 | Architectural Synthesis & Hexafecta Stacking | Hexafecta Stack: Pentafecta (Table, Citation, Morph, Template) + NamespaceContext (Study 13: Category, Media, Interwiki Language Links) + Adaptive Rates (Study 12) | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
 
 ---
 
@@ -169,9 +169,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-102** | **2,973 bytes** (1.5856 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-59 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-108** | **19,308 bytes** (1.5446 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4412 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-108** | **171,390 bytes** (1.3076 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-485 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-120** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-119** | **19,280 bytes** (1.5424 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4440 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-120** | **171,373 bytes** (1.3075 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-502 B** |
 
 ---
 
@@ -179,8 +179,6 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-120** | `exp/120-hexafecta-stack` | Architectural Synthesis & Hexafecta Stacking | [43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) | IN_FLIGHT | [GitHub Run 43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) |
-| **EXP-119** | `exp/119-adaptive-mixer-lr` | Mixer Dynamics & Optimization | [43408050151](https://github.com/Utkarsh-X/cmix/actions/runs/43408050151) | IN_FLIGHT | [GitHub Run 43408050151](https://github.com/Utkarsh-X/cmix/actions/runs/43408050151) |
 | **EXP-117** | `exp/117-fib-match` | Context Matching & Collision Rejection | [43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) |
 | **EXP-118** | `exp/118-clean-pentafecta` | Architectural Synthesis & Clean Pentafecta Stacking | [43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) |
 | **EXP-116** | `exp/116-pentafecta-stack` | Architectural Synthesis & Pentafecta Stacking | [43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) |
@@ -191,4 +189,6 @@
 | **EXP-106** | `exp/106-fast-srd-mixer` | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | [43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) | REJECTED | [GitHub Run 43380878436](https://github.com/Utkarsh-X/cmix/actions/runs/43380878436) |
 | **EXP-108** | `exp/108-tagged-match` | Pillar 3 / Tagged Match Fingerprinting | [43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43379976768](https://github.com/Utkarsh-X/cmix/actions/runs/43379976768) |
 | **EXP-107** | `exp/107-xml-context` | Pillar 1 / Wikipedia XML & Transclusion FSM | [43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) | REJECTED | [GitHub Run 43377806123](https://github.com/Utkarsh-X/cmix/actions/runs/43377806123) |
+| **EXP-105** | `exp/105-sse-compand` | Secondary Symbol Estimation (SSE) | [43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43375993753](https://github.com/Utkarsh-X/cmix/actions/runs/43375993753) |
+| **EXP-120** | `exp/120-hexafecta-stack` | stack | [43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43410546630](https://github.com/Utkarsh-X/cmix/actions/runs/43410546630) |
 

@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-119",
+  "status": "ACCEPTED_TIER1_TIER2_WORLD_RECORD",
+  "branch": "exp/119-adaptive-mixer-lr",
+  "commit": "f89fe95",
+  "tiers": {
+    "tier1": {
+      "size": 2940,
+      "pass": true,
+      "delta": -33,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19280,
+      "pass": true,
+      "delta": -28,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171474,
+      "pass": true,
+      "delta": 85,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "Shattered all-time historic World Records on Tier 1 (2,940 B, -33 B WR) and Tier 2 (19,280 B, -28 B WR). Improved Tier 3 by -23 B vs EXP-118 parent (171,474 B vs 171,497 B). 100% bit-exact SHA-256 match pass across all tiers."
+}
