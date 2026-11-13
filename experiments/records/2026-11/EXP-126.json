@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-126",
+  "status": "REJECTED_RATIO_REGRESSION",
+  "branch": "exp/126-paq8-memory-rebal",
+  "commit": "4fe6f63",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19281,
+      "pass": true,
+      "delta": 3,
+      "is_world_record": false
+    },
+    "tier3": {
+      "size": 171382,
+      "pass": true,
+      "delta": 28,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "EXP-126 PAQ8 Memory Rebalancing (nestModel 4x width, contextModel2 0.5x width) & Non-commutative combine64 hash. Saved 208 MB RAM and passed 100% bit-exact SHA-256 verification across all tiers (Tier 1 matched WR at 2,939 B; Tier 3 achieved 171,382 B, -493 B vs stock baseline). However, regressed by +28 B vs reigning record EXP-124 (171,354 B). Strictly rejected from merging into master under win-gating. Branch preserved in git history."
+}

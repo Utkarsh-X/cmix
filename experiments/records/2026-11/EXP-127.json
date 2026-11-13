@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-127",
+  "status": "REJECTED_RATIO_REGRESSION",
+  "branch": "exp/127-mega-synthesis",
+  "commit": "29ac6cb",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19281,
+      "pass": true,
+      "delta": 3,
+      "is_world_record": false
+    },
+    "tier3": {
+      "size": 171381,
+      "pass": true,
+      "delta": 27,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "EXP-127 Mega Synthesis Stack: Combined Fast SSE weights (Study 14), Rebalanced PAQ8 tables (Study 17), and Calibrated PPMd Escapes (Study 15). Achieved 100% bit-exact SHA-256 match across all tiers (Tier 1 matched WR at 2,939 B; Tier 3 achieved 171,381 B, -494 B vs stock baseline). However, regressed by +27 B vs reigning record EXP-124 (171,354 B). Strictly rejected from merging into master under win-gating. Branch preserved in git history."
+}
