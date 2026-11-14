@@ -183,12 +183,14 @@
 | **EXP-139** | 2026-11-14 | Pillar 3: Syntactic Priors | Bracket prior {1, 64} provides balanced delimiter learning safeguarding against rare mismatches | enwik8_1mb | 171,334 B (1.3707 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
 | **EXP-140** | 2026-11-14 | Pillar 3: Syntactic Priors | Bracket prior {1, 32} with local halving threshold (limit=1024) allows local syntactic adaptation | enwik8_1mb | 171,332 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
 | **EXP-141** | 2026-11-14 | Pillar 3: Markov Priors | Jeffreys prior (delta=0.5) eliminates zero-frequency saturation in Direct/DirectHash tables | enwik8_1mb | 171,292 B (1.3703 bpc) | **-43 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-146** | 2026-11-14 | Pillar 3: Markov Priors | Calibrated 256-State Nonstationary FSM Priors (lambda=0.70) to un-mute all 35 Indirect models on novel contexts | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-143** | 2026-11-14 | Pillar 3: Classical & Context | Activate Wikipedia template (0x7D7D) and wikilink (0x5D5D) closures in PAQ8 wordModel, order-0 active contextModel2 slot (cxt[0]=B), and nestModel paragraph decay. | enwik8_1mb | 171,310 B (1.3705 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-142** | 2026-11-14 | Pillar 3: Classical & Context | Synthesize EXP-140 bracket prior (denom=32, limit=1024) with EXP-141 Jeffreys Master (delta=0.5) to combine rapid delimiter convergence with smoothed Markov priors. | enwik8_1mb | 171,284 B (1.3703 bpc) | **-8 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-144** | 2026-11-14 | Pillar 3: Classical & Context | Implement Order-Specific Convergence Limits for Direct models (order0=60, order1=45, order2=20, order3=20) to balance stationary letter distribution with nimble high-order adaptation. | enwik8_1mb | 171,290 B (1.3703 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-147** | 2026-11-14 | Pillar 3: Classical & Context | Synthesize EXP-144 order-specific limits (order0=60, order1=45, order2/3=20) onto EXP-142 reigning master (171284 B) | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-145** | 2026-11-14 | Pillar 4: AVX2 Mixer | Confidence-Gated Deadband L2 Regularization (eps=0.020, lambda=3e-5) to prevent sticky logit saturation while preserving neural plasticity | enwik8_1mb | 171,651 B (1.3732 bpc) | **+359 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-146** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Calibrated 256-state Nonstationary FSM Priors (lambda=0.70) across 35 Indirect models, replacing 10-year flat 0.5 stub | enwik8_1mb | 171,289 B (1.3703 bpc) | **+5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
+| **EXP-148** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Master synthesis of EXP-146 Calibrated Nonstationary FSM Priors (lambda=0.70 across 35 Indirect models) onto reigning EXP-142 Master | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-149** | 2026-11-14 | Pillar 1: Structural Extraction & Preprocessing | Delimiter Quote Expansion & Wikilink De-pollution: drop single quotes to unblock 839 wikilink closures, add double quotes to BracketContext (2561 states), harmonize dist=256 | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-147** | 2026-11-14 | Pillar 3: Classical Tables, Markov Models, & APM | Order-Specific Convergence Limits Master Synthesis (O0=60, O1=45, O2/3=20) onto reigning EXP-142 master | enwik8_1mb | 171,285 B (1.3703 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -197,7 +199,7 @@
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-137** | **2,938 bytes** (1.5669 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-94 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-142** | **19,269 bytes** (1.5415 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4451 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-147** | **19,267 bytes** (1.5414 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4453 B** |
 | **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-142** | **171,284 bytes** (1.3703 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-591 B** |
 
 ---
@@ -206,16 +208,16 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-147** | `exp/147-limits-master-synthesis` | Pillar 3: Classical Tables, Markov Models, & APM | [43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) |
+| **EXP-149** | `exp/149-bracket-quote-expansion` | Pillar 1: Structural Extraction & Preprocessing | Local | ACTIVE_CLOUD | Local / Pending |
+| **EXP-148** | `exp/148-fsm-master-synthesis` | Pillar 2: Neural Memory & Secondary Models | Local | ACTIVE_CLOUD | Local / Pending |
+| **EXP-146** | `exp/146-nonstationary-prior` | Pillar 2: Neural Memory & Secondary Models | [43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) | ACCEPTED_CO_RECORD | [GitHub Run 43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) |
 | **EXP-145** | `exp/145-conf-gated-mixer` | Pillar 4: AVX2 Mixer | [43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) |
-| **EXP-147** | `exp/147-limits-master-synthesis` | Pillar 3: Classical & Context | Local | ACTIVE_CLOUD | Local / Pending |
 | **EXP-144** | `exp/144-direct-order-limits` | Pillar 3: Classical & Context | [43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) | ACCEPTED_CO_RECORD | [GitHub Run 43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) |
 | **EXP-142** | `exp/142-bracket-master-synthesis` | Pillar 3: Classical & Context | [43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) |
 | **EXP-143** | `exp/143-paq8-wiki-syntax` | Pillar 3: Classical & Context | [43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) |
-| **EXP-146** | `exp/146-nonstationary-prior` | Pillar 3: Markov Priors | Local | ACTIVE_CLOUD | Local / Pending |
 | **EXP-141** | `exp/141-direct-jeffreys-prior` | Pillar 3: Markov Priors | [43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) |
 | **EXP-140** | `exp/140-bracket-prior-adaptive` | Pillar 3: Syntactic Priors | [43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) | ACCEPTED_CO_RECORD | [GitHub Run 43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) |
 | **EXP-139** | `exp/139-bracket-prior-64` | Pillar 3: Syntactic Priors | [43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) | ACCEPTED_CO_RECORD | [GitHub Run 43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) |
 | **EXP-138** | `exp/138-bracket-prior-32` | Pillar 3: Syntactic Priors | [43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) | ACCEPTED_CO_RECORD | [GitHub Run 43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) |
-| **EXP-137** | `exp/137-sse-annealed-rates` | Pillar 5: Secondary Symbol Estimator (SSE) | [43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) |
-| **EXP-136** | `exp/136-sse-global-frontier` | PILLAR_5_PROBABILITY_ESTIMATION | [43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) |
 
