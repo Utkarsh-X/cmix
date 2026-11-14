@@ -188,6 +188,7 @@
 | **EXP-143** | 2026-11-14 | Pillar 3: Classical & Context | Activate Wikipedia template (0x7D7D) and wikilink (0x5D5D) closures in PAQ8 wordModel, order-0 active contextModel2 slot (cxt[0]=B), and nestModel paragraph decay. | enwik8_1mb | 171,310 B (1.3705 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-142** | 2026-11-14 | Pillar 3: Classical & Context | Synthesize EXP-140 bracket prior (denom=32, limit=1024) with EXP-141 Jeffreys Master (delta=0.5) to combine rapid delimiter convergence with smoothed Markov priors. | enwik8_1mb | 171,284 B (1.3703 bpc) | **-8 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-144** | 2026-11-14 | Pillar 3: Classical & Context | Implement Order-Specific Convergence Limits for Direct models (order0=60, order1=45, order2=20, order3=20) to balance stationary letter distribution with nimble high-order adaptation. | enwik8_1mb | 171,290 B (1.3703 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
+| **EXP-147** | 2026-11-14 | Pillar 3: Classical & Context | Synthesize EXP-144 order-specific limits (order0=60, order1=45, order2/3=20) onto EXP-142 reigning master (171284 B) | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 
 ---
 
@@ -205,6 +206,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-147** | `exp/147-limits-master-synthesis` | Pillar 3: Classical & Context | Local | ACTIVE_CLOUD | Local / Pending |
 | **EXP-144** | `exp/144-direct-order-limits` | Pillar 3: Classical & Context | [43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) | ACCEPTED_CO_RECORD | [GitHub Run 43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) |
 | **EXP-142** | `exp/142-bracket-master-synthesis` | Pillar 3: Classical & Context | [43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) |
 | **EXP-143** | `exp/143-paq8-wiki-syntax` | Pillar 3: Classical & Context | [43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) |
@@ -216,5 +218,4 @@
 | **EXP-138** | `exp/138-bracket-prior-32` | Pillar 3: Syntactic Priors | [43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) | ACCEPTED_CO_RECORD | [GitHub Run 43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) |
 | **EXP-137** | `exp/137-sse-annealed-rates` | Pillar 5: Secondary Symbol Estimator (SSE) | [43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) |
 | **EXP-136** | `exp/136-sse-global-frontier` | PILLAR_5_PROBABILITY_ESTIMATION | [43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) |
-| **EXP-135** | `exp/135-sse-surprise-rate` | PILLAR_5_PROBABILITY_ESTIMATION | [43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) |
 
