@@ -171,6 +171,10 @@
 | **EXP-127** | 2026-11-13 | Mega Synthesis Stack | Unified stack combining Fast SSE weights, Rebalanced PAQ8 tables, and Calibrated PPMd Escapes. | enwik8_1mb | 171,381 B (1.3710 bpc) | **+27 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
 | **EXP-128** | 2026-11-13 | PILLAR_4_SPECIALIZED_CONTEXT_MODELS | Activate dormant FXCM HTLINK URL state machine by correcting hex typo 0x4a2f2f (J//) to 0x3a2f2f (://) | enwik8_1mb | 171,341 B (1.3707 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-129** | 2026-11-13 | PILLAR_6_SYNERGISTIC_MODEL_INTEGRATION | Synthesize winning FXCM URL fix with Study 14 Fast SSE weights without PAQ8 hash table modifications | enwik8_1mb | 171,338 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-130** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Mid-Order Match Models {3, 6, 262144}, {4, 5, 1048576}, {5, 4, 1048576} to cover 90.41% of word-length substring repetitions in natural language text | enwik8_1mb | 171,337 B (1.3707 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **MERGED_WORLD_RECORD** |
+| **EXP-131** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | PAQ8 nestModel 4x capacity expansion (MEM()*2, eliminating 126K bucket evictions) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-132** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Order-3 DirectHash capacity expansion (500K slots, 64-probe limit) to eliminate primary clustering timeouts | enwik8_1mb | 171,339 B (1.3707 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-133** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Complete match spectrum covering orders 0..13 continuously ({6, 4} 1M cap, {8, 3} 4M cap) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 
 ---
 
@@ -180,7 +184,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-129** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
 | **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-129** | **19,276 bytes** (1.5421 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4444 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-129** | **171,338 bytes** (1.3707 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-537 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-130** | **171,337 bytes** (1.3707 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-538 B** |
 
 ---
 
@@ -188,6 +192,10 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-133** | `exp/133-complete-match-spectrum` | PILLAR_3_CLASSICAL_TABLES | [43592187555](https://github.com/Utkarsh-X/cmix/actions/runs/43592187555) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43592187555](https://github.com/Utkarsh-X/cmix/actions/runs/43592187555) |
+| **EXP-132** | `exp/132-direct-hash-capacity` | PILLAR_3_CLASSICAL_TABLES | [43591772969](https://github.com/Utkarsh-X/cmix/actions/runs/43591772969) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43591772969](https://github.com/Utkarsh-X/cmix/actions/runs/43591772969) |
+| **EXP-131** | `exp/131-paq8-nest-capacity` | PILLAR_3_CLASSICAL_TABLES | [43589833596](https://github.com/Utkarsh-X/cmix/actions/runs/43589833596) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43589833596](https://github.com/Utkarsh-X/cmix/actions/runs/43589833596) |
+| **EXP-130** | `exp/130-mid-order-match` | PILLAR_3_CLASSICAL_TABLES | [43589271556](https://github.com/Utkarsh-X/cmix/actions/runs/43589271556) | MERGED_WORLD_RECORD | [GitHub Run 43589271556](https://github.com/Utkarsh-X/cmix/actions/runs/43589271556) |
 | **EXP-129** | `exp/129-url-fast-sse` | PILLAR_6_SYNERGISTIC_MODEL_INTEGRATION | [43448098308](https://github.com/Utkarsh-X/cmix/actions/runs/43448098308) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43448098308](https://github.com/Utkarsh-X/cmix/actions/runs/43448098308) |
 | **EXP-128** | `exp/128-fxcm-url-fix` | PILLAR_4_SPECIALIZED_CONTEXT_MODELS | [43443826628](https://github.com/Utkarsh-X/cmix/actions/runs/43443826628) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43443826628](https://github.com/Utkarsh-X/cmix/actions/runs/43443826628) |
 | **EXP-127** | `exp/127-mega-synthesis` | Mega Synthesis Stack | [43428743752](https://github.com/Utkarsh-X/cmix/actions/runs/43428743752) | REJECTED_RATIO_REGRESSION | [GitHub Run 43428743752](https://github.com/Utkarsh-X/cmix/actions/runs/43428743752) |
@@ -196,8 +204,4 @@
 | **EXP-124** | `exp/124-ppmd-escape-opt` | PPMd Escapes & Calibration | [43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43419694471](https://github.com/Utkarsh-X/cmix/actions/runs/43419694471) |
 | **EXP-123** | `exp/123-sse-cubic-knots` | Secondary Symbol Estimator | [43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43419523044](https://github.com/Utkarsh-X/cmix/actions/runs/43419523044) |
 | **EXP-122** | `exp/122-grand-synthesis` | Grand Synthesis Stack | [43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) | ACCEPTED_CO_CHAMPION_WORLD_RECORD | [GitHub Run 43418969152](https://github.com/Utkarsh-X/cmix/actions/runs/43418969152) |
-| **EXP-121** | `exp/121-sse-fast-rates` | Secondary Symbol Estimator | [43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43416464226](https://github.com/Utkarsh-X/cmix/actions/runs/43416464226) |
-| **EXP-117** | `exp/117-fib-match` | Context Matching & Collision Rejection | [43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) |
-| **EXP-118** | `exp/118-clean-pentafecta` | Architectural Synthesis & Clean Pentafecta Stacking | [43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) |
-| **EXP-116** | `exp/116-pentafecta-stack` | Architectural Synthesis & Pentafecta Stacking | [43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) |
 

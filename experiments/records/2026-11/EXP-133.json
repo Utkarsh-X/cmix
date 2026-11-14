@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-133",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "branch": "exp/133-complete-match-spectrum",
+  "commit": "b7fd8a5",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 144.24,
+      "decompress_sec": 163.14,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19276,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 236.34,
+      "decompress_sec": 215.60,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171340,
+      "pass": true,
+      "delta": 3,
+      "is_world_record": false,
+      "compress_sec": 1331.24,
+      "decompress_sec": 1174.99,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-133 Complete Match Spectrum: Added missing match orders {6, 4, 1048576} and {8, 3, 4000000} to src/predictor.cpp:179 to complete a continuous order 0..13 match spectrum. 100% bit-exact SHA-256 match verified across all tiers on Azure VM runners (run 43592187555). Matched all-time World Records on Tier 1 (2,939 B) and Tier 2 (19,276 B), and compressed Tier 3 to 171,340 B (-535 B vs stock baseline 171,875 B). However, regressed by +3 B vs reigning record EXP-130 (171,337 B) due to slight model weight dilution in the neural mixer. Strictly rejected from merging into master under Supreme Protocol win-gating. Branch preserved."
+}

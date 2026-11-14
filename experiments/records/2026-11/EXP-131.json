@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-131",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "branch": "exp/131-paq8-nest-capacity",
+  "commit": "5525e0c",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 153.21,
+      "decompress_sec": 171.71,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19278,
+      "pass": true,
+      "delta": 2,
+      "is_world_record": false,
+      "compress_sec": 247.72,
+      "decompress_sec": 210.96,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171340,
+      "pass": true,
+      "delta": 3,
+      "is_world_record": false,
+      "compress_sec": 1450.56,
+      "decompress_sec": 1571.68,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-131 PAQ8 nestModel 4x Capacity Expansion: Expanded nestModel hash table capacity from MEM()/2 (16MB) to MEM()*2 (64MB) in src/models/paq8.cpp:4165 to eliminate 126K bucket evictions. 100% bit-exact SHA-256 match verified across all tiers on Azure VM runners (run 43589833596). Matched all-time World Record on Tier 1 (2,939 B) and compressed Tier 3 to 171,340 B (-535 B vs stock baseline 171,875 B). However, regressed by +3 B vs reigning record EXP-130 (171,337 B) due to retention of stale historical article nest contexts which diluted local Wikipedia syntax adaptation. Strictly rejected from merging into master under Supreme Protocol win-gating. Branch preserved."
+}

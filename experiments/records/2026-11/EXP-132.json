@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-132",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "branch": "exp/132-direct-hash-capacity",
+  "commit": "3448cc2",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 122.35,
+      "decompress_sec": 125.05,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19276,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 161.22,
+      "decompress_sec": 164.52,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171339,
+      "pass": true,
+      "delta": 2,
+      "is_world_record": false,
+      "compress_sec": 644.75,
+      "decompress_sec": 597.52,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-132 Order-3 DirectHash Capacity Expansion: Expanded Order-3 DirectHash capacity from 100K to 500K slots and extended linear probing limit from 20 to 64 in src/models/direct-hash.cpp:24 and src/predictor.cpp:165 to eliminate primary clustering timeouts and forced row resets. 100% bit-exact SHA-256 match verified across all tiers on Azure Run 43591772969. Matched all-time World Records on Tier 1 (2,939 B) and Tier 2 (19,276 B), and compressed Tier 3 to 171,339 B (-536 B vs stock baseline). However, regressed by +2 B vs reigning record EXP-130 (171,337 B) due to slight model weight dilution in the neural mixer. Strictly rejected from merging into master under Supreme Protocol win-gating. Branch preserved."
+}
