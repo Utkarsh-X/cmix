@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-137",
+  "status": "ACCEPTED_NEW_WORLD_RECORD",
+  "branch": "exp/137-sse-annealed-rates",
+  "commit": "ff401b6",
+  "tiers": {
+    "tier1": {
+      "size": 2938,
+      "pass": true,
+      "delta": -1,
+      "is_world_record": true,
+      "compress_sec": 198.32,
+      "decompress_sec": 217.01,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19275,
+      "pass": true,
+      "delta": -1,
+      "is_world_record": true,
+      "compress_sec": 282.17,
+      "decompress_sec": 273.11,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171335,
+      "pass": true,
+      "delta": -2,
+      "is_world_record": true,
+      "compress_sec": 1003.98,
+      "decompress_sec": 995.47,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-137 Annealed SSE Adaptation Rates: Implements dynamic integer fixed-point learning rate annealing (decay = 65536 / (65536 + byte_count)) in src/mixer/sse.cpp to resolve the Scale Horizon Inversion. Rates start at peak frontier values (sm6=300, sm7=350, x1=13000, x2=17000) for rapid early syntactic adaptation on 15KB/100KB, smoothly decaying toward stationary baseline rates (sm6=160, sm7=200, x1=8000, x2=10500) on 1MB to prevent noise oscillation. Concurrently shattered All-Time Historic World Records across all three tiers on Azure VM runners (run 43602488418) with 100% bit-exact SHA-256 verification: Tier 1: 2,938 B (-1 B win, -35 B vs baseline), Tier 2: 19,275 B (-1 B win, -33 B vs baseline), and Tier 3: 171,335 B (-2 B win vs EXP-130, -540 B vs baseline). ACCEPTED & MERGED INTO MASTER."
+}
