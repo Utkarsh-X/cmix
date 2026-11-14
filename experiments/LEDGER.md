@@ -175,9 +175,9 @@
 | **EXP-131** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | PAQ8 nestModel 4x capacity expansion (MEM()*2, eliminating 126K bucket evictions) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-132** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Order-3 DirectHash capacity expansion (500K slots, 64-probe limit) to eliminate primary clustering timeouts | enwik8_1mb | 171,339 B (1.3707 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-133** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Complete match spectrum covering orders 0..13 continuously ({6, 4} 1M cap, {8, 3} 4M cap) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-134** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Moderate Frontier SSE Rates (sm6=220, sm7=260, x1=9500, x2=12500) to accelerate dynamic adaptation in sparse context spaces. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
-| **EXP-135** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Surprise-Adaptive SSE Learning Rate (wr = wr0 + ((surprise * 64) >> 15)) to dynamically boost adaptation on high-loss unexpected context bits without adding RAM. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
-| **EXP-136** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Global Frontier SSE Rates (sm6=300, sm7=350, x1=13000, x2=17000) exploring peak empirical learning rates in the Secondary Symbol Estimator. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-134** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Moderate Frontier SSE Rates (sm6=220, sm7=260, x1=9500, x2=12500) to accelerate dynamic adaptation in sparse context spaces. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-135** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Surprise-Adaptive SSE Learning Rate (wr = wr0 + ((surprise * 64) >> 15)) to dynamically boost adaptation on high-loss unexpected context bits without adding RAM. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
+| **EXP-136** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Global Frontier SSE Rates (sm6=300, sm7=350, x1=13000, x2=17000) exploring peak empirical learning rates in the Secondary Symbol Estimator. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
 
 ---
 
@@ -195,9 +195,9 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-136** | `exp/136-sse-global-frontier` | PILLAR_5_PROBABILITY_ESTIMATION | [43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) | ACTIVE_CLOUD | [GitHub Run 43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) |
-| **EXP-135** | `exp/135-sse-surprise-rate` | PILLAR_5_PROBABILITY_ESTIMATION | [43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) | ACTIVE_CLOUD | [GitHub Run 43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) |
-| **EXP-134** | `exp/134-sse-frontier-rates` | PILLAR_5_PROBABILITY_ESTIMATION | [43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) | ACTIVE_CLOUD | [GitHub Run 43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) |
+| **EXP-136** | `exp/136-sse-global-frontier` | PILLAR_5_PROBABILITY_ESTIMATION | [43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) |
+| **EXP-135** | `exp/135-sse-surprise-rate` | PILLAR_5_PROBABILITY_ESTIMATION | [43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) |
+| **EXP-134** | `exp/134-sse-frontier-rates` | PILLAR_5_PROBABILITY_ESTIMATION | [43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) |
 | **EXP-133** | `exp/133-complete-match-spectrum` | PILLAR_3_CLASSICAL_TABLES | [43592187555](https://github.com/Utkarsh-X/cmix/actions/runs/43592187555) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43592187555](https://github.com/Utkarsh-X/cmix/actions/runs/43592187555) |
 | **EXP-132** | `exp/132-direct-hash-capacity` | PILLAR_3_CLASSICAL_TABLES | [43591772969](https://github.com/Utkarsh-X/cmix/actions/runs/43591772969) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43591772969](https://github.com/Utkarsh-X/cmix/actions/runs/43591772969) |
 | **EXP-131** | `exp/131-paq8-nest-capacity` | PILLAR_3_CLASSICAL_TABLES | [43589833596](https://github.com/Utkarsh-X/cmix/actions/runs/43589833596) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43589833596](https://github.com/Utkarsh-X/cmix/actions/runs/43589833596) |

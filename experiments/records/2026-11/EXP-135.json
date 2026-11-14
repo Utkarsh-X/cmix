@@ -1,0 +1,38 @@
+{
+  "experiment_id": "EXP-135",
+  "parent_id": "EXP-130",
+  "date": "2026-11-14",
+  "branch": "exp/135-sse-surprise-rate",
+  "commit": "d4b997c",
+  "pillar": "PILLAR_5_PROBABILITY_ESTIMATION",
+  "status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "reason": "Tier 3 produced 171,340 B (+3 B regression vs reigning record EXP-130 171,337 B). Dynamic rate modulation added jitter.",
+  "notes": "Surprise-Adaptive SSE Learning Rate (wr = wr0 + ((surprise * 64) >> 15)). Preserved in branch exp/135-sse-surprise-rate.",
+  "azure_run_id": "43597611171",
+  "results": {
+    "tier1_15k": {
+      "raw_bytes": 15000,
+      "compressed_bytes": 2939,
+      "bpc": 1.5675,
+      "delta_vs_champ": 0,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+      "pass": true
+    },
+    "tier2_100k": {
+      "raw_bytes": 100000,
+      "compressed_bytes": 19276,
+      "bpc": 1.5421,
+      "delta_vs_champ": 0,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+      "pass": true
+    },
+    "tier3_1mb": {
+      "raw_bytes": 1000000,
+      "compressed_bytes": 171340,
+      "bpc": 1.3707,
+      "delta_vs_champ": 3,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+      "pass": true
+    }
+  }
+}
