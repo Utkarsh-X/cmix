@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-144",
+  "run_uuid": "58b1980a-2b56-47ee-95c1-4edbf8e0cf75",
+  "github_run_id": "43620788460",
+  "runner_environment": "windows-latest (Azure VM)",
+  "executed_at": "2026-11-14T18:24:50.690757+00:00",
+  "total_wall_clock_sec": 3624.0,
+  "target_pillar": "Pillar 3: Classical & Context",
+  "hypothesis": "Implement Order-Specific Convergence Limits for Direct models (order0=60, order1=45, order2=20, order3=20) to balance stationary letter distribution with nimble high-order adaptation.",
+  "decision_status": "ACCEPTED_CO_RECORD",
+  "decision_reason": "100% bit-exact across all tiers. Beat EXP-141 on Tier 2 (19272 B, -1 B) and Tier 3 (171290 B, -2 B win vs 171292 B). Co-record candidate for synthesis onto EXP-142 master.",
+  "git_commit_sha": "2b4bdac",
+  "git_branch": "exp/144-direct-order-limits",
+  "summary": {
+    "experiment": "EXP-144",
+    "tier": "all",
+    "timestamp": 1794677017.378642,
+    "tiers": {
+      "Tier 1 (15KB)": {
+        "pass": true,
+        "comp_size": 2939,
+        "record_size": 2938,
+        "delta": 1,
+        "compress_time_sec": 253.45990252494812,
+        "decompress_time_sec": 250.90943264961243,
+        "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+        "sha256_match": true
+      },
+      "Tier 2 (100KB)": {
+        "pass": true,
+        "comp_size": 19272,
+        "record_size": 19273,
+        "delta": -1,
+        "compress_time_sec": 365.0574686527252,
+        "decompress_time_sec": 335.98226404190063,
+        "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+        "sha256_match": true
+      },
+      "Tier 3 (1MB)": {
+        "pass": true,
+        "comp_size": 171290,
+        "record_size": 171292,
+        "delta": -2,
+        "compress_time_sec": 1207.3411374092102,
+        "decompress_time_sec": 1154.0474591255188,
+        "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+        "sha256_match": true
+      }
+    },
+    "overall_pass": true
+  }
+}
