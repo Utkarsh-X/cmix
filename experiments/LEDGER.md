@@ -196,6 +196,7 @@
 | **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_1mb | 171,272 B (1.3702 bpc) | **-11 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization + match-aware SSE mix2 routing | enwik8_1mb | 171,290 B (1.3703 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
 | **EXP-154** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (STE dl=d), and Clamped Preconditioning | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-155** | 2026-11-14 | Pillar 5: Secondary Symbol Estimation | SSE mix2 negative-RAM dimension rebalancing compresses dead pc/j bins from 393k to 60k weights (-1.33 MiB RAM) while expanding context conditioning to 16 match/dispute contexts. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 
 ---
 
@@ -213,6 +214,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-155** | `exp/155-sse-rebalanced-mix2` | Pillar 5: Secondary Symbol Estimation | [43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) | ACTIVE_CLOUD | [GitHub Run 43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) |
 | **EXP-154** | `exp/154-fast-weights-ste-horizon` | Pillar 2: Neural Memory & Secondary Models | [43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) | ACTIVE_CLOUD | [GitHub Run 43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) |
 | **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | REJECTED_REGRESSION | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
 | **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
@@ -224,5 +226,4 @@
 | **EXP-146** | `exp/146-nonstationary-prior` | Pillar 2: Neural Memory & Secondary Models | [43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) | ACCEPTED_CO_RECORD | [GitHub Run 43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) |
 | **EXP-145** | `exp/145-conf-gated-mixer` | Pillar 4: AVX2 Mixer | [43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) |
 | **EXP-144** | `exp/144-direct-order-limits` | Pillar 3: Classical & Context | [43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) | ACCEPTED_CO_RECORD | [GitHub Run 43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) |
-| **EXP-142** | `exp/142-bracket-master-synthesis` | Pillar 3: Classical & Context | [43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) |
 
