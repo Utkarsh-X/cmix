@@ -1,0 +1,34 @@
+{
+  "experiment_id": "EXP-153",
+  "parent_id": "EXP-148",
+  "git_branch": "exp/153-match-realtime-sync",
+  "git_commit_sha": "26a6772",
+  "target_pillar": "Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing",
+  "hypothesis": "Real-time longest_match bit synchronization + match-aware SSE mix2 routing",
+  "decision_status": "REJECTED_REGRESSION",
+  "decision_reason": "100% bit-exact across all tiers, -1 B on Tier 2 vs parent, but Tier 3 regressed (+7 B vs EXP-148 WR). Denied merge per Supreme Protocol.",
+  "github_run_id": 43638456964,
+  "tiers": {
+    "tier1": {
+      "size": 2938,
+      "sha256_match": true,
+      "delta_vs_stock": -35,
+      "compress_time": 136.42,
+      "decompress_time": 129.97
+    },
+    "tier2": {
+      "size": 19268,
+      "sha256_match": true,
+      "delta_vs_stock": -452,
+      "compress_time": 170.23,
+      "decompress_time": 164.27
+    },
+    "tier3": {
+      "size": 171290,
+      "sha256_match": true,
+      "delta_vs_stock": -585,
+      "compress_time": 629.07,
+      "decompress_time": 611.73
+    }
+  }
+}

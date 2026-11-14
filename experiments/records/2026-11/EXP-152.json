@@ -1,0 +1,34 @@
+{
+  "experiment_id": "EXP-152",
+  "parent_id": "EXP-148",
+  "git_branch": "exp/152-layer1-residual",
+  "git_commit_sha": "a709399",
+  "target_pillar": "Pillar 4: AVX2 Mixer & Optimization",
+  "hypothesis": "Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning",
+  "decision_status": "ACCEPTED_NEW_WORLD_RECORD",
+  "decision_reason": "100% bit-exact across all tiers. HISTORIC ALL-TIME TRIPLE CROWN WORLD RECORD WIN! Smashed Tier 1 (2,935 B, -2 B vs EXP-151), Tier 2 (19,265 B, -2 B vs EXP-147), and Tier 3 (171,272 B, -11 B vs EXP-148, -603 B vs stock baseline). Merged into master.",
+  "github_run_id": 43635870402,
+  "tiers": {
+    "tier1": {
+      "size": 2935,
+      "sha256_match": true,
+      "delta_vs_stock": -38,
+      "compress_time": 159.2,
+      "decompress_time": 159.66
+    },
+    "tier2": {
+      "size": 19265,
+      "sha256_match": true,
+      "delta_vs_stock": -455,
+      "compress_time": 226.45,
+      "decompress_time": 212.73
+    },
+    "tier3": {
+      "size": 171272,
+      "sha256_match": true,
+      "delta_vs_stock": -603,
+      "compress_time": 1183.03,
+      "decompress_time": 1099.1
+    }
+  }
+}

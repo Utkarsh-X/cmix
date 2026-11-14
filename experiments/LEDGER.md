@@ -192,9 +192,9 @@
 | **EXP-149** | 2026-11-14 | Pillar 1: Structural Extraction & Preprocessing | Bracket delimiter quote expansion: purge single quote to unblock 839 wikilinks, pair double quote | enwik8_1mb | 171,284 B (1.3703 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
 | **EXP-148** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35 Indirect models) onto EXP-142 Master | enwik8_1mb | 171,283 B (1.3703 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-150** | 2026-11-14 | Pillar 5: Stationary & Nonstationary Priors | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences | enwik8_1mb | 171,285 B (1.3703 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
-| **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
-| **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization to eliminate 226k phantom matches + match-aware SSE mix2 routing | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_1mb | 171,286 B (1.3703 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD_TIER1** |
+| **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_1mb | 171,272 B (1.3702 bpc) | **-11 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization + match-aware SSE mix2 routing | enwik8_1mb | 171,290 B (1.3703 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
 
 ---
 
@@ -202,9 +202,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-151** | **2,937 bytes** (1.5297 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-95 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-147** | **19,267 bytes** (1.5414 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4453 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-148** | **171,283 bytes** (1.3703 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-592 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-152** | **2,935 bytes** (1.5286 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-97 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-152** | **19,265 bytes** (1.5412 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4455 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-152** | **171,272 bytes** (1.3702 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-603 B** |
 
 ---
 
@@ -212,9 +212,9 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | REJECTED_REGRESSION | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
+| **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
 | **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | [43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) | ACCEPTED_NEW_WORLD_RECORD_TIER1 | [GitHub Run 43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) |
-| **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | ACTIVE_CLOUD | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
-| **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACTIVE_CLOUD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
 | **EXP-150** | `exp/150-runmap-calibration` | Pillar 5: Stationary & Nonstationary Priors | [43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) | REJECTED_REGRESSION | [GitHub Run 43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) |
 | **EXP-148** | `exp/148-fsm-master-synthesis` | Pillar 2: Neural Memory & Secondary Models | [43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) |
 | **EXP-149** | `exp/149-bracket-quote-expansion` | Pillar 1: Structural Extraction & Preprocessing | [43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) | ACCEPTED_CO_RECORD | [GitHub Run 43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) |
