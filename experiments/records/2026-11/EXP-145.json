@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-145",
+  "run_uuid": "0c950148-e786-4781-9e8b-8392a28a8a35",
+  "github_run_id": "43622864138",
+  "runner_environment": "windows-latest (Azure VM)",
+  "executed_at": "2026-11-14T18:36:22.308304+00:00",
+  "total_wall_clock_sec": 2950.0,
+  "target_pillar": "Pillar 4: AVX2 Mixer",
+  "hypothesis": "Confidence-Gated Deadband L2 Regularization (eps=0.020, lambda=3e-5) to prevent sticky logit saturation while preserving neural plasticity",
+  "decision_status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "decision_reason": "Tier 3 regression (+359 B vs 171292 B). High-confidence decay paradox: L2 shrinkage on confident bits erodes logit sharpness on predictable tokens (0.985 -> 0.970), doubling cross-entropy loss.",
+  "git_commit_sha": "4690995",
+  "git_branch": "exp/145-conf-gated-mixer",
+  "summary": {
+    "experiment": "EXP-145",
+    "tier": "all",
+    "timestamp": 1794678391.1882038,
+    "tiers": {
+      "Tier 1 (15KB)": {
+        "pass": true,
+        "comp_size": 2940,
+        "record_size": 2938,
+        "delta": 2,
+        "compress_time_sec": 151.36349844932556,
+        "decompress_time_sec": 147.69070100784302,
+        "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+        "sha256_match": true
+      },
+      "Tier 2 (100KB)": {
+        "pass": true,
+        "comp_size": 19277,
+        "record_size": 19273,
+        "delta": 4,
+        "compress_time_sec": 194.97627449035645,
+        "decompress_time_sec": 208.86866521835327,
+        "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+        "sha256_match": true
+      },
+      "Tier 3 (1MB)": {
+        "pass": true,
+        "comp_size": 171651,
+        "record_size": 171292,
+        "delta": 359,
+        "compress_time_sec": 1225.9174828529358,
+        "decompress_time_sec": 973.0760748386383,
+        "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+        "sha256_match": true
+      }
+    },
+    "overall_pass": true
+  }
+}
