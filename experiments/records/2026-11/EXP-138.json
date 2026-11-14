@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-138",
+  "status": "ACCEPTED_CO_RECORD",
+  "branch": "exp/138-bracket-prior-32",
+  "commit": "094c623",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 202.45,
+      "decompress_sec": 214.99,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19273,
+      "pass": true,
+      "delta": -3,
+      "is_world_record": true,
+      "compress_sec": 273.48,
+      "decompress_sec": 317.73,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171332,
+      "pass": true,
+      "delta": -5,
+      "is_world_record": true,
+      "compress_sec": 1030.48,
+      "decompress_sec": 1033.22,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-138 Calibrated Delimiter Prior: Changed Bracket model prior pseudo-count from uniform {1, 256} to {1, 32}. Achieved 171,332 B on Tier 3 (-5 B vs EXP-130 baseline record) and 19,273 B on Tier 2 (-3 B win) with 100% bit-exact SHA-256 roundtrip verification on Azure (run 43603184897)."
+}

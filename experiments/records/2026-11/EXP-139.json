@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-139",
+  "status": "ACCEPTED_CO_RECORD",
+  "branch": "exp/139-bracket-prior-64",
+  "commit": "405f513",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 176.41,
+      "decompress_sec": 179.08,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19274,
+      "pass": true,
+      "delta": -2,
+      "is_world_record": true,
+      "compress_sec": 248.56,
+      "decompress_sec": 237.02,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171334,
+      "pass": true,
+      "delta": -3,
+      "is_world_record": true,
+      "compress_sec": 975.98,
+      "decompress_sec": 959.97,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-139 Balanced Delimiter Prior: Changed Bracket model prior pseudo-count to {1, 64}. Achieved 171,334 B on Tier 3 and 19,274 B on Tier 2 with 100% bit-exact SHA-256 roundtrip verification on Azure (run 43603225813)."
+}

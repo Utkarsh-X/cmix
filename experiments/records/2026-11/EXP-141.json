@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-141",
+  "status": "ACCEPTED_NEW_WORLD_RECORD",
+  "branch": "exp/141-direct-jeffreys-prior",
+  "commit": "4863c86",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 147.99,
+      "decompress_sec": 152.33,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19273,
+      "pass": true,
+      "delta": -3,
+      "is_world_record": true,
+      "compress_sec": 214.76,
+      "decompress_sec": 199.31,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171292,
+      "pass": true,
+      "delta": -45,
+      "is_world_record": true,
+      "compress_sec": 991.13,
+      "decompress_sec": 993.69,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-141 Jeffreys Prior on Direct & DirectHash Models: Eliminated zero-frequency maximum-likelihood divergence (d = 1.0 / (counts + 0)) by setting delta = 0.5f across all Direct and DirectHash models in src/predictor.cpp. Prevents catastrophic logit saturation (-12.2 / +12.2) on single-sample bit observations, delivering smooth Krichevsky-Trofimov minimax probability calibration. Shattered the All-Time World Record on Tier 3 with an unprecedented -45 Byte single-run win (171,292 B, -583 B vs stock baseline 171,875 B) and Tier 2 (19,273 B, -3 B win) with 100% bit-exact SHA-256 lossless verification on Azure (run 43604676195). ACCEPTED & MERGED INTO MASTER."
+}

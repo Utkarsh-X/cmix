@@ -179,6 +179,10 @@
 | **EXP-135** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Surprise-Adaptive SSE Learning Rate (wr = wr0 + ((surprise * 64) >> 15)) to dynamically boost adaptation on high-loss unexpected context bits without adding RAM. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-136** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Global Frontier SSE Rates (sm6=300, sm7=350, x1=13000, x2=17000) exploring peak empirical learning rates in the Secondary Symbol Estimator. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-137** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Annealed SSE adaptation rates (decay = 65536 / (65536 + bytes)) resolving Scale Horizon Inversion | enwik8_1mb | 171,335 B (1.3707 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-138** | 2026-11-14 | PILLAR_3_SYNTACTIC_PRIORS | Bracket delimiter prior {1, 32} to eliminate 100-sample warmup penalty on Wikipedia markup | enwik8_1mb | 171,332 B (1.3707 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
+| **EXP-139** | 2026-11-14 | PILLAR_3_SYNTACTIC_PRIORS | Balanced delimiter prior {1, 64} safeguarding against rare long-span delimiter mismatches | enwik8_1mb | 171,334 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
+| **EXP-140** | 2026-11-14 | PILLAR_3_SYNTACTIC_PRIORS | Delimiter prior {1, 32} with local halving threshold (limit=1024) for localized syntactic adaptation | enwik8_1mb | 171,332 B (1.3707 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
+| **EXP-141** | 2026-11-14 | PILLAR_3_MARKOV_PRIORS | Jeffreys Prior (delta=0.5f) across all Direct and DirectHash models, eliminating zero-frequency probability whipsaws | enwik8_1mb | 171,292 B (1.3703 bpc) | **-45 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -187,8 +191,8 @@
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-137** | **2,938 bytes** (1.5669 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-94 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-137** | **19,275 bytes** (1.5420 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4445 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-137** | **171,335 bytes** (1.3707 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-540 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-141** | **19,273 bytes** (1.5418 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4447 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-141** | **171,292 bytes** (1.3703 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-583 B** |
 
 ---
 
@@ -196,11 +200,11 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-141** | `exp/141-direct-jeffreys-prior` | PILLAR_3_MARKOV_PRIORS | [43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) |
+| **EXP-140** | `exp/140-bracket-prior-adaptive` | PILLAR_3_SYNTACTIC_PRIORS | [43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) | ACCEPTED_CO_RECORD | [GitHub Run 43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) |
+| **EXP-139** | `exp/139-bracket-prior-64` | PILLAR_3_SYNTACTIC_PRIORS | [43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) | ACCEPTED_CO_RECORD | [GitHub Run 43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) |
+| **EXP-138** | `exp/138-bracket-prior-32` | PILLAR_3_SYNTACTIC_PRIORS | [43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) | ACCEPTED_CO_RECORD | [GitHub Run 43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) |
 | **EXP-137** | `exp/137-sse-annealed-rates` | PILLAR_5_PROBABILITY_ESTIMATION | [43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43602488418](https://github.com/Utkarsh-X/cmix/actions/runs/43602488418) |
-| **EXP-138** | `exp/138-bracket-prior-32` | PILLAR_3_SYNTACTIC_PRIORS | [43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) | IN_PROGRESS_CLOUD | [GitHub Run 43603184897](https://github.com/Utkarsh-X/cmix/actions/runs/43603184897) |
-| **EXP-139** | `exp/139-bracket-prior-64` | PILLAR_3_SYNTACTIC_PRIORS | [43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) | IN_PROGRESS_CLOUD | [GitHub Run 43603225813](https://github.com/Utkarsh-X/cmix/actions/runs/43603225813) |
-| **EXP-140** | `exp/140-bracket-prior-adaptive` | PILLAR_3_SYNTACTIC_PRIORS | [43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) | IN_PROGRESS_CLOUD | [GitHub Run 43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) |
-| **EXP-141** | `exp/141-direct-jeffreys-prior` | PILLAR_3_MARKOV_PRIORS | [43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) | IN_PROGRESS_CLOUD | [GitHub Run 43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) |
 | **EXP-136** | `exp/136-sse-global-frontier` | PILLAR_5_PROBABILITY_ESTIMATION | [43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597621271](https://github.com/Utkarsh-X/cmix/actions/runs/43597621271) |
 | **EXP-135** | `exp/135-sse-surprise-rate` | PILLAR_5_PROBABILITY_ESTIMATION | [43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597611171](https://github.com/Utkarsh-X/cmix/actions/runs/43597611171) |
 | **EXP-134** | `exp/134-sse-frontier-rates` | PILLAR_5_PROBABILITY_ESTIMATION | [43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43597601743](https://github.com/Utkarsh-X/cmix/actions/runs/43597601743) |

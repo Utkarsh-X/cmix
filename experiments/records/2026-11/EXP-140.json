@@ -1,0 +1,36 @@
+{
+  "experiment_id": "EXP-140",
+  "status": "ACCEPTED_CO_RECORD",
+  "branch": "exp/140-bracket-prior-adaptive",
+  "commit": "18a5861",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": 0,
+      "is_world_record": false,
+      "compress_sec": 201.72,
+      "decompress_sec": 218.98,
+      "sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0"
+    },
+    "tier2": {
+      "size": 19273,
+      "pass": true,
+      "delta": -3,
+      "is_world_record": true,
+      "compress_sec": 265.55,
+      "decompress_sec": 273.32,
+      "sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072"
+    },
+    "tier3": {
+      "size": 171332,
+      "pass": true,
+      "delta": -5,
+      "is_world_record": true,
+      "compress_sec": 989.96,
+      "decompress_sec": 987.92,
+      "sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD"
+    }
+  },
+  "conclusion": "EXP-140 Adaptive Delimiter Halving: Combined {1, 32} prior with local halving threshold (stats_limit=1024). Achieved 171,332 B on Tier 3 and 19,273 B on Tier 2 with improved compression runtime and 100% bit-exact SHA-256 match on Azure (run 43603296459)."
+}
