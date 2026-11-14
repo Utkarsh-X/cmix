@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-129",
+  "status": "ACCEPTED_NEW_WORLD_RECORD",
+  "branch": "exp/129-url-fast-sse",
+  "commit": "92de624",
+  "tiers": {
+    "tier1": {
+      "size": 2939,
+      "pass": true,
+      "delta": -34,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19276,
+      "pass": true,
+      "delta": -32,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171338,
+      "pass": true,
+      "delta": -16,
+      "is_world_record": true
+    }
+  },
+  "conclusion": "EXP-129 Clean URL Fix + Fast SSE Synthesis: Synthesized the winning URL state machine fix with Study 14 Fast SSE weights (M_sm6wrB = 160, M_x1wr = 8000, M_sm7wrB = 200, M_x2wr = 10500) without PAQ8 hash table alteration. Shattered the All-Time World Record on Tier 2 (19,276 B, -2 B win vs EXP-124 19,278 B, -1 B vs EXP-128 19,277 B) and Tier 3 (171,338 B, -16 B win vs EXP-124 171,354 B, -3 B vs EXP-128 171,341 B, -537 B vs stock baseline 171,875 B). 100% bit-exact SHA-256 match verified across all tiers on Azure VM runners (run 43448098308). ACCEPTED & MERGED INTO MASTER."
+}

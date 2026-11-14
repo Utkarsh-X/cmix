@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-118",
+  "status": "REJECTED_TIER3_STACK_CANDIDATE",
+  "branch": "exp/118-clean-pentafecta",
+  "commit": "d314c58",
+  "tiers": {
+    "tier1": {
+      "size": 2960,
+      "pass": true,
+      "delta": -13,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19293,
+      "pass": true,
+      "delta": -15,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171497,
+      "pass": true,
+      "delta": 107,
+      "is_world_record": false
+    }
+  },
+  "conclusion": "Shattered all-time World Records on Tier 1 (2,960 B, -13 B WR) and Tier 2 (19,293 B, -15 B WR). 100% bit-exact SHA-256 match pass across all tiers."
+}

@@ -169,6 +169,8 @@
 | **EXP-125** | 2026-11-13 | Mixer Sparsity & Gating | Confidence-gated deadband updates (eps=0.010) and passive L2 weight shrinkage to prevent weight runaway. | enwik8_1mb | 173,811 B (1.3905 bpc) | **+2457 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
 | **EXP-126** | 2026-11-13 | PAQ8 Table Capacity & Memory | Rebalance PAQ8 table memory (nestModel 4x, contextModel2 0.5x) to eliminate evictions while reducing RAM by 208MB, with non-commutative hash. | enwik8_1mb | 171,382 B (1.3711 bpc) | **+28 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
 | **EXP-127** | 2026-11-13 | Mega Synthesis Stack | Unified stack combining Fast SSE weights, Rebalanced PAQ8 tables, and Calibrated PPMd Escapes. | enwik8_1mb | 171,381 B (1.3710 bpc) | **+27 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
+| **EXP-128** | 2026-11-13 | PILLAR_4_SPECIALIZED_CONTEXT_MODELS | Activate dormant FXCM HTLINK URL state machine by correcting hex typo 0x4a2f2f (J//) to 0x3a2f2f (://) | enwik8_1mb | 171,341 B (1.3707 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-129** | 2026-11-13 | PILLAR_6_SYNERGISTIC_MODEL_INTEGRATION | Synthesize winning FXCM URL fix with Study 14 Fast SSE weights without PAQ8 hash table modifications | enwik8_1mb | 171,338 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -176,9 +178,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-124** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-124** | **19,278 bytes** (1.5422 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4442 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-124** | **171,354 bytes** (1.3708 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-521 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-129** | **2,939 bytes** (1.5675 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-93 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-129** | **19,276 bytes** (1.5421 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4444 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-129** | **171,338 bytes** (1.3707 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-537 B** |
 
 ---
 
@@ -186,6 +188,8 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-129** | `exp/129-url-fast-sse` | PILLAR_6_SYNERGISTIC_MODEL_INTEGRATION | [43448098308](https://github.com/Utkarsh-X/cmix/actions/runs/43448098308) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43448098308](https://github.com/Utkarsh-X/cmix/actions/runs/43448098308) |
+| **EXP-128** | `exp/128-fxcm-url-fix` | PILLAR_4_SPECIALIZED_CONTEXT_MODELS | [43443826628](https://github.com/Utkarsh-X/cmix/actions/runs/43443826628) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43443826628](https://github.com/Utkarsh-X/cmix/actions/runs/43443826628) |
 | **EXP-127** | `exp/127-mega-synthesis` | Mega Synthesis Stack | [43428743752](https://github.com/Utkarsh-X/cmix/actions/runs/43428743752) | REJECTED_RATIO_REGRESSION | [GitHub Run 43428743752](https://github.com/Utkarsh-X/cmix/actions/runs/43428743752) |
 | **EXP-126** | `exp/126-paq8-memory-rebal` | PAQ8 Table Capacity & Memory | [43427381173](https://github.com/Utkarsh-X/cmix/actions/runs/43427381173) | REJECTED_RATIO_REGRESSION | [GitHub Run 43427381173](https://github.com/Utkarsh-X/cmix/actions/runs/43427381173) |
 | **EXP-125** | `exp/125-gated-sparsity` | Mixer Sparsity & Gating | [43422339522](https://github.com/Utkarsh-X/cmix/actions/runs/43422339522) | REJECTED_RATIO_REGRESSION | [GitHub Run 43422339522](https://github.com/Utkarsh-X/cmix/actions/runs/43422339522) |
@@ -196,6 +200,4 @@
 | **EXP-117** | `exp/117-fib-match` | Context Matching & Collision Rejection | [43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43403573125](https://github.com/Utkarsh-X/cmix/actions/runs/43403573125) |
 | **EXP-118** | `exp/118-clean-pentafecta` | Architectural Synthesis & Clean Pentafecta Stacking | [43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43403478688](https://github.com/Utkarsh-X/cmix/actions/runs/43403478688) |
 | **EXP-116** | `exp/116-pentafecta-stack` | Architectural Synthesis & Pentafecta Stacking | [43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43398409796](https://github.com/Utkarsh-X/cmix/actions/runs/43398409796) |
-| **EXP-115** | `exp/115-citation-context` | Corpus Grammar & Structural FSMs | [43395806069](https://github.com/Utkarsh-X/cmix/actions/runs/43395806069) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43395806069](https://github.com/Utkarsh-X/cmix/actions/runs/43395806069) |
-| **EXP-114** | `exp/114-table-match-stack` | Grammar & High-Order Matching | [43393176540](https://github.com/Utkarsh-X/cmix/actions/runs/43393176540) | REJECTED_TIER3_STACK_CANDIDATE | [GitHub Run 43393176540](https://github.com/Utkarsh-X/cmix/actions/runs/43393176540) |
 

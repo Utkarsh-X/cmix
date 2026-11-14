@@ -1,0 +1,27 @@
+{
+  "experiment_id": "EXP-116",
+  "status": "REJECTED_TIER3_STACK_CANDIDATE",
+  "branch": "exp/116-pentafecta-stack",
+  "commit": "5d7a1ff",
+  "tiers": {
+    "tier1": {
+      "size": 2961,
+      "pass": true,
+      "delta": -12,
+      "is_world_record": true
+    },
+    "tier2": {
+      "size": 19297,
+      "pass": true,
+      "delta": -11,
+      "is_world_record": true
+    },
+    "tier3": {
+      "size": 171543,
+      "pass": true,
+      "delta": 153,
+      "is_world_record": false
+    }
+  },
+  "root_cause": "Inherited EXP-113 hist_tag_ stream drift degraded 1MB matching; Pentafecta stack (Table + Citation + Morph) proved -12B WR on Tier 1 and -11B WR on Tier 2"
+}
