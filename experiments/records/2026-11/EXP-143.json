@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-143",
+  "run_uuid": "303177aa-269e-4d0b-ba54-8b49f0d506b6",
+  "github_run_id": "43620614309",
+  "runner_environment": "windows-latest (Azure VM)",
+  "executed_at": "2026-11-14T17:53:47.188792+00:00",
+  "total_wall_clock_sec": 1764.0,
+  "target_pillar": "Pillar 3: Classical & Context",
+  "hypothesis": "Activate Wikipedia template (0x7D7D) and wikilink (0x5D5D) closures in PAQ8 wordModel, order-0 active contextModel2 slot (cxt[0]=B), and nestModel paragraph decay.",
+  "decision_status": "REJECTED_STANDALONE_RATIO_REGRESSION",
+  "decision_reason": "Tier 2 win (19272 B, -1 B WR) but Tier 3 regression (+18 B vs 171292 B). Paragraph decay in nestModel degrades 1MB modeling.",
+  "git_commit_sha": "71c3f6f",
+  "git_branch": "exp/143-paq8-wiki-syntax",
+  "summary": {
+    "experiment": "EXP-143",
+    "tier": "all",
+    "timestamp": 1794676886.5095575,
+    "tiers": {
+      "Tier 1 (15KB)": {
+        "pass": true,
+        "comp_size": 2939,
+        "record_size": 2938,
+        "delta": 1,
+        "compress_time_sec": 113.06717538833618,
+        "decompress_time_sec": 116.40173149108887,
+        "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+        "sha256_match": true
+      },
+      "Tier 2 (100KB)": {
+        "pass": true,
+        "comp_size": 19272,
+        "record_size": 19273,
+        "delta": -1,
+        "compress_time_sec": 149.7979302406311,
+        "decompress_time_sec": 153.85454106330872,
+        "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+        "sha256_match": true
+      },
+      "Tier 3 (1MB)": {
+        "pass": true,
+        "comp_size": 171310,
+        "record_size": 171292,
+        "delta": 18,
+        "compress_time_sec": 620.1887645721436,
+        "decompress_time_sec": 575.1378524303436,
+        "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+        "sha256_match": true
+      }
+    },
+    "overall_pass": true
+  }
+}
