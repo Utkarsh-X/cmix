@@ -1,0 +1,28 @@
+{
+  "experiment_id": "EXP-148",
+  "parent_id": "EXP-142",
+  "git_branch": "exp/148-fsm-master-synthesis",
+  "git_commit_sha": "f8e592c",
+  "target_pillar": "Pillar 2: Neural Memory & Secondary Models",
+  "hypothesis": "Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35 Indirect models) onto EXP-142 Master",
+  "decision_status": "ACCEPTED_NEW_WORLD_RECORD",
+  "decision_reason": "100% bit-exact across all tiers. HISTORIC WORLD RECORD WIN on Tier 3 (171,283 bytes, -1 B vs EXP-142 171,284 B, -592 B vs stock baseline)",
+  "github_run_id": 43629604139,
+  "tiers": {
+    "tier1": {
+      "size": 2938,
+      "sha256_match": true,
+      "delta_vs_stock": -35
+    },
+    "tier2": {
+      "size": 19268,
+      "sha256_match": true,
+      "delta_vs_stock": -452
+    },
+    "tier3": {
+      "size": 171283,
+      "sha256_match": true,
+      "delta_vs_stock": -592
+    }
+  }
+}

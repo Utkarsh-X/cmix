@@ -1,0 +1,28 @@
+{
+  "experiment_id": "EXP-149",
+  "parent_id": "EXP-142",
+  "git_branch": "exp/149-bracket-quote-expansion",
+  "git_commit_sha": "e7779a7",
+  "target_pillar": "Pillar 1: Structural Extraction & Preprocessing",
+  "hypothesis": "Bracket delimiter quote expansion: purge single quote to unblock 839 wikilinks, pair double quote",
+  "decision_status": "ACCEPTED_CO_RECORD",
+  "decision_reason": "100% bit-exact across all tiers, ties World Record on 1MB (171,284 B), -1 B on 100KB vs parent",
+  "github_run_id": 43630632160,
+  "tiers": {
+    "tier1": {
+      "size": 2938,
+      "sha256_match": true,
+      "delta_vs_stock": -35
+    },
+    "tier2": {
+      "size": 19268,
+      "sha256_match": true,
+      "delta_vs_stock": -452
+    },
+    "tier3": {
+      "size": 171284,
+      "sha256_match": true,
+      "delta_vs_stock": -591
+    }
+  }
+}
