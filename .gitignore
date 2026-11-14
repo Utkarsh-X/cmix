@@ -33,6 +33,7 @@ worktrees/
 
 # ChronoCompress local database
 experiments/ledger.db*
+experiments/records/cloud_ingest/
 
 .DS_Store
 Thumbs.db

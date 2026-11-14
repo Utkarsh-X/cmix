@@ -189,10 +189,11 @@
 | **EXP-145** | 2026-11-14 | Pillar 4: AVX2 Mixer | Confidence-Gated Deadband L2 Regularization (eps=0.020, lambda=3e-5) to prevent sticky logit saturation while preserving neural plasticity | enwik8_1mb | 171,651 B (1.3732 bpc) | **+359 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
 | **EXP-146** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Calibrated 256-state Nonstationary FSM Priors (lambda=0.70) across 35 Indirect models, replacing 10-year flat 0.5 stub | enwik8_1mb | 171,289 B (1.3703 bpc) | **+5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
 | **EXP-147** | 2026-11-14 | Pillar 3: Classical Tables, Markov Models, & APM | Order-Specific Convergence Limits Master Synthesis (O0=60, O1=45, O2/3=20) onto reigning EXP-142 master | enwik8_1mb | 171,285 B (1.3703 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-150** | 2026-11-14 | Pillar 3: Classical Tables | Calibrated 256-state Moderated Jeffreys prior for RunMap | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-149** | 2026-11-14 | Pillar 1: Structural Extraction & Preprocessing | Bracket delimiter quote expansion: purge single quote to unblock 839 wikilinks, pair double quote | enwik8_1mb | 171,284 B (1.3703 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-148** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35 Indirect models) onto EXP-142 Master | enwik8_1mb | 171,283 B (1.3703 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
+| **EXP-150** | 2026-11-14 | Pillar 5: Stationary & Nonstationary Priors | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences | enwik8_1mb | 171,285 B (1.3703 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
+| **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 
 ---
 
@@ -210,10 +211,11 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACTIVE_CLOUD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
+| **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | [43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) | ACTIVE_CLOUD | [GitHub Run 43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) |
+| **EXP-150** | `exp/150-runmap-calibration` | Pillar 5: Stationary & Nonstationary Priors | [43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) | REJECTED_REGRESSION | [GitHub Run 43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) |
 | **EXP-148** | `exp/148-fsm-master-synthesis` | Pillar 2: Neural Memory & Secondary Models | [43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) |
-| **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | Local | ACTIVE_CLOUD | Local / Pending |
 | **EXP-149** | `exp/149-bracket-quote-expansion` | Pillar 1: Structural Extraction & Preprocessing | [43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) | ACCEPTED_CO_RECORD | [GitHub Run 43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) |
-| **EXP-150** | `exp/150-runmap-calibration` | Pillar 3: Classical Tables | Local | ACTIVE_CLOUD | Local / Pending |
 | **EXP-147** | `exp/147-limits-master-synthesis` | Pillar 3: Classical Tables, Markov Models, & APM | [43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) |
 | **EXP-146** | `exp/146-nonstationary-prior` | Pillar 2: Neural Memory & Secondary Models | [43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) | ACCEPTED_CO_RECORD | [GitHub Run 43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) |
 | **EXP-145** | `exp/145-conf-gated-mixer` | Pillar 4: AVX2 Mixer | [43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) |
@@ -221,5 +223,4 @@
 | **EXP-142** | `exp/142-bracket-master-synthesis` | Pillar 3: Classical & Context | [43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) |
 | **EXP-143** | `exp/143-paq8-wiki-syntax` | Pillar 3: Classical & Context | [43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) |
 | **EXP-141** | `exp/141-direct-jeffreys-prior` | Pillar 3: Markov Priors | [43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) |
-| **EXP-140** | `exp/140-bracket-prior-adaptive` | Pillar 3: Syntactic Priors | [43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) | ACCEPTED_CO_RECORD | [GitHub Run 43603296459](https://github.com/Utkarsh-X/cmix/actions/runs/43603296459) |
 

@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-147",
+  "run_uuid": "eea26747-f6b4-4d2c-a754-8316d72c20ac",
+  "github_run_id": "43626686402",
+  "runner_environment": "windows-latest (Azure VM)",
+  "executed_at": "2026-11-14T19:18:01.802349+00:00",
+  "total_wall_clock_sec": 2988.0,
+  "target_pillar": "Pillar 3: Classical Tables, Markov Models, & APM",
+  "hypothesis": "Order-Specific Convergence Limits Master Synthesis (O0=60, O1=45, O2/3=20) onto reigning EXP-142 master",
+  "decision_status": "ACCEPTED_NEW_WORLD_RECORD",
+  "decision_reason": "NEW HISTORIC ALL-TIME WORLD RECORD ON 100KB: 19267 bytes (-2 B win vs EXP-142 19269 B). Tier 1 ties WR at 2938 B. Tier 3 171285 B (-7 B vs EXP-141). 100% bit-exact SHA-256 match across all tiers.",
+  "git_commit_sha": "9a19053",
+  "git_branch": "exp/147-limits-master-synthesis",
+  "summary": {
+    "experiment": "EXP-147",
+    "tier": "all",
+    "timestamp": 1794680883.7201414,
+    "tiers": {
+      "Tier 1 (15KB)": {
+        "pass": true,
+        "comp_size": 2938,
+        "record_size": 2938,
+        "delta": 0,
+        "compress_time_sec": 190.6185929775238,
+        "decompress_time_sec": 213.18759655952454,
+        "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+        "sha256_match": true
+      },
+      "Tier 2 (100KB)": {
+        "pass": true,
+        "comp_size": 19267,
+        "record_size": 19269,
+        "delta": -2,
+        "compress_time_sec": 278.50854301452637,
+        "decompress_time_sec": 275.35592818260193,
+        "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+        "sha256_match": true
+      },
+      "Tier 3 (1MB)": {
+        "pass": true,
+        "comp_size": 171285,
+        "record_size": 171284,
+        "delta": 1,
+        "compress_time_sec": 985.7332580089569,
+        "decompress_time_sec": 994.0364377498627,
+        "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+        "sha256_match": true
+      }
+    },
+    "overall_pass": true
+  }
+}

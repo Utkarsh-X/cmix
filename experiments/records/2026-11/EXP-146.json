@@ -1,0 +1,52 @@
+{
+  "experiment_id": "EXP-146",
+  "run_uuid": "0d812504-b68f-47b9-8ee4-785ba1015b8c",
+  "github_run_id": "43623107384",
+  "runner_environment": "windows-latest (Azure VM)",
+  "executed_at": "2026-11-14T18:45:09.914184+00:00",
+  "total_wall_clock_sec": 3306.0,
+  "target_pillar": "Pillar 2: Neural Memory & Secondary Models",
+  "hypothesis": "Calibrated 256-state Nonstationary FSM Priors (lambda=0.70) across 35 Indirect models, replacing 10-year flat 0.5 stub",
+  "decision_status": "ACCEPTED_CO_RECORD",
+  "decision_reason": "Beat EXP-141 parent across Tier 2 (-2 B, 19271 B) and Tier 3 (-3 B, 171289 B) with 100% bit-exact SHA-256. Orthogonal to EXP-142 bracket prior and EXP-144 order limits.",
+  "git_commit_sha": "bcf296b",
+  "git_branch": "exp/146-nonstationary-prior",
+  "summary": {
+    "experiment": "EXP-146",
+    "tier": "all",
+    "timestamp": 1794678554.4240997,
+    "tiers": {
+      "Tier 1 (15KB)": {
+        "pass": true,
+        "comp_size": 2939,
+        "record_size": 2938,
+        "delta": 1,
+        "compress_time_sec": 161.70647811889648,
+        "decompress_time_sec": 162.0106475353241,
+        "decomp_sha256": "A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0",
+        "sha256_match": true
+      },
+      "Tier 2 (100KB)": {
+        "pass": true,
+        "comp_size": 19271,
+        "record_size": 19273,
+        "delta": -2,
+        "compress_time_sec": 242.68883991241455,
+        "decompress_time_sec": 229.57931661605835,
+        "decomp_sha256": "581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072",
+        "sha256_match": true
+      },
+      "Tier 3 (1MB)": {
+        "pass": true,
+        "comp_size": 171289,
+        "record_size": 171292,
+        "delta": -3,
+        "compress_time_sec": 1360.7026793956757,
+        "decompress_time_sec": 1104.604070186615,
+        "decomp_sha256": "369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD",
+        "sha256_match": true
+      }
+    },
+    "overall_pass": true
+  }
+}
