@@ -194,6 +194,7 @@
 | **EXP-150** | 2026-11-14 | Pillar 5: Stationary & Nonstationary Priors | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences | enwik8_1mb | 171,285 B (1.3703 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
 | **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 | **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization to eliminate 226k phantom matches + match-aware SSE mix2 routing | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
 
 ---
 
@@ -211,6 +212,7 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | ACTIVE_CLOUD | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
 | **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACTIVE_CLOUD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
 | **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | [43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) | ACTIVE_CLOUD | [GitHub Run 43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) |
 | **EXP-150** | `exp/150-runmap-calibration` | Pillar 5: Stationary & Nonstationary Priors | [43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) | REJECTED_REGRESSION | [GitHub Run 43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) |
@@ -222,5 +224,4 @@
 | **EXP-144** | `exp/144-direct-order-limits` | Pillar 3: Classical & Context | [43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) | ACCEPTED_CO_RECORD | [GitHub Run 43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) |
 | **EXP-142** | `exp/142-bracket-master-synthesis` | Pillar 3: Classical & Context | [43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43619847502](https://github.com/Utkarsh-X/cmix/actions/runs/43619847502) |
 | **EXP-143** | `exp/143-paq8-wiki-syntax` | Pillar 3: Classical & Context | [43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43620614309](https://github.com/Utkarsh-X/cmix/actions/runs/43620614309) |
-| **EXP-141** | `exp/141-direct-jeffreys-prior` | Pillar 3: Markov Priors | [43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43604676195](https://github.com/Utkarsh-X/cmix/actions/runs/43604676195) |
 
