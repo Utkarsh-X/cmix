@@ -1,0 +1,34 @@
+{
+  "experiment_id": "EXP-154",
+  "parent_id": "EXP-152",
+  "git_branch": "exp/154-fast-weights-ste-horizon",
+  "git_commit_sha": "c94bb2b",
+  "target_pillar": "Pillar 2: Neural Memory & Secondary Models",
+  "hypothesis": "Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (STE dl=d), and Clamped Preconditioning in Fast Weights",
+  "decision_status": "ACCEPTED_CO_RECORD",
+  "decision_reason": "100% bit-exact across all tiers. Tier 1: 2936 B, Tier 2: 19265 B (matches reigning champion), Tier 3: 171277 B (-7 B vs EXP-148, +5 B vs EXP-152). Validated orthogonal candidate for Grand Synthesis.",
+  "github_run_id": 43643444422,
+  "tiers": {
+    "tier1": {
+      "size": 2936,
+      "sha256_match": true,
+      "delta_vs_stock": -37,
+      "compress_time": 153.03,
+      "decompress_time": 158.86
+    },
+    "tier2": {
+      "size": 19265,
+      "sha256_match": true,
+      "delta_vs_stock": -455,
+      "compress_time": 231.74,
+      "decompress_time": 206.15
+    },
+    "tier3": {
+      "size": 171277,
+      "sha256_match": true,
+      "delta_vs_stock": -598,
+      "compress_time": 1147.22,
+      "decompress_time": 985.71
+    }
+  }
+}

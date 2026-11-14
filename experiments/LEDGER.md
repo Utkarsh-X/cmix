@@ -195,8 +195,8 @@
 | **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_1mb | 171,286 B (1.3703 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD_TIER1** |
 | **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_1mb | 171,272 B (1.3702 bpc) | **-11 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
 | **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization + match-aware SSE mix2 routing | enwik8_1mb | 171,290 B (1.3703 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
-| **EXP-154** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (STE dl=d), and Clamped Preconditioning | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
-| **EXP-155** | 2026-11-14 | Pillar 5: Secondary Symbol Estimation | SSE mix2 negative-RAM dimension rebalancing compresses dead pc/j bins from 393k to 60k weights (-1.33 MiB RAM) while expanding context conditioning to 16 match/dispute contexts. | enwik8_100kb | Pending | Reference | Tested | ACTIVE_CLOUD |
+| **EXP-154** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (STE dl=d), and Clamped Preconditioning | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_CO_RECORD** |
+| **EXP-155** | 2026-11-14 | Pillar 5: Secondary Symbol Estimation | SSE mix2 negative-RAM dimension rebalancing compresses dead pc/j bins from 393k to 60k weights (-1.33 MiB RAM) while expanding context conditioning to 16 match/dispute contexts. | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
 
 ---
 
@@ -204,9 +204,9 @@
 
 | Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-152** | **2,935 bytes** (1.5286 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-97 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-152** | **19,265 bytes** (1.5412 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4455 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-152** | **171,272 bytes** (1.3702 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-603 B** |
+| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-155** | **2,935 bytes** (1.5286 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-97 B** |
+| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-155** | **19,259 bytes** (1.5407 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4461 B** |
+| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-155** | **171,259 bytes** (1.3701 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-616 B** |
 
 ---
 
@@ -214,8 +214,8 @@
 
 | Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-155** | `exp/155-sse-rebalanced-mix2` | Pillar 5: Secondary Symbol Estimation | [43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) | ACTIVE_CLOUD | [GitHub Run 43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) |
-| **EXP-154** | `exp/154-fast-weights-ste-horizon` | Pillar 2: Neural Memory & Secondary Models | [43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) | ACTIVE_CLOUD | [GitHub Run 43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) |
+| **EXP-155** | `exp/155-sse-rebalanced-mix2` | Pillar 5: Secondary Symbol Estimation | [43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) |
+| **EXP-154** | `exp/154-fast-weights-ste-horizon` | Pillar 2: Neural Memory & Secondary Models | [43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) | ACCEPTED_CO_RECORD | [GitHub Run 43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) |
 | **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | REJECTED_REGRESSION | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
 | **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
 | **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | [43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) | ACCEPTED_NEW_WORLD_RECORD_TIER1 | [GitHub Run 43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) |
