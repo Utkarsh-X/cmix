@@ -1,0 +1,34 @@
+{
+  "experiment_id": "EXP-151",
+  "parent_id": "EXP-148",
+  "git_branch": "exp/151-bittree-prior",
+  "git_commit_sha": "497af18",
+  "target_pillar": "Pillar 3: Classical Tables & Markov Priors",
+  "hypothesis": "Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75)",
+  "decision_status": "ACCEPTED_NEW_WORLD_RECORD_TIER1",
+  "decision_reason": "100% bit-exact across all tiers. HISTORIC WORLD RECORD WIN on Tier 1 (2,937 B, -1 B vs EXP-137 2,938 B, -36 B vs baseline). -1 B on Tier 2 vs parent (19,268 B). Standalone Tier 3 had slight regression (+3 B vs WR 171,283 B).",
+  "github_run_id": 43633926106,
+  "tiers": {
+    "tier1": {
+      "size": 2937,
+      "sha256_match": true,
+      "delta_vs_stock": -36,
+      "compress_time": 200.85,
+      "decompress_time": 217.88
+    },
+    "tier2": {
+      "size": 19268,
+      "sha256_match": true,
+      "delta_vs_stock": -452,
+      "compress_time": 286.9,
+      "decompress_time": 289.66
+    },
+    "tier3": {
+      "size": 171286,
+      "sha256_match": true,
+      "delta_vs_stock": -589,
+      "compress_time": 1029.01,
+      "decompress_time": 1029.72
+    }
+  }
+}
