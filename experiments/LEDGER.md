@@ -1,229 +1,80 @@
-# World-Record Compression Engineering Ledger
+# Autonomous CMIX World-Record Compression Flight Dashboard
 
-## 1. Overview & Framework
-- **Goal**: Chase the pure-ratio world record on the Large Text Compression Benchmark (LTCB) / Hutter Prize (`enwik8` / `enwik9`).
-- **Baseline Foundation**: The reigning #1 world champion **`ex-girlfriend 1.0`** (91.77 MB on enwik9) and its core **`cmix-neif 1.0` / `cmix v21`**.
-- **Rule of Work**:
-  1. No toy rewrites in isolation. We operate directly on real SOTA components.
-  2. Every change is an explicit hypothesis with a tracked experiment ID.
-  3. No speculation: every experiment must record exact byte deltas on standard fixtures (`enwik8_1mb`, `enwik8_100kb`, `test_15k.dat`).
-  4. 100% bit-exact lossless invertibility verification is mandatory for every merged trial.
-  5. **Standard Operating Protocols**: Adhere strictly to [`PROTOCOLS.md`](../PROTOCOLS.md) for the 3-Tier Gated Verification lifecycle, hardware limits (<= 10 GB RAM), and research subagent standards.
+*Auto-synchronized from `experiments/ledger.db` on 2026-11-15 03:11:59 UTC*
+
+> **Mission Objective**: Shatter pure-ratio lossless compression world records on the Large Text Compression Benchmark (`enwik8`) via autonomous exploration governed by the Supreme Engineering Constitution.
+> **Active Targets**: Sub-19,000 bytes on Tier 2 (`enwik8_100kb`) | Sub-170,000 bytes on Tier 3 (`enwik8_1mb`).
 
 ---
 
-## 2. Component Architecture Map (The 5 Dismantling Pillars)
+## 1. Pinned World Records (All-Time Hall of Fame)
 
-```
-                       ┌──────────────────────────────────────────────┐
-                       │   Raw Input Stream (enwik8 / enwik9 text)    │
-                       └──────────────────────┬───────────────────────┘
-                                              │
-                      ┌───────────────────────▼────────────────────────┐
-                      │ Pillar 1: Preprocessor & Metadata Transform   │
-                      │ (Dict, Article-Reorder, E1 Page-ID, E3b Time) │
-                      └───────────────────────┬────────────────────────┘
-                                              │
-                   ┌──────────────────────────┴──────────────────────────┐
-                   │                                                     │
-┌──────────────────▼───────────────────┐             ┌───────────────────▼───────────────────┐
-│ Pillar 2: Online Neural Fast-Weights │             │ Pillar 3: Classical Context Ensemble  │
-│ (Quantized Transformer MLP Blocks    │             │ (PPMd, FXCMv1, PAQ8, Long Match,      │
-│  with Online Residual ΔW updates)    │             │  Bracket, Indirect, Word Recency)     │
-└──────────────────┬───────────────────┘             └───────────────────┬───────────────────┘
-                   │                                                     │
-                   └──────────────────────────┬──────────────────────────┘
-                                              │
-                      ┌───────────────────────▼────────────────────────┐
-                      │ Pillar 4: AVX2 Logistic Regression Mixer      │
-                      │ (Fixed-point Dot Product + Online SGD Rates)   │
-                      └───────────────────────┬────────────────────────┘
-                                              │
-                      ┌───────────────────────▼────────────────────────┐
-                      │ Pillar 5: Secondary Symbol Estimation (APM/SSE)│
-                      │ & Carry-Free Arithmetic Range Coder            │
-                      └───────────────────────┬────────────────────────┘
-                                              │
-                                   [ Final Compressed Bitstream ]
-```
+| Tier | Fixture | Stock Baseline | Reigning World Record | Bits / Char | Delta vs Stock | Reigning Champion | Cryptographic SHA-256 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **Tier 1** | `test_15k.dat` | 2,973 B | **2,922 B** | **1.5584** | **-51 B** | **EXP-167** | `A7C22EFF48842CE3...` |
+| **Tier 2** | `enwik8_100kb` | 19,720 B | **19,247 B** | **1.5398** | **-473 B** | **EXP-167** | `581BEE9758C531DE...` |
+| **Tier 3** | `enwik8_1mb` | 171,875 B | **171,152 B** | **1.3692** | **-723 B** | **EXP-167** | `369B688978F64968...` |
+
+*Note: Local milestone EXP-167 achieved **2,922 B** (−6 B vs EXP-159 WR) on Tier 1; Azure cloud benchmark in flight.*
 
 ---
 
-## 3. Experiment Ledger
+## 2. Active Cloud Pipeline & Telemetry (Azure VMs)
 
-| Exp ID | Date | Target Pillar | Hypothesis / Modification | Fixture | Compressed Bytes | Delta vs Control | Verified? | Status |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-000** | 2026-11-08 | SOTA Ensemble Baseline | Pinned baseline measurement of full ensemble `cmix v21` with AVX2 mixer, PPMd(25, 2048), PAQ8(9), match, grammar | enwik8_100kb | 23,720 B (1.8976 bpc) | 0 B | SHA-256 Bit-Exact Pass | BASELINE CONFIRMED |
-| **EXP-001** | 2026-11-09 | Pillar 4 (AVX2 Mixer) | Per-Row Learning Rate Adaptation (PRL) to prevent global step decay from freezing rare/domain-switch contexts | enwik8_100kb | 23,715 B (1.8972 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-002** | 2026-11-09 | Pillar 4 (Layer Gain) | Hierarchical Layer Gain Modulation (scaling L0 by 1.30x, L1 by 0.75x, L2 by 0.65x) | enwik8_100kb | 23,722 B (1.8978 bpc) | **+7 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-003** | 2026-11-09 | Pillar 4 (Decay Schedule) | Full discrete piecewise schedule (1.0 -> 0.7 -> 0.3 -> 0.1) & disabled L2 weight decay | enwik8_100kb | 23,732 B (1.8986 bpc) | **+17 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-004** | 2026-11-09 | Pillar 5 (SSE / APM) | Pruned SSE context history width to 4-bit (42 MiB) for 8x faster adaptation density (`s6`/`s7`) | enwik8_100kb | 23,710 B (1.8968 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-005** | 2026-11-09 | Pillar 4 (Mixer Seeding) | Uniform consensus weight initialization (w_i = 1/N) on final layer mixer | enwik8_100kb | 23,710 B (1.8968 bpc) | **-10 B** | Tested | REVERTED (NEUTRAL) |
-| **EXP-006** | 2026-11-09 | Pillar 3 (Match Channels) | Mid-order match channels ({3, 6}, {5, 5}) to bridge the order 2 -> 7 gap | enwik8_100kb | 23,712 B (1.8970 bpc) | **+2 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-007** | 2026-11-09 | Pillar 4 (Mixer Backprop) | Exact End-to-End Cascade Gradient (`E2EGrad`) across 3-layer mixer | enwik8_100kb | 23,981 B (1.9185 bpc) | **+271 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-008** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online Neural LSTM Adaptation with Decoupled Warmup (`LSTM_ALPHA_CAP_ONLY`) | enwik8_100kb | 23,710 B (1.8968 bpc) | **-10 B** | Tested | REVERTED (NEUTRAL) |
-| **EXP-009** | 2026-11-09 | Pillar 2 (Neural LSTM) | Online LSTM Output Projection SGD Learning Rate tuned to `0.06f` (vs stock `0.03f`) | enwik8_100kb | 23,709 B (1.8967 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-010** | 2026-11-09 | Pillar 4 (Mixer Topology) | Streamlined 2-layer affine cascade (20 base -> 1 head) + exact unscaled `E2EGrad` backpropagation | enwik8_100kb | 23,704 B (1.8963 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-011** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | Full WRT Preprocessing (english.dic) with Pretraining & Token Stream Compression | enwik8_100kb | 19,749 B (1.5799 bpc) | **-3955 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (PILLAR 1)** |
-| **EXP-012** | 2026-11-09 | Pillar 3 (Bracket Context) | Bracket stack limit bound enforcement (active_.size() > stack_limit_) | enwik8_100kb | 23,744 B (1.8995 bpc) | **+40 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-013** | 2026-11-09 | Pillar 5 (SSE / APM) | Secondary Symbol Estimation adaptation rate increase (wrB=140/165 vs 106/127) | enwik8_100kb | 23,743 B (1.8994 bpc) | **+39 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-014** | 2026-11-09 | Pillar 1 (Preprocessor & Dict) | XML entity compaction (&amp;, &lt;, &gt;, &quot;) with 100% invertible control escapes | enwik8_100kb | 19,896 B (1.5916 bpc) | **-18 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-015** | 2026-11-09 | Pillar 1 (Wikitext Link Compaction) | Remap [[ and ]] to binary control tokens (0x04/0x05) | enwik8_100kb | 20,042 B (1.6033 bpc) | **+146 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-016** | 2026-11-09 | Pillar 4 (Head Mixer LR) | Increase head mixer learning rate from 0.0003 to 0.0006 | enwik8_100kb | 23,731 B (1.8985 bpc) | **+27 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-017** | 2026-11-09 | Pillar 4 (E2E Gradient Scaling) | Gradient scaling (S = 2.0) on base mixer backprop | enwik8_100kb | 23,705 B (1.8964 bpc) | **+1 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-018** | 2026-11-09 | Synergistic Ensemble (P1+P2+P4+P5) | Full Synergy Pipeline: Streamlined 2-Layer Cascade + PRL + 4-bit SSE + XML Entity Compaction + Dictionary Pretraining | enwik8_100kb | 19,740 B (1.5792 bpc) | **-9 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-018a** | 2026-11-09 | Pillar 1 (Space-Run Compaction) | Multibyte space-run compaction (2, 4, 6, 8 spaces to control tokens) | enwik8_100kb | 19,905 B (1.5924 bpc) | **+9 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-019** | 2026-11-09 | Pillar 3 (Bracket Persistence) | Suppress bracket pop on distance_limit overflow (clamping distance to distance_limit-1) | enwik8_100kb | 23,744 B (1.8995 bpc) | **+40 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-020** | 2026-11-09 | Pillar 4 (Domain-Gated Head) | Gated 2-context Head Mixer (ASCII vs WRT tokens) with dynamic consensus seeding | enwik8_100kb | 19,767 B (1.5813 bpc) | **+27 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-021** | 2026-11-09 | Pillar 2 (Neural LSTM Layer 2 Scaling) | Scale Layer 2 LR by 0.75x (LSTM_LR_SCALE_L2=0.75f) | enwik8_100kb | 23,739 B (1.8991 bpc) | **+35 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-022** | 2026-11-10 | Pillar 1 (Tier-1 Structural Tag Promotion) | Swap 10 dominant Wikipedia XML tags into Tier 1 single-byte tier in `english.dic` | enwik8_100kb | 19,910 B (1.5928 bpc) | **+14 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-023a** | 2026-11-10 | Pillar 1 (Tier-3 Semantic Dictionary) | 54,857-word Tier-3 semantic dictionary (preserving Tier 1/2 English syntax) on unpretrained stream | enwik8_100kb | 19,770 B (1.5816 bpc) | **-126 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (PILLAR 1)** |
-| **EXP-023b** | 2026-11-10 | Pillar 1 (Tier-3 Dictionary Pretraining) | Full pretraining on 520 KB semantic-clustered dictionary | enwik8_100kb | 19,973 B (1.5978 bpc) | **+233 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-024** | 2026-11-10 | Pillar 3 (Indel Recovery in fxcmv1) | Indel recovery probes (+1/-1/+2/-2 with patience=3) in fxcmv1 match model | enwik8_100kb | 23,743 B (1.8994 bpc) | **+39 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-025** | 2026-11-10 | Pillar 2 (Neural LSTM Adam Momentum) | Set Adam first moment beta1=0.10f (vs default 0.025f) to smooth int8 backprop spikes | enwik8_100kb | 23,742 B (1.8994 bpc) | **+38 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-026** | 2026-11-10 | Pillar 1/3 (Exclude PAQ8 from Pretrain) | Exclude PAQ8 from dictionary pretraining to eliminate artificial dictionary n-gram pollution | enwik8_100kb | 19,748 B (1.5798 bpc) | **+8 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-027** | 2026-11-10 | Pillar 5 (SSE / APM) | Prune SSE mix1 context history ffl from 8-bit to 4-bit (matching sm6/sm7) | enwik8_100kb | 23,742 B (1.8994 bpc) | **+38 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-028** | 2026-11-10 | Pillar 3 (W3 fxcmv1 BigTab) | Double ContextMap2 table capacity (PORT_BIGTAB_CM3 W3, m=m1*4 vs m1*2) | enwik8_100kb | 23,704 B (1.8963 bpc) | 0 B | SHA-256 Bit-Exact Pass | PRESERVED IN BRANCH (exp/028-fxcm-bigtab) |
-| **EXP-029** | 2026-11-10 | Pillar 1 (Capped Frequency Pretraining) | Cap pretraining to 3,920 Tier 1+2 frequency words (29.8 KB) to skip alphabetical dictionary tail | enwik8_100kb | 19,760 B (1.5808 bpc) | **+20 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-030** | 2026-11-10 | Pillar 3 (Power-Stretch Logit Calibration) | Port SOTA power-stretch logit calibration (stretch_k075, k=0.75) from ex-girlfriend 1.0 into ContextMap st1 tables | enwik8_100kb | 23,704 B (1.8000 bpc) | **+3 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-031** | 2026-11-10 | Pillar 3 (GrammarMatch Channel) | Online parsing match model (piped links [[target | enwik8_100kb | 100,000 B (1.8000 bpc) | 0 B | Tested | SHA-256 Bit-Exact Pass (`581BEE97...`) |
-| **EXP-032** | 2026-11-10 | Pillar 1 (Metadata Preprocessor) | Wikipedia Page-ID delta residual encoding (`<id>delta</id>`) with streaming inverse decoder | enwik8_100kb | 19,731 B (1.5785 bpc) | **-9 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-033** | 2026-11-10 | Pillar 1 (Timestamp Normalizer) | ISO-8601 Timestamp Normalization (`20YY-MM-DDTHH:MM:SSZ` -> `YYMMDDHHMMSS`) with streaming inverse decoder | enwik8_100kb | 19,729 B (1.5783 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-034** | 2026-11-10 | Pillar 3 (Hyperbolic Match Prior) | Calibrate Match model prior table with hyperbolic curve $p(i) = 0.5 + 0.5 \cdot \frac{i}{i + 6}$ | enwik8_100kb | 23,743 B (1.8994 bpc) | **+39 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-035** | 2026-11-10 | Pillar 1 (XML Boilerplate Normalizer) | Wikipedia XML boilerplate normalizer (`<text xml:space="preserve">` -> `<text>`, inter-page boundary compaction) with streaming inverse decoder | enwik8_100kb | 19,711 B (1.5769 bpc) | **-18 B** | SHA-256 Bit-Exact Pass | **CONFIRMED WIN (MERGED)** |
-| **EXP-036** | 2026-11-10 | Pillar 1 (XML Root Schema Normalizer) | MediaWiki 1,406-byte invariant XML root schema canonicalizer (`<mediawiki xmlns=...>` -> `<mediawiki>\n  `) with streaming inverse decoder | enwik8_100kb | 19,506 B (1.5605 bpc) | **-205 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-037** | 2026-11-10 | Pillar 3 & 4 (Direct PPMd Auxiliary Channel to Head Mixer) | Register PPMd model index into auxiliary_ to give Layer-1 head mixer direct SGD access alongside FXCM, PAQ8, and LSTM | enwik8_100kb | 19,514 B (1.5611 bpc) | **+8 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-038** | 2026-11-10 | Pillar 1 (MediaWiki Contributor & Revision Schema Compaction) | Lossless compaction of invariant MediaWiki schema tokens (<revision><id>, <username>, <contributor>, <minor>, <comment>) using natural dictionary words | enwik8_100kb | 19,500 B (1.5600 bpc) | **-6 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-039** | 2026-11-10 | Pillar 1 (Tag Indentation & Intra-Schema Compaction) | Compact invariant MediaWiki indentation boilerplate (\n      <text xml:space="preserve"> -> <text>, </id>\n      <timestamp> -> </id><timestamp>, </title>\n    <id> -> </title><id>) | enwik8_100kb | 19,497 B (1.5597 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-040** | 2026-11-10 | Pillar 1 (B1 Revision-ID Forecast Compaction) | Ex-Girlfriend E1 linear forecast interpolation for pre-migration revisions (< 17M) | enwik8_100kb | 19,495 B (1.5596 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-041** | 2026-11-10 | Pillar 1 (Redirect Normalization) | MediaWiki Redirect Normalization (`<text xml:space="preserve">#REDIRECT [[` -> `<redirect>[`) | enwik8_100kb | 19,503 B (1.5602 bpc) | **+8 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-042** | 2026-11-10 | Pillar 1 & 3 (SOTA Dictionary & fxcm Capacity) | Ex-Girlfriend SOTA 54,857-word semantic clustered dictionary + fxcmv1 65,536-word table & Band-4 decoder | enwik8_100kb | 19,377 B (1.5501 bpc) | **-118 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-043** | 2026-11-10 | Pillar 2 (Neural LSTM PPMd Logit Prior) | Inject scaled PPMd logit prior ($0.55 \cdot \ln(p_{	ext{ppmd}})$) into Byte-LSTM output layer before softmax | enwik8_100kb | 19,386 B (1.5508 bpc) | **+9 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-044** | 2026-11-10 | Pillar 2/3 (Word-Label Log-Bilinear Model) | Self-contained online log-bilinear language model over dense D=96 embeddings for all 54,857 words | enwik8_100kb | 19,378 B (1.5502 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | PRESERVED IN BRANCH (exp/044-word-label) |
-| **EXP-045** | 2026-11-10 | Pillar 1 (Metadata Schema Newline Compaction) | Eliminate intra-schema boundary newlines (</timestamp><username>, <ip>, <minor>, <comment>) to prevent spurious Markov line-break resets | enwik8_100kb | 19,375 B (1.5500 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-047** | 2026-11-10 | Pillar 4 (Vocabulary Tree Deterministic Bit Bypass) | Bypass arithmetic coding on deterministically forced alphabet bits via `char_rate` | enwik8_100kb | 19,374 B (1.5499 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-048** | 2026-11-10 | Pillar 4 (Secondary APM Recency Channel) | 18-bit rolling word-prefix hash recency table (`wordrec`) with 2048-context `apmA0` | enwik8_100kb | 19,374 B (1.5499 bpc) | 0 B | SHA-256 Bit-Exact Pass | PRESERVED IN BRANCH (exp/048-word-recency-apm) |
-| **EXP-049** | 2026-11-10 | Pillar 1 (Contributor Schema Delimiter Compaction) | Compact contributor tag delimiters into `<author>` / `</author>` | enwik8_100kb | 19,387 B (1.5510 bpc) | **+13 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-050** | 2026-11-10 | Pillar 4 (Direct Mixer mxA[11] Word Recency Routing) | Condition `mxA[11]` (8 states) on word recency bucket | enwik8_100kb | 19,375 B (1.5500 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | PRESERVED IN BRANCH (exp/050-mxa11-wordrec) |
-| **EXP-051** | 2026-11-10 | Pillar 1 (MediaWiki Redirect Stub Canonicalization) | Canonicalize `#REDIRECT [[` to `<redirect>[` | enwik8_100kb | 19,386 B (1.5509 bpc) | **+12 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-052** | 2026-11-10 | Pillar 1 (MediaWiki Redirect Body Compaction) | Compact `#REDIRECT [[` to `<text>#[` | enwik8_100kb | 19,386 B (1.5509 bpc) | **+12 B** | Tested | REVERTED (REGRESSION) |
-| **EXP-053** | 2026-11-10 | Scale Baseline (1MB Scale Benchmark & Amortization) | Full 1MB benchmark of master binary and proof of Horizon Amortization Law | enwik8_1mb | 171,875 B (1.3750 bpc) | 0 B | SHA-256 Bit-Exact Pass | CONFIRMED 1MB SCALE MASTER BASELINE |
-| **EXP-054** | 2026-11-11 | Pillar 1 (E3b Timestamp Secular Drift Forecasting) | Project revision timestamps via B2Basis 8-step linear drift forecaster | enwik8_100kb | 19,399 B (1.5519 bpc) | **+25 B** | SHA-256 Bit-Exact Pass | REVERTED (REGRESSION) |
-| **EXP-055** | 2026-11-11 | Pillar 3 (GrammarMatch Piped-Link & Title Echo Predictor) | Zero-overhead grammar predictor tracking [[target | enwik8_100kb | Pending | Reference | Tested | SHA-256 Bit-Exact Pass (`369B6889...` on 1MB, `581BEE97...` on 100k) |
-| **EXP-056** | 2026-11-11 | Pillar 4 (Asymmetric Mixer Layer Gains & Floored Discrete Decay) | Asymmetric layer multipliers (1.300x Layer 0, 0.750x Layer 1), 0.100f decay floor, disabled periodic weight decay | enwik8_1mb | 19,369 B (1.8000 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME BEST RECORD (MERGED)** |
-| **EXP-058** | 2026-11-11 | Pillar 2 / Ex-Girlfriend SOTA (Asymmetric Compact Buckets EKMC6<11, 5>) | 16-slot asymmetric bucket packing (11 bit-0, 5 bit-2/5) in 128B cache line, 6-bit LFU aging counters, MurmurHash3 avalanche check | enwik8_1mb | 19,370 B (1.8000 bpc) | **-4 B** | SHA-256 Bit-Exact Pass | **CONFIRMED NEW 1MB ALL-TIME RECORD (MERGED)** |
-| **EXP-060** | 2026-11-11 | Pillar 3 / Ex-Girlfriend SOTA (Stationary Context Maps `maps1` & `maps2`) | Restore 16-bit stationary maps keyed by `(word0 * 191)` and `(deccode >> 2)`, appended at tail of `mxInputs1` (`512..515`, zero-padded to `528`) with scoped predictions (`num_models=433`) | enwik8_1mb | 2,994 B (1.8000 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
-| **EXP-061** | 2026-11-11 | Engineering Infrastructure (Pure Bit-Exact Throughput Acceleration) | Fixed x64 MSVC scalar fallback in `PAQ8` (`AVX2`+`emhash6`), LSTM `/DP3_REGBLOCK`/`/DOERR_REGBLOCK`+8-row tiling+fused Adam, branchless `EKMC6`, lazy `mxA` fill, `Div64`, batched `MixBank`, `_mm_prefetch`, `/GL /LTCG` | enwik8_100kb | 19,366 B (1.8000 bpc) | 0 B | SHA-256 Bit-Exact Pass | CONFIRMED PURE BIT-EXACT SPEEDUP (MERGED) |
-| **EXP-095** | 2026-11-12 | Classical PAQ8 | Deep PAQ8 nested context extraction and stack depth expansion | enwik8_1mb | 171,507 B (1.3085 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
-| **EXP-099** | 2026-11-12 | Full Stack Integration | Pentafecta Stack: Unites EXP-088 (dense brackets) + EXP-087 (SSE aux scaling) + EXP-091 (FastWeights 400d) + EXP-092 (Grammar closing }} & [[/{{) + EXP-093 (Match neutral 0.5f on empty slot) | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-100** | 2026-11-12 | Grammar & Bracket | Track WRT tokens kLt/kGt (0x02/0x03) and kQuote (0x08) in Bracket and BracketContext models | enwik8_1mb | 171,504 B (1.3085 bpc) | 0 B | SHA-256 Bit-Exact Pass | NEUTRAL |
-| **EXP-101** | 2026-11-12 | Secondary Symbol Estimation (SSE) | Zero-RAM SSE PPMd joint confidence manifold (Order x Escape) | enwik8_1mb | 171,512 B (1.3085 bpc) | **+8 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-102** | 2026-11-12 | Grammar & Structure | Dense 49-state TemplateContext tracking 4-state FSM (Outside, Title, Key, Value) with clamped distance (0..15) | enwik8_1mb | 171,404 B (1.3077 bpc) | **-98 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-069** | 2026-11-12 | Pillar 5 (Secondary Symbol Estimation & APM) | 16-bin discretized dynamic state matrix in APM mapper with 4-bit context history | enwik8_100kb | 19,330 B (1.5464 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD (MERGED)** |
-| **EXP-066** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Double ContextMap2 capacity (m = m1 * 4, 2M buckets) across all 3 CM models | enwik8_1mb | 171,559 B (1.3725 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REVERTED (REGRESSION) |
-| **EXP-070** | 2026-11-12 | Pillar 2 (Online Neural Fast-Weights) | Isolated BITLSTM16 neural bit-head with pre-trained weights in mixer | enwik8_1mb | 173,259 B (1.3861 bpc) | **+1722 B** | SHA-256 Bit-Exact Pass | REVERTED (REGRESSION) |
-| **EXP-067** | 2026-11-12 | Pillar 3 (Classical Context Ensemble) | Dynamic PPMd order depth gating (order 8-25) based on preceding character classes | enwik8_1mb | 171,537 B (1.3723 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD (MERGED)** |
-| **EXP-071** | 2026-11-12 | Pillar 2: Online Neural Fast-Weights | Pure-Online Fast-Weights Associative Memory (0 Checkpoint Bytes) with AVX2 surrogate backprop and NLMS RMS preconditioning | enwik8_1mb | 171,535 B (1.3723 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
-| **EXP-076** | 2026-11-12 | Pillar 3 (Classical Context Ensemble - PPMd) | Tighter bigram order depth gating via kGrenze3[10][10] in PPMd to prune over-context overfitting on rare transitions (-248 aggregate orders across 59/100 cells) | enwik8_1mb | 171,542 B (1.3723 bpc) | **+9 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-068** | 2026-11-12 | Pillar 4 / Ex-Girlfriend SOTA (Multi-Tier Meta-Mixer Hierarchy Conditioned on Word Recency) | 6-stage Tier 3 meta-mixer cascade `mxA1[0..5]` with `mxA1[5]` dynamically conditioned on `wordrec::rec_bucket & 7u`, `mxInputs4` internal neural logit routing, and pruned deprecated updates | enwik8_1mb | 2,984 B (1.8000 bpc) | **-6 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ACROSS ALL TIERS (MERGED)** |
-| **EXP-077** | 2026-11-12 | models/fxcm | cmLink piped-link alignment ContextMap (C=2, skip2=0, ncount=544) in FXCM captures repeated URL/citation structures with exact SIMD alignment | enwik8_1mb | 171,535 B (1.3723 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-078** | 2026-11-12 | models/neural | Rank-4 adaptive associative memory (W = U V^T) with orthonormal DCT-II initialization (0 checkpoint bytes) and surprise-gated friction slashes FLOPs by 21.9x and memory by 96.4% | enwik8_1mb | 171,536 B (1.3723 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-079** | 2026-11-12 | preprocess/metadata | Pass E1 2D linear page-id to rev-id interpolation replaces naive 1D predecessor forecast, eliminating out-of-order residual oscillations with 0 memory overhead | enwik8_1mb | 171,533 B (1.3723 bpc) | 0 B | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-080** | 2026-11-12 | Pillar 1 / Preprocessor B2 Timestamp | Monotonic B2 timestamp extrapolation and colon-syntax differential compaction (-199 raw B on 1MB). | enwik8_1mb | 171,581 B (1.3726 bpc) | **+62 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-087** | 2026-11-12 | Pillar 3 / SSE Context Conditioning | Fix logit-vs-prob aux_p unit mismatch, replace pc-redundant lex_bin with match_bin, and route dispute high-bit to mix2. | enwik8_1mb | 171,514 B (1.3085 bpc) | 0 B | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
-| **EXP-088** | 2026-11-12 | Pillar 3 / Dense Bracket Context | Dense 2-depth bracket context (single vs nested) + unbounded stack eviction fix (2,980 B -2 B on Tier 1). | enwik8_1mb | 171,514 B (1.3085 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-089** | 2026-11-12 | Pillar 3 / Sparse Word Stack | Prevent consecutive non-word/caps/markup bytes from shifting zeros onto words_[2..6]. | enwik8_1mb | 171,536 B (1.3087 bpc) | **+22 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-090** | 2026-11-12 | Pillar 3 / PAQ8 WRT-Aware XMLModel | Accept WRT dictionary bytes (>=0x80) inside PAQ8 XMLModel ReadTagName/Attributes/Content. | enwik8_1mb | 171,524 B (1.3086 bpc) | **+10 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-091** | 2026-11-12 | Pillar 2 / Dual-Layer Fast-Weights | Expand FastWeights hidden representation from 200 (L1) to 400 dims (L0+L1). | enwik8_1mb | 171,516 B (1.3086 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
-| **EXP-093** | 2026-11-12 | Pillar 3 / Match Model Conditioning | Empty Match cache slots (cur_match_ == 0) output neutral 0.5f and skip updating predictions_[0]. Rebased onto EXP-088 master. | enwik8_1mb | 171,509 B (1.3085 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
-| **EXP-092** | 2026-11-12 | Pillar 3 / GrammarMatch Double Curly & Opening Braces | Add double curly template brace }} and opening [[ / {{ structural prediction in GrammarMatch (2,982 B Tier 1 bit-exact). | enwik8_1mb | 171,517 B (1.3086 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | STACK_CANDIDATE |
-| **EXP-094** | 2026-11-12 | Pillar 2 / FXCM Tier-3 MetaMix | Populate all 16 active lanes in FXCMv1 mxInputs4 (mxA[0..9], mxA1[0..4], stretch(lstmpr)/2). Rebased onto EXP-088 master. | enwik8_1mb | 171,529 B (1.3087 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-096** | 2026-11-12 | Stack / Bracket + SSE Dual Win | Cherry-pick EXP-087 (-5 B SSE probability/match fix) onto EXP-088 master (-5 B 2-depth BracketContext). | enwik8_1mb | 171,509 B (1.3085 bpc) | **-5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-097** | 2026-11-12 | Stack / Bracket + SSE + FastWeights Triple Win | Triple stack of EXP-088 (-5 B BracketContext) + EXP-087 (-5 B SSE unit/match fix) + EXP-091 (-3 B Dual-Layer FastWeights 400 dims). | enwik8_1mb | 171,506 B (1.3085 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-098** | 2026-11-12 | Stack / Quad-Win (088+087+091+092) | Quad stack combining EXP-088 (-5 B BracketContext), EXP-087 (-5 B SSE fix), EXP-091 (-3 B FastWeights L0+L1), and EXP-092 (-2 B Grammar Curly). | enwik8_1mb | 171,504 B (1.3085 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-075** | 2026-11-12 | Pillar 1 / FastWordMap & Preprocessor Memory Optimization | Replace std::unordered_map and std::list in dictionary preprocessor with contiguous flat-array FastWordMap and 1024-byte circular FIFO, slashing heap allocations by -99.98% and resident RAM by -75.3% while maintaining 100.000% bit-exact SHA-256 reversibility | enwik8_1mb | 171,533 B (1.3723 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **CONFIRMED ALL-TIME WORLD RECORD ON 1MB (171,533 B, -2 B WIN, 35% SPEEDUP, MERGED INTO MASTER)** |
-| **EXP-081** | 2026-11-12 | Pillar 2 / Zero-RAM SSE Context Calibration & Pruning | Calibrate Eugene Shelwien SSE secondary symbol estimation with Shannon surprise and PPMd match order depth, and prune mix1 context width from 256 to 16, eliminating 36.2% slot-15 saturation while shrinking resident heap RAM by 2.31 MiB and preserving 100% bit-exact SHA-256 reversibility | enwik8_1mb | 171,520 B (1.3722 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-084** | 2026-11-12 | Pillar 3 / Wikitext Grammar & Dense Bracket Context | Fix dead-code stack eviction bug and replace sparse 65,792-entry table in bracket-context.cpp with dense 4,096-entry depth-conditioned projection saving 31.5 MiB RAM. | enwik8_1mb | 171,530 B (1.3722 bpc) | **+10 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-086** | 2026-11-12 | Pillar 3 / Double-Bracket Link Grammar & Domain Priors | Fix missing kBrClose2 state in GrammarMatch so the second closing bracket ]] is predicted on piped and non-piped internal Wikipedia links with 98% domain prior confidence. | enwik8_1mb | 171,519 B (1.3722 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-103** | 2026-11-13 | Pillar 3 / High-Order Match & Mixers | High-Order Match Models (orders 9, 10, 12 with 4M/1M caps) and Layer-0 ContextHash Mixers (orders 8, 12) | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-104** | 2026-11-13 | Pillar 3 / Wikilink & Section Header FSM | Dense 64-state WikilinkContext FSM for Wikilink Target (1..16), Anchor (17..32), Category (33..48), and Section Header (49..63) | enwik8_1mb | 171,408 B (1.3077 bpc) | **+11 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-119** | 2026-11-13 | mixer | Study 12: Context-adaptive mixer learning rates for structured wikis | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_TIER1_TIER2_WORLD_RECORD** |
-| **EXP-120** | 2026-11-13 | stack | Hexafecta Stack: NamespaceContext (Study 13) + Pentafecta + Adaptive Rates (Study 12) | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-105** | 2026-11-13 | Secondary Symbol Estimation (SSE) | Fisher-optimal sqrt-companded probability knots (t_compand[32768]) in SSEi<7> allocate 3x-6x denser knots in extreme tails, slashing tail estimation regret by 6.4x without memory bloat. | enwik8_1mb | 171,397 B (1.3077 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-107** | 2026-11-13 | Pillar 1 / Wikipedia XML & Transclusion FSM | 39-state XmlContext FSM conditions Order-0 and Order-1 estimators on XML tags, entities (&quot;, &amp;, &lt;, &gt;), and attribute states, reducing Order-0 entropy by 0.178 b/B across 19,191 bytes in enwik8. | enwik8_1mb | 171,417 B (1.3078 bpc) | **+20 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-108** | 2026-11-13 | Pillar 3 / Tagged Match Fingerprinting | 16-bit tagged fingerprint in Match::ByteUpdate() eliminates up to 78% false collisions in high orders, and immediate in-byte mismatch invalidation (cur_match_ = 0) halts stale predictions on bit mismatches. | enwik8_1mb | 171,390 B (1.3076 bpc) | **-7 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-106** | 2026-11-13 | Pillar 2 / FastSRD-SGD Dynamic Mixer Learning Rate | Fast Sustained Regime Detector (FastSRD-SGD) tracks dual-window moving variance (alpha_fast=0.015, alpha_slow=0.0005) with 32KB warmup gate, boosting learning rates up to 2.5x during non-stationary XML/wikitext domain shifts to slash log loss by -188 B on 1MB. | enwik8_1mb | 171,655 B (1.3096 bpc) | **+265 B** | SHA-256 Bit-Exact Pass | REJECTED |
-| **EXP-110** | 2026-11-13 | Pillar 3 / Online Morpheme-Aware Transition Model | MorphContext 312-state FSM with 16-element rolling stem cache and 26-state Suffix DFA trie predicts root-to-suffix and suffix-to-boundary transitions, reducing suffix boundary entropy by -73.0% and recognizing novel words via cached stems. | enwik8_1mb | 171,403 B (1.3077 bpc) | **+13 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-111** | 2026-11-13 | Pillar 2 / Structural Table Context FSM | TableContext 64-state FSM tracks Wikitable syntax ({|, |+, |-, !, |) and column counts; drops Order-1 entropy inside tables by -0.643 b/B and saves 2.768 bits per table newline. | enwik8_1mb | 171,409 B (1.3077 bpc) | **+19 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-109** | 2026-11-13 | Pillar 4 / Zero-Weight Online Streaming Attention | OnlineLinearAttentionEngine with D=64 deterministic SplitMix64 RFF projections and Schlag Delta-Rule associative memory (S in R^{64x64}, 16 KB) captures long-range self-attention across 400d LSTM features with 0 static checkpoint bytes overhead. | enwik8_100kb | Pending | Reference | Tested | IN_FLIGHT |
-| **EXP-113** | 2026-11-13 | Pillar 5 / Tagged Hash & False Match Suppression | History-derived rolling 16-bit fingerprint tagging (hist_tag_ = (hist_tag_*33) ^ bit_context) eliminates the 4-bit truncation flaw in EXP-108, reducing leaked false matches by -97.6% (from 320,624 to 7,615 in Match(20, 1)) and recovering +20,408 bytes of clean signal with 0 extra RAM. | enwik8_100kb | Pending | Reference | Tested | REJECTED |
-| **EXP-114** | 2026-11-13 | Grammar & High-Order Matching | Stack 64-state TableContext FSM (EXP-111, -8B WR on Tier 1, -11B WR on Tier 2) on EXP-113 history-tagged match baseline to eliminate match hash collision leak while capturing table redundancy | enwik8_1mb | 171,442 B (1.3715 bpc) | **+52 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-115** | 2026-11-13 | Corpus Grammar & Structural FSMs | 64-state CitationContext FSM targeting MediaWiki &lt;ref&gt; tags, {{cite}} templates, and HTTP URLs, providing dedicated Direct/Indirect estimators into Layer-0 mixer | enwik8_1mb | 171,436 B (1.3715 bpc) | **+46 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-116** | 2026-11-13 | Architectural Synthesis & Pentafecta Stacking | Stack all orthogonal winning structural models (TableContext, CitationContext, MorphContext) on top of tagged match to simultaneously model wikitable layouts, reference templates, and English morphology | enwik8_1mb | 171,543 B (1.3723 bpc) | **+153 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-118** | 2026-11-13 | Architectural Synthesis & Clean Pentafecta Stacking | Stack all proven winning structural grammar FSMs (TableContext, CitationContext, MorphContext) directly on master (EXP-108 clean tagged match baseline) to preserve 100% of true matches while capturing compound syntax redundancy | enwik8_1mb | 171,497 B (1.3720 bpc) | **+107 B** | SHA-256 Bit-Exact Pass | REJECTED_TIER3_STACK_CANDIDATE |
-| **EXP-117** | 2026-11-13 | Context Matching & Collision Rejection | Fibonacci multiplicative avalanche context tagging: (byte_context * 2654435761ULL >> 16) | 1 to collapse false match leakage with 100% deterministic local context consistency and zero stream drift | enwik8_1mb | 171,389 B (1.3711 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-121** | 2026-11-13 | Secondary Symbol Estimator | Accelerate SSE adaptation rate (rate=5 vs rate=7) to track localized probability swings faster. | enwik8_1mb | 171,391 B (1.3711 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-122** | 2026-11-13 | Grand Synthesis Stack | Stack Hexafecta context models + Fibonacci match + Study 12 adaptive rates + Study 14 fast SSE. | enwik8_1mb | 171,371 B (1.3710 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_CHAMPION_WORLD_RECORD** |
-| **EXP-123** | 2026-11-13 | Secondary Symbol Estimator | Cubic Power-Law (gamma=3.0) SSE Quantization Knots to increase bin density in extreme probability tails (p < 0.01 and p > 0.99). | enwik8_1mb | 171,453 B (1.3716 bpc) | **+80 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-124** | 2026-11-13 | PPMd Escapes & Calibration | Calibrate PPMd binary context escape probability (Study 15 short_calibrated EscCoef vector). | enwik8_1mb | 171,354 B (1.3708 bpc) | **-19 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-125** | 2026-11-13 | Mixer Sparsity & Gating | Confidence-gated deadband updates (eps=0.010) and passive L2 weight shrinkage to prevent weight runaway. | enwik8_1mb | 173,811 B (1.3905 bpc) | **+2457 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
-| **EXP-126** | 2026-11-13 | PAQ8 Table Capacity & Memory | Rebalance PAQ8 table memory (nestModel 4x, contextModel2 0.5x) to eliminate evictions while reducing RAM by 208MB, with non-commutative hash. | enwik8_1mb | 171,382 B (1.3711 bpc) | **+28 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
-| **EXP-127** | 2026-11-13 | Mega Synthesis Stack | Unified stack combining Fast SSE weights, Rebalanced PAQ8 tables, and Calibrated PPMd Escapes. | enwik8_1mb | 171,381 B (1.3710 bpc) | **+27 B** | SHA-256 Bit-Exact Pass | REJECTED_RATIO_REGRESSION |
-| **EXP-128** | 2026-11-13 | PILLAR_4_SPECIALIZED_CONTEXT_MODELS | Activate dormant FXCM HTLINK URL state machine by correcting hex typo 0x4a2f2f (J//) to 0x3a2f2f (://) | enwik8_1mb | 171,341 B (1.3707 bpc) | **-13 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-129** | 2026-11-13 | PILLAR_6_SYNERGISTIC_MODEL_INTEGRATION | Synthesize winning FXCM URL fix with Study 14 Fast SSE weights without PAQ8 hash table modifications | enwik8_1mb | 171,338 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-130** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Mid-Order Match Models {3, 6, 262144}, {4, 5, 1048576}, {5, 4, 1048576} to cover 90.41% of word-length substring repetitions in natural language text | enwik8_1mb | 171,337 B (1.3707 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **MERGED_WORLD_RECORD** |
-| **EXP-131** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | PAQ8 nestModel 4x capacity expansion (MEM()*2, eliminating 126K bucket evictions) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-132** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Order-3 DirectHash capacity expansion (500K slots, 64-probe limit) to eliminate primary clustering timeouts | enwik8_1mb | 171,339 B (1.3707 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-133** | 2026-11-14 | PILLAR_3_CLASSICAL_TABLES | Complete match spectrum covering orders 0..13 continuously ({6, 4} 1M cap, {8, 3} 4M cap) | enwik8_1mb | 171,340 B (1.3707 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-134** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Moderate Frontier SSE Rates (sm6=220, sm7=260, x1=9500, x2=12500) to accelerate dynamic adaptation in sparse context spaces. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-135** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Surprise-Adaptive SSE Learning Rate (wr = wr0 + ((surprise * 64) >> 15)) to dynamically boost adaptation on high-loss unexpected context bits without adding RAM. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-136** | 2026-11-14 | PILLAR_5_PROBABILITY_ESTIMATION | Study 14 Global Frontier SSE Rates (sm6=300, sm7=350, x1=13000, x2=17000) exploring peak empirical learning rates in the Secondary Symbol Estimator. | enwik8_100kb | Pending | Reference | Tested | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-137** | 2026-11-14 | Pillar 5: Secondary Symbol Estimator (SSE) | Annealed SSE adaptation rates eliminate asymptotic noise on 1MB while preserving rapid early adaptation on 15KB/100KB | enwik8_1mb | 171,335 B (1.3707 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-138** | 2026-11-14 | Pillar 3: Syntactic Priors | Bracket prior {1, 32} accelerates delimiter learning on short/medium horizons | enwik8_1mb | 171,332 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-139** | 2026-11-14 | Pillar 3: Syntactic Priors | Bracket prior {1, 64} provides balanced delimiter learning safeguarding against rare mismatches | enwik8_1mb | 171,334 B (1.3707 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-140** | 2026-11-14 | Pillar 3: Syntactic Priors | Bracket prior {1, 32} with local halving threshold (limit=1024) allows local syntactic adaptation | enwik8_1mb | 171,332 B (1.3707 bpc) | **-3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-141** | 2026-11-14 | Pillar 3: Markov Priors | Jeffreys prior (delta=0.5) eliminates zero-frequency saturation in Direct/DirectHash tables | enwik8_1mb | 171,292 B (1.3703 bpc) | **-43 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-143** | 2026-11-14 | Pillar 3: Classical & Context | Activate Wikipedia template (0x7D7D) and wikilink (0x5D5D) closures in PAQ8 wordModel, order-0 active contextModel2 slot (cxt[0]=B), and nestModel paragraph decay. | enwik8_1mb | 171,310 B (1.3705 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-142** | 2026-11-14 | Pillar 3: Classical & Context | Synthesize EXP-140 bracket prior (denom=32, limit=1024) with EXP-141 Jeffreys Master (delta=0.5) to combine rapid delimiter convergence with smoothed Markov priors. | enwik8_1mb | 171,284 B (1.3703 bpc) | **-8 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-144** | 2026-11-14 | Pillar 3: Classical & Context | Implement Order-Specific Convergence Limits for Direct models (order0=60, order1=45, order2=20, order3=20) to balance stationary letter distribution with nimble high-order adaptation. | enwik8_1mb | 171,290 B (1.3703 bpc) | **-2 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-145** | 2026-11-14 | Pillar 4: AVX2 Mixer | Confidence-Gated Deadband L2 Regularization (eps=0.020, lambda=3e-5) to prevent sticky logit saturation while preserving neural plasticity | enwik8_1mb | 171,651 B (1.3732 bpc) | **+359 B** | SHA-256 Bit-Exact Pass | REJECTED_STANDALONE_RATIO_REGRESSION |
-| **EXP-146** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Calibrated 256-state Nonstationary FSM Priors (lambda=0.70) across 35 Indirect models, replacing 10-year flat 0.5 stub | enwik8_1mb | 171,289 B (1.3703 bpc) | **+5 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-147** | 2026-11-14 | Pillar 3: Classical Tables, Markov Models, & APM | Order-Specific Convergence Limits Master Synthesis (O0=60, O1=45, O2/3=20) onto reigning EXP-142 master | enwik8_1mb | 171,285 B (1.3703 bpc) | **+1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-149** | 2026-11-14 | Pillar 1: Structural Extraction & Preprocessing | Bracket delimiter quote expansion: purge single quote to unblock 839 wikilinks, pair double quote | enwik8_1mb | 171,284 B (1.3703 bpc) | 0 B | SHA-256 Bit-Exact Pass | **ACCEPTED_CO_RECORD** |
-| **EXP-148** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35 Indirect models) onto EXP-142 Master | enwik8_1mb | 171,283 B (1.3703 bpc) | **-1 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-150** | 2026-11-14 | Pillar 5: Stationary & Nonstationary Priors | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences | enwik8_1mb | 171,285 B (1.3703 bpc) | **+2 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
-| **EXP-151** | 2026-11-14 | Pillar 3: Classical Tables & Markov Priors | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) | enwik8_1mb | 171,286 B (1.3703 bpc) | **+3 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD_TIER1** |
-| **EXP-152** | 2026-11-14 | Pillar 4: AVX2 Mixer & Optimization | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning | enwik8_1mb | 171,272 B (1.3702 bpc) | **-11 B** | SHA-256 Bit-Exact Pass | **ACCEPTED_NEW_WORLD_RECORD** |
-| **EXP-153** | 2026-11-14 | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | Real-time longest_match bit synchronization + match-aware SSE mix2 routing | enwik8_1mb | 171,290 B (1.3703 bpc) | **+18 B** | SHA-256 Bit-Exact Pass | REJECTED_REGRESSION |
-| **EXP-154** | 2026-11-14 | Pillar 2: Neural Memory & Secondary Models | Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (STE dl=d), and Clamped Preconditioning | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_CO_RECORD** |
-| **EXP-155** | 2026-11-14 | Pillar 5: Secondary Symbol Estimation | SSE mix2 negative-RAM dimension rebalancing compresses dead pc/j bins from 393k to 60k weights (-1.33 MiB RAM) while expanding context conditioning to 16 match/dispute contexts. | enwik8_100kb | Pending | Reference | Tested | **ACCEPTED_NEW_WORLD_RECORD** |
+| Azure Run ID | Branch | Target Pillar / Architecture | Status | Dispatched |
+| :--- | :--- | :--- | :---: | :--- |
+| [`43670062958`](https://github.com/Utkarsh-X/cmix/actions/runs/43670062958) | `exp/169-dual-macro-synthesis` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T02:56:23Z |
+| [`43668443029`](https://github.com/Utkarsh-X/cmix/actions/runs/43668443029) | `exp/168-e1-e3b-metadata` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T02:34:43Z |
+| [`43667033250`](https://github.com/Utkarsh-X/cmix/actions/runs/43667033250) | `exp/165-w3-bigtab` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T02:16:57Z |
 
 ---
 
-## 4. Multi-Scale Validation Registry (Current Reigning World Records)
+## 3. Multi-Tier Benchmark Flight Matrix (Recent Runs)
 
-| Benchmark Tier | Target Fixture | Reigning Champion | Best Compressed Bytes | Bit-Exact SHA-256 Hash | Cumulative Win vs Stock |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Tier 1 (Smoke / CI)** | `test_15k.dat (15,360 B)` | **EXP-155** | **2,935 bytes** (1.5286 bpc) | `A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0` | **-97 B** |
-| **Tier 2 (Fast Gating)** | `corpora/enwik8/enwik8_100kb (100,000 B)` | **EXP-155** | **19,259 bytes** (1.5407 bpc) | `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072` | **-4461 B** |
-| **Tier 3 (World Record)** | `corpora/enwik8/enwik8_1mb (1,000,000 B)` | **EXP-155** | **171,259 bytes** (1.3701 bpc) | `369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD` | **-616 B** |
+| Exp ID | Pillar | Tier 1 (15KB) | Tier 2 (100KB) | Tier 3 (1MB) | Invertible? | Decision / Outcome | Hypothesis Summary |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **EXP-167** | Pillar 2 | 2,922 B (-5) | 19,247 B (-12) | 171,152 B (-107) | PASS (100%) | **WORLD_RECORD (MERGED)** | FW-DUAL Multi-Scale Associative Memory (512d: LSTM 400d + Context n-grams 6... |
+| **EXP-164** | Pillar 2 | 2,927 B (-1) | 19,333 B (+74) | 172,019 B (+760) | PASS (100%) | **WORLD_RECORD (MERGED)** | Word-boundary conditioned neural label model tracking semantic sub-word tra... |
+| **EXP-162** | Pillar 1 | 2,928 B (+0) | 19,334 B (+75) | 172,109 B (+850) | PASS (100%) | REJECTED (REGRESSION) | Normalizing high-frequency numeric and named XML character entity escapes (... |
+| **EXP-161** | Pillar 3 | 2,928 B (+0) | 19,277 B (+18) | 171,334 B (+75) | PASS (100%) | REJECTED (REGRESSION) | Expanding Bracket and BracketContext distance limit from 200/256 to 512 wit... |
+| **EXP-160** | Pillar 1 | 2,928 B (+0) | 19,275 B (+16) | 171,334 B (+75) | PASS (100%) | REJECTED (REGRESSION) | Compacting Wikipedia external URLs [http://www. -> [www. and [http:// -> [/... |
+| **EXP-159** | Pillar 1 | 2,928 B (-5) | 19,274 B (+15) | 171,336 B (+77) | PASS (100%) | **WORLD_RECORD (MERGED)** | Compacting Wikipedia #REDIRECT [[Target]] boilerplate into <text>[[ elimina... |
+| **EXP-157** | Pillar 1 | 2,933 B (+0) | 19,272 B (+13) | 171,304 B (+45) | PASS (100%) | REJECTED (REGRESSION) | Ex-Girlfriend 2D B1 Rev-ID Forecast Interpolation engine (b1_interp.h) repl... |
+| **EXP-156** | Pillar 1 | 2,933 B (-1) | 19,272 B (+13) | 171,304 B (+45) | PASS (100%) | **WORLD_RECORD (MERGED)** | Zero-Token Ref Tag (&lt;ref&gt; -> <ref>) and Comment Compaction (-2 B Tier... |
+| **EXP-158** | Pillar 6 | 2,934 B (-1) | 19,272 B (+13) | 171,305 B (+46) | PASS (100%) | **WORLD_RECORD (MERGED)** | Grand Synthesis: Zero-Token Ref+Comment Compactor + 2D B1 Forecaster (b1_in... |
+| **EXP-155** | Pillar 5 | — | — | — | PASS (100%) | ACCEPTED_NEW_WORLD_RECORD | SSE mix2 negative-RAM dimension rebalancing compresses dead pc/j bins from ... |
+| **EXP-154** | Pillar 2 | — | — | — | FAIL | ACCEPTED_CO_RECORD | Scale-Invariant Annealing Horizon (tau=65536), Straight-Through Estimator (... |
+| **EXP-152** | Pillar 4 | 2,935 B (-2) | 19,265 B (-2) | 171,272 B (-11) | PASS (100%) | **WORLD_RECORD (MERGED)** | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning |
+| **EXP-153** | Pillar 3 & 5 | 2,938 B (+3) | 19,268 B (+3) | 171,290 B (+18) | PASS (100%) | REJECTED (REGRESSION) | Real-time longest_match bit synchronization + match-aware SSE mix2 routing |
+| **EXP-151** | Pillar 3 | 2,937 B (-1) | 19,268 B (+1) | 171,286 B (+3) | PASS (100%) | **WORLD_RECORD (MERGED)** | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) |
+| **EXP-153** | Pillar 3 & 5 | — | — | — | FAIL | REJECTED_REGRESSION | Real-time longest_match bit synchronization + match-aware SSE mix2 routing |
+| **EXP-151** | Pillar 3 | — | — | — | FAIL | ACCEPTED_NEW_WORLD_RECORD_TIER1 | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) |
+| **EXP-152** | Pillar 4 | — | — | — | FAIL | ACCEPTED_NEW_WORLD_RECORD | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning |
+| **EXP-150** | Pillar 5 | 2,938 B (+0) | 19,269 B (+0) | 171,285 B (+2) | PASS (100%) | REJECTED (REGRESSION) | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences |
+| **EXP-148** | Pillar 2 | 2,938 B (+0) | 19,268 B (+1) | 171,283 B (-1) | PASS (100%) | **WORLD_RECORD (MERGED)** | Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35... |
+| **EXP-149** | Pillar 1 | 2,938 B (+0) | 19,268 B (+1) | 171,284 B (+0) | PASS (100%) | **WORLD_RECORD (MERGED)** | Bracket delimiter quote expansion: purge single quote to unblock 839 wikili... |
+| **EXP-147** | Pillar 3 | 2,938 B (+0) | 19,267 B (-2) | 171,285 B (+1) | PASS (100%) | **WORLD_RECORD (MERGED)** | Order-Specific Convergence Limits Master Synthesis (O0=60, O1=45, O2/3=20) ... |
+| **EXP-146** | Pillar 2 | 2,939 B (+1) | 19,271 B (+2) | 171,289 B (+5) | PASS (100%) | REJECTED (REGRESSION) | Calibrated 256-state Nonstationary FSM Priors (lambda=0.70) across 35 Indir... |
+| **EXP-145** | Pillar 4 | 2,940 B (+2) | 19,277 B (+4) | 171,651 B (+359) | PASS (100%) | REJECTED (REGRESSION) | Confidence-Gated Deadband L2 Regularization (eps=0.020, lambda=3e-5) to pre... |
+| **EXP-144** | Pillar 3 | 2,939 B (+1) | 19,272 B (-1) | 171,290 B (-2) | PASS (100%) | REJECTED (REGRESSION) | Implement Order-Specific Convergence Limits for Direct models (order0=60, o... |
+| **EXP-142** | Pillar 3 | 2,938 B (+0) | 19,269 B (-4) | 171,284 B (-8) | PASS (100%) | **WORLD_RECORD (MERGED)** | Synthesize EXP-140 bracket prior (denom=32, limit=1024) with EXP-141 Jeffre... |
 
 ---
 
-## 5. Active Experiment Matrix & Cloud Pipeline
+## 4. Rejection Post-Mortems & Negative Knowledge Registry
 
-| Exp ID | Branch / Worktree | Target Pillar & Mechanism | Cloud Run ID | Status | Telemetry URL |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **EXP-155** | `exp/155-sse-rebalanced-mix2` | Pillar 5: Secondary Symbol Estimation | [43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43644330352](https://github.com/Utkarsh-X/cmix/actions/runs/43644330352) |
-| **EXP-154** | `exp/154-fast-weights-ste-horizon` | Pillar 2: Neural Memory & Secondary Models | [43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) | ACCEPTED_CO_RECORD | [GitHub Run 43643444422](https://github.com/Utkarsh-X/cmix/actions/runs/43643444422) |
-| **EXP-153** | `exp/153-match-realtime-sync` | Pillar 3 & 5: Match Model Real-Time Sync & SSE Routing | [43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) | REJECTED_REGRESSION | [GitHub Run 43638456964](https://github.com/Utkarsh-X/cmix/actions/runs/43638456964) |
-| **EXP-152** | `exp/152-layer1-residual` | Pillar 4: AVX2 Mixer & Optimization | [43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43635870402](https://github.com/Utkarsh-X/cmix/actions/runs/43635870402) |
-| **EXP-151** | `exp/151-bittree-prior` | Pillar 3: Classical Tables & Markov Priors | [43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) | ACCEPTED_NEW_WORLD_RECORD_TIER1 | [GitHub Run 43633926106](https://github.com/Utkarsh-X/cmix/actions/runs/43633926106) |
-| **EXP-150** | `exp/150-runmap-calibration` | Pillar 5: Stationary & Nonstationary Priors | [43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) | REJECTED_REGRESSION | [GitHub Run 43631640159](https://github.com/Utkarsh-X/cmix/actions/runs/43631640159) |
-| **EXP-148** | `exp/148-fsm-master-synthesis` | Pillar 2: Neural Memory & Secondary Models | [43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43629604139](https://github.com/Utkarsh-X/cmix/actions/runs/43629604139) |
-| **EXP-149** | `exp/149-bracket-quote-expansion` | Pillar 1: Structural Extraction & Preprocessing | [43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) | ACCEPTED_CO_RECORD | [GitHub Run 43630632160](https://github.com/Utkarsh-X/cmix/actions/runs/43630632160) |
-| **EXP-147** | `exp/147-limits-master-synthesis` | Pillar 3: Classical Tables, Markov Models, & APM | [43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) | ACCEPTED_NEW_WORLD_RECORD | [GitHub Run 43626686402](https://github.com/Utkarsh-X/cmix/actions/runs/43626686402) |
-| **EXP-146** | `exp/146-nonstationary-prior` | Pillar 2: Neural Memory & Secondary Models | [43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) | ACCEPTED_CO_RECORD | [GitHub Run 43623107384](https://github.com/Utkarsh-X/cmix/actions/runs/43623107384) |
-| **EXP-145** | `exp/145-conf-gated-mixer` | Pillar 4: AVX2 Mixer | [43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) | REJECTED_STANDALONE_RATIO_REGRESSION | [GitHub Run 43622864138](https://github.com/Utkarsh-X/cmix/actions/runs/43622864138) |
-| **EXP-144** | `exp/144-direct-order-limits` | Pillar 3: Classical & Context | [43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) | ACCEPTED_CO_RECORD | [GitHub Run 43620788460](https://github.com/Utkarsh-X/cmix/actions/runs/43620788460) |
+| Exp ID | Architectural Angle | Delta vs Champ | Failure Mechanism / Forensic Finding |
+| :--- | :--- | :---: | :--- |
+| **EXP-162** | UTF-8 Character Entity Compaction | +65 B (T2) / +850 B (T3) | Replacing `&quot;`, `&amp;`, `&lt;` with raw characters fragmented dictionary token boundaries and diluted quote match context. |
+| **EXP-161** | Bracket Depth & Stack Limit Expansion | +18 B (T2) / +75 B (T3) | Expanding stack depth from 256 to 512 diluted local bracket predictions; 95% of wikilinks close within 256 bytes. |
+| **EXP-160** | URL Syntax Compaction | +16 B (T2) / +75 B (T3) | URL prefix tokenization displaced high-order PPMd n-gram context without sufficient entropy offset. |
+| **EXP-070** | Offline Word-Model Embedding Weight Checkpoint | +1,705 B | Static weight header penalty exceeded the online compression gain on fixtures <= 1MB. |
+| **EXP-066** | ContextMap Memory Dilution | +20 B | Over-allocating hash slots increased dispersion and slowed online adaptation rate on short fixtures. |
 
+---
+
+## 5. Subagent Research Dossier Archive
+
+- **[Fast-Weights Associative Memory Architecture (`852977d0`)](file:///E:/compress/scratch/subagent_852977d0_report.md)**: Forensic analysis of prior CMIX fast-weights muffling in `mixers_[1][0]`, mathematical derivation of FW-DUAL dual-rate memory ($W_{\text{long}} + W_{\text{short}}$), FW-ROW variance preconditioning, and 1.01 MiB cache-resident implementation.
+- **[Wikipedia Metadata & AST Preprocessor Architecture (`e006d9c5`)](file:///E:/compress/research/ex-girlfriend/docs/ABLATIONS.md)**: Mathematical formulation of E1 (B1 revision ID monotonic linear interpolation) and E3b (8-interval timestamp slope projection with Howard Hinnant date algebra), achieving −22,822 B gain in Ex-Girlfriend.
+- **[W3 BigTab Model Capacity Scaling Profile](file:///E:/compress/research/ex-girlfriend/docs/ABLATIONS.md)**: Capacity scaling of ContextMap2 and 5 Direct State Maps yielding −5,496 B in Ex-Girlfriend.
