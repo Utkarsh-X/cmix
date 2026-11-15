@@ -1,6 +1,6 @@
 # Autonomous CMIX World-Record Compression Flight Dashboard
 
-*Auto-synchronized from `experiments/ledger.db` on 2026-11-15 10:10:47 UTC*
+*Auto-synchronized from `experiments/ledger.db` on 2026-11-15 13:46:57 UTC*
 
 > **Mission Objective**: Shatter pure-ratio lossless compression world records on the Large Text Compression Benchmark (`enwik8`) via autonomous exploration governed by the Supreme Engineering Constitution.
 > **Active Targets**: Sub-19,000 bytes on Tier 2 (`enwik8_100kb`) | Sub-170,000 bytes on Tier 3 (`enwik8_1mb`).
@@ -13,7 +13,7 @@
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Tier 1** | `test_15k.dat` | 2,973 B | **2,920 B** | **1.5573** | **-53 B** | **EXP-170** | `A7C22EFF48842CE3...` |
 | **Tier 2** | `enwik8_100kb` | 19,720 B | **19,247 B** | **1.5398** | **-473 B** | **EXP-167** | `581BEE9758C531DE...` |
-| **Tier 3** | `enwik8_1mb` | 171,875 B | **171,152 B** | **1.3692** | **-723 B** | **EXP-167** | `369B688978F64968...` |
+| **Tier 3** | `enwik8_1mb` | 171,875 B | **171,137 B** | **1.3691** | **-738 B** | **EXP-177** | `369B688978F64968...` |
 
 *Note: Local milestone EXP-167 achieved **2,922 B** (−6 B vs EXP-159 WR) on Tier 1; Azure cloud benchmark in flight.*
 
@@ -21,8 +21,11 @@
 
 ## 2. Active Cloud Pipeline & Telemetry (Azure VMs)
 
-*No cloud runs currently active.*
-
+| Azure Run ID | Branch | Target Pillar / Architecture | Status | Dispatched |
+| :--- | :--- | :--- | :---: | :--- |
+| [`43720762608`](https://github.com/Utkarsh-X/cmix/actions/runs/43720762608) | `exp/180-inflight-xml-prior-injection` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T13:46:41Z |
+| [`43720725040`](https://github.com/Utkarsh-X/cmix/actions/runs/43720725040) | `exp/179-wrt-entity-lookahead` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T13:46:15Z |
+| [`43720697130`](https://github.com/Utkarsh-X/cmix/actions/runs/43720697130) | `exp/178-dual-stream-associative-memory` | Macro Architecture Benchmark | `IN_PROGRESS` | 2026-11-15T13:45:57Z |
 
 ---
 
@@ -30,6 +33,11 @@
 
 | Exp ID | Pillar | Tier 1 (15KB) | Tier 2 (100KB) | Tier 3 (1MB) | Invertible? | Decision / Outcome | Hypothesis Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **EXP-177** | Pillar 2 | 2,924 B (+4) | 19,258 B (+11) | 171,137 B (-15) | PASS (100%) | **WORLD_RECORD (MERGED)** | Automated benchmark run for EXP-177 on exp/177-layer0-context-expansion |
+| **EXP-176** | Pillar 2 | 2,921 B (+1) | 19,253 B (+6) | 171,193 B (+41) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-176 on exp/176-word-label-calibrated |
+| **EXP-175** | Pillar 2 | 2,922 B (+2) | 19,254 B (+7) | 171,208 B (+56) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-175 on exp/175-contributor-uid-dedup |
+| **EXP-174** | Pillar 2 | 2,921 B (+1) | 19,254 B (+7) | 171,217 B (+65) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-174 on exp/174-quad-fast-weights |
+| **EXP-172** | Pillar 2 | 2,921 B (+1) | 19,254 B (+7) | 171,154 B (+2) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-172 on exp/172-ppmd-gate-anneal |
 | **EXP-165** | Pillar 3 | 2,928 B (+8) | 19,334 B (+87) | 172,015 B (+863) | PASS (100%) | REJECTED (REGRESSION) | Widening ContextMap2 memory allocation from m1*2 to m1*4 and expanding Dire... |
 | **EXP-169** | Pillar 1 & Pillar 2 Synergy | 2,924 B (+4) | 19,264 B (+17) | 171,332 B (+180) | PASS (100%) | REJECTED (REGRESSION) | Grand Dual-Macro Synthesis: Combining EXP-168 (E1 Nearest B1 Interpolation ... |
 | **EXP-170** | Pillar 2 | 2,920 B (-2) | 19,253 B (+6) | 171,207 B (+55) | PASS (100%) | **WORLD_RECORD (MERGED)** | Automated benchmark run for EXP-170 on exp/170-ppmd-logit-prior |
@@ -50,11 +58,6 @@
 | **EXP-153** | Pillar 3 & 5 | 2,938 B (+3) | 19,268 B (+3) | 171,290 B (+18) | PASS (100%) | REJECTED (REGRESSION) | Real-time longest_match bit synchronization + match-aware SSE mix2 routing |
 | **EXP-151** | Pillar 3 | 2,937 B (-1) | 19,268 B (+1) | 171,286 B (+3) | PASS (100%) | **WORLD_RECORD (MERGED)** | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) |
 | **EXP-153** | Pillar 3 & 5 | — | — | — | FAIL | REJECTED_REGRESSION | Real-time longest_match bit synchronization + match-aware SSE mix2 routing |
-| **EXP-151** | Pillar 3 | — | — | — | FAIL | ACCEPTED_NEW_WORLD_RECORD_TIER1 | Calibrated 256-node bit-tree prior table in LazyDirectTable (lambda=0.75) |
-| **EXP-152** | Pillar 4 | — | — | — | FAIL | ACCEPTED_NEW_WORLD_RECORD | Hierarchical Residual Layer-1 Meta-Mixer with Match Conditioning |
-| **EXP-150** | Pillar 5 | 2,938 B (+0) | 19,269 B (+0) | 171,285 B (+2) | PASS (100%) | REJECTED (REGRESSION) | Calibrated Jeffreys Prior on RunMap (lambda = 0.70) across run sequences |
-| **EXP-148** | Pillar 2 | 2,938 B (+0) | 19,268 B (+1) | 171,283 B (-1) | PASS (100%) | **WORLD_RECORD (MERGED)** | Master synthesis of EXP-146 Nonstationary FSM Priors (lambda=0.70 across 35... |
-| **EXP-149** | Pillar 1 | 2,938 B (+0) | 19,268 B (+1) | 171,284 B (+0) | PASS (100%) | **WORLD_RECORD (MERGED)** | Bracket delimiter quote expansion: purge single quote to unblock 839 wikili... |
 
 ---
 
