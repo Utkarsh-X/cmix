@@ -11,7 +11,7 @@
 
 | Tier | Fixture | Stock Baseline | Reigning World Record | Bits / Char | Delta vs Stock | Reigning Champion | Cryptographic SHA-256 |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Tier 1** | `test_15k.dat` | 2,973 B | **2,920 B** | **1.5573** | **-53 B** | **EXP-170** | `A7C22EFF48842CE3...` |
+| **Tier 1** | `test_15k.dat` | 2,973 B | **2,918 B** | **1.5562** | **-55 B** | **EXP-184** | `A7C22EFF48842CE3...` |
 | **Tier 2** | `enwik8_100kb` | 19,720 B | **19,247 B** | **1.5398** | **-473 B** | **EXP-167** | `581BEE9758C531DE...` |
 | **Tier 3** | `enwik8_1mb` | 171,875 B | **171,137 B** | **1.3691** | **-738 B** | **EXP-177** | `369B688978F64968...` |
 
@@ -21,8 +21,12 @@
 
 ## 2. Active Cloud Pipeline & Telemetry (Azure VMs)
 
-*No cloud runs currently active.*
-
+| Exp ID | Branch | Azure Run ID | Status | Focus / Hypothesis |
+| :--- | :--- | :---: | :---: | :--- |
+| **EXP-185** | `exp/185-xml-page-compactor` | *Preparing* | `LOCAL_TESTING` | XML Schema Page-Form Compaction (-4,148 B raw on 100KB, -1,335 B raw on 15KB; 100% SHA-256 verified) |
+| **EXP-184** | `exp/184-grand-synergy` | [`43873498619`](https://github.com/Utkarsh-X/cmix/actions/runs/43873498619) | `COMPLETED` | Grand Synergy: Calibrated Dictionary + Bilinear PPMd Mixer (Tier 1 WR: **2,918 B**) |
+| **EXP-183** | `exp/183-ppmd-bilinear-mixer` | [`43872980933`](https://github.com/Utkarsh-X/cmix/actions/runs/43872980933) | `COMPLETED` | Bilinear PPMd Order-Regime Neural Mixer (-100 B T3, -13 B T2, -15 B T1; **MERGED TO MASTER**) |
+| **EXP-182** | `exp/182-corpus-calibrated-dict` | [`43871077427`](https://github.com/Utkarsh-X/cmix/actions/runs/43871077427) | `COMPLETED` | Corpus-Calibrated Dictionary Frequency Reordering (Tier 1: 2,919 B; Regressed T2/T3) |
 
 ---
 
@@ -30,6 +34,10 @@
 
 | Exp ID | Pillar | Tier 1 (15KB) | Tier 2 (100KB) | Tier 3 (1MB) | Invertible? | Decision / Outcome | Hypothesis Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **EXP-185** | Pillar 1 | *1,335 B raw* | *4,148 B raw* | *Testing* | PASS (100%) | IN_PREPARATION | XML Schema Page-Form Compaction (Ex-Girlfriend page_form.h port for CMIX) |
+| **EXP-184** | Pillar 1 & 2 Synergy | **2,918 B (-20)** 🏆 | 19,431 B (+162) | 172,189 B (+905) | PASS (100%) | **NEW TIER 1 WR** | Grand Synergy combining EXP-182 (Calibrated Dictionary) + EXP-183 (Bilinear PPMd Neural Mixer) |
+| **EXP-183** | Pillar 2 | 2,923 B (-15) | 19,256 B (-13) | 171,184 B (-100) | PASS (100%) | **MERGED TO MASTER** | Bilinear PPMd Order-Regime Neural Mixer ($x_{\text{ppmd\_bilinear}}$ into Layer 1 + 4-state MoE Layer-1 residual mixer) |
+| **EXP-182** | Pillar 1 | 2,919 B (-19) | 19,439 B (+170) | 172,200 B (+916) | PASS (100%) | REJECTED (REGRESSION) | Corpus-Calibrated Dictionary Frequency Reordering (Disrupted downstream word hash distributions on T2/T3) |
 | **EXP-178** | Pillar 2 | 2,921 B (+1) | 19,249 B (+2) | 171,149 B (+12) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-178 on exp/178-dual-stream-associative-memo... |
 | **EXP-179** | Pillar 2 | 2,921 B (+1) | 19,258 B (+11) | 171,287 B (+150) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-179 on exp/179-wrt-entity-lookahead |
 | **EXP-180** | Pillar 2 | 2,924 B (+4) | 19,261 B (+14) | 171,341 B (+204) | PASS (100%) | REJECTED (REGRESSION) | Automated benchmark run for EXP-180 on exp/180-inflight-xml-prior-injection |
@@ -62,6 +70,7 @@
 
 | Exp ID | Architectural Angle | Delta vs Champ | Failure Mechanism / Forensic Finding |
 | :--- | :--- | :---: | :--- |
+| **EXP-182** | Corpus-Calibrated Dictionary Frequency Reordering | +170 B (T2) / +916 B (T3) | Promoting Wikipedia XML/prose tokens to 1-byte control slots won on Tier 1 (2,919 B, -19 B) but altered word-token index distributions across 54k words, disrupting downstream WordModel and ContextMap2 n-gram hash tables on longer corpora. |
 | **EXP-162** | UTF-8 Character Entity Compaction | +65 B (T2) / +850 B (T3) | Replacing `&quot;`, `&amp;`, `&lt;` with raw characters fragmented dictionary token boundaries and diluted quote match context. |
 | **EXP-161** | Bracket Depth & Stack Limit Expansion | +18 B (T2) / +75 B (T3) | Expanding stack depth from 256 to 512 diluted local bracket predictions; 95% of wikilinks close within 256 bytes. |
 | **EXP-160** | URL Syntax Compaction | +16 B (T2) / +75 B (T3) | URL prefix tokenization displaced high-order PPMd n-gram context without sufficient entropy offset. |
