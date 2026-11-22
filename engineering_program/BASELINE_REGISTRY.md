@@ -11,14 +11,23 @@
 
 | Tier | Corpus / Fixture | Uncompressed Size | Fixture SHA-256 | Champion Experiment | Commit SHA | Compressed Size | Bitstream SHA-256 | Restored Match |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Tier 1** | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **2,920 bytes** | `cee53989eb0ea545f62abf551b0ff02ff69fe08539d381e7d3db15be2afee016` | Exact (100%) |
+| **Tier 1 (Gen)** | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **2,920 bytes** | `cee53989eb0ea545f62abf551b0ff02ff69fe08539d381e7d3db15be2afee016` | Exact (100%) |
+| *Tier 1 (Hist)* | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
 | **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **19,239 bytes** | `f0a3ec21fd8c726c2991ebeeabdfca1cf17cb3e0a6de8c7c12170c075a3b404` | Exact (100%) |
 | **Tier 3** | `enwik8_1mb` | 1,048,576 bytes | `6a633f245dfdc0bf694f94c47daa26b50e3f320392f8a4bde376efe233b938d7` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | **171,137 bytes** | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
 
+*\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-005 is the true generalized champion across the canonical Gate 1 lineage (-2 B on Tier 1, -8 B on Tier 2).
+
 ---
 
 ## 2. Experimental Control Baselines
+
+### Memory Footprint & Resource Verification (Hutter Prize Standard)
+- **Physical Working Set (RSS)**: **5,596.79 MB (~5.46 GB)** measured via `psutil.Process.memory_info().rss`.
+  - **Compliance Margin**: 4.54 GB below the 10,000 MB (10 GB) Hutter Prize memory ceiling.
+- **Virtual Memory Address Space (VMS)**: **13,154.02 MB (~12.85 GB)** reserved via `DemandBuffer` virtual address allocations.
+  - **Constraint Note**: High VMS reservation requires strictly serial benchmark execution to prevent exhausting Windows OS commit limits.
 
 ### Gate 1 Null-Control Reference
 - **Branch**: `exp/phase3-null-control`

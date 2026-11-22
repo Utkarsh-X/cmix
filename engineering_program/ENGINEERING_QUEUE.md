@@ -18,7 +18,7 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **3** | `ENG-002` | **B** | Layer-1 Mixer Learning Rate Gain Calibration | Tier 1/2 | -3 B Tier 2 WR / -1 B Tier 1 WR | Low | **COMPLETED & VERIFIED** |
 | **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | -8 B Tier 2 WR / -2 B Tier 1 WR | Med | **COMPLETED & VERIFIED** |
 | **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 2/3 | 5–20 B Improvement | Med | **ACTIVE / IN PROGRESS** |
-| **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | Backlog |
+| **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | **SUPERSEDED (ALREADY ACTIVE)** |
 | **7** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
@@ -108,3 +108,15 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   1. Verified clean architecture (zero mutation of baseline predictor state): **PASS**.
   2. Size reduction of $\ge 5$ bytes on Tier 2: **PASS** (-8 bytes, 19,239 B).
   3. 100% bit-exact roundtrip decompression: **PASS** (`fc.exe /b` 0 mismatching bytes).
+
+---
+
+### ENG-006: AVX2 Vectorization of Mixer Inner Dot Products
+- **Domain**: D (Performance & Resource Optimization)
+- **Status**: **SUPERSEDED / AUDITED (ALREADY ACTIVE)**
+- **Audit Findings**:
+  Source-level audit in November 2026 revealed that AVX2 SIMD dot products and weight update kernels are already fully implemented in production:
+  1. `src/mixer/mixer.cpp`: `DotRowsExact`, `TrainRowsExact`, `AvxDotProduct`, and `AvxWeightUpdate` are vectorized with `_mm256_fmadd_ps` and `_mm256_fnmadd_ps`.
+  2. `src/models/paq8.cpp`: `Mixer::dot_product` and `Mixer::train` are vectorized with `_mm256_madd_epi16`.
+  3. `src/models/fxcmv1.cpp`: `Mixer1::dot_product` and `Mixer1::train` are vectorized with `_mm256_madd_epi16`.
+  MSVC compilation with `/arch:AVX2` defines `__AVX2__` and enables all three implementations. Re-implementing this would be redundant; investigation closed without code changes.
