@@ -14,10 +14,11 @@
 | **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **2,920 bytes** | `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad` | Exact (100%) |
 | *Tier 1 (Hist)* | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
 | **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **19,238 bytes** | `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357` | Exact (100%) |
-| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | **171,137 bytes** | Verified | Exact (100%) |
+| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **171,074 bytes** | `4da38509052fcb74b0ac229f1b25f4e1ab482865670fdbaf965164240fa30c5e` | Exact (100%) |
+| *Tier 3 (Hist)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | *171,137 bytes* | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
 
-*\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-005 is the true generalized champion across the canonical Gate 1 lineage (-2 B on Tier 1, -8 B on Tier 2).
+*\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-004 is the true generalized champion across all tiers in the canonical Gate 1 lineage (-2 B on Tier 1, -9 B on Tier 2, -78 B on Tier 3).
 
 ---
 
@@ -50,12 +51,16 @@
 - **Branch**: `engineering/004-fw-dual`
 - **Commit**: `a0293e9`
 - **Purpose**: Calibrated dual fast weights ($\lambda_{\text{short}}=0.985\text{f}$, forward gain $0.85\text{f}$) compounded on decoupled `obs_worcxt` and Layer-1 0.850f gain.
+- **Tier 3 Size**: **171,074 bytes** (**-78 bytes vs EXP-167, -63 bytes New World Record vs EXP-177**)
+- **Tier 3 Bitstream SHA-256**: `4da38509052fcb74b0ac229f1b25f4e1ab482865670fdbaf965164240fa30c5e`
+- **Tier 3 Restored SHA-256**: `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` (100% match, `fc.exe /b` 0 diff)
 - **Tier 2 Size**: **19,238 bytes** (**-9 bytes New World Record** vs EXP-167)
-- **Bitstream SHA-256**: `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357`
+- **Tier 2 Bitstream SHA-256**: `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357`
+- **Tier 2 Restored SHA-256**: `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
 - **Tier 1 Size**: **2,920 bytes** (-2 bytes vs EXP-167)
-- **Bitstream SHA-256**: `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad`
-- **Restored Fixture SHA-256**: Tier 2 `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
-- **Status**: PASSED / CURRENT CANONICAL ENGINEERING CHAMPION
+- **Tier 1 Bitstream SHA-256**: `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad`
+- **Tier 1 Restored SHA-256**: `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` (100% match)
+- **Status**: PASSED / TRIPLE CROWN CANONICAL ENGINEERING CHAMPION
 
 ### ENG-005 Reference (Decoupled Observer Baseline)
 - **Branch**: `engineering/005-obs-worcxt`

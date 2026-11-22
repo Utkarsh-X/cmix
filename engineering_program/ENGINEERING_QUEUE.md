@@ -19,7 +19,7 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | -8 B Tier 2 WR / -2 B Tier 1 WR | Med | **COMPLETED & VERIFIED** |
 | **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 1/2/3 | -9 B Tier 2 WR, +64.8% Speedup | Med | **COMPLETED & VERIFIED** |
 | **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | **SUPERSEDED (ALREADY ACTIVE)** |
-| **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Long-Context Retention Validation | Tier 3 | Benchmark & Scaling Proof | Low | **ACTIVE / IN PROGRESS** |
+| **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | Tier 3 | -78 B vs base / -63 B WR | Low | **COMPLETED & VERIFIED** |
 | **8** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
@@ -129,3 +129,17 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   2. `src/models/paq8.cpp`: `Mixer::dot_product` and `Mixer::train` are vectorized with `_mm256_madd_epi16`.
   3. `src/models/fxcmv1.cpp`: `Mixer1::dot_product` and `Mixer1::train` are vectorized with `_mm256_madd_epi16`.
   MSVC compilation with `/arch:AVX2` defines `__AVX2__` and enables all three implementations. Re-implementing this would be redundant; investigation closed without code changes.
+
+---
+
+### ENG-008: Tier 3 (1 MB) Scaling & Triple Crown World Record Validation
+- **Domain**: Domain A (Predictor Improvement) & Domain E (Scaling & Long-Context Retention)
+- **Status**: **COMPLETED & VERIFIED**
+- **Outcome**:
+  - Tier 3 (`enwik8_1mb`): **171,074 bytes** (**-78 B vs EXP-167, -63 B New World Record vs EXP-177**)
+  - Compression Runtime: 1,229.23 s (~33.5% faster than baseline)
+  - Decompression Runtime: 1,080.50 s (~48.5% faster than baseline)
+  - 100% bit-exact lossless roundtrip verified (`fc.exe /b` 0 differences).
+  - Peak RSS: ~7.39 GB (compliant with 10 GB Hutter limit).
+  - Promoted `ENG-004` to **Triple Crown World Record Champion** (Tier 1, Tier 2, Tier 3).
+  - Report: [`ENG008_TIER3_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG008_TIER3_VERIFICATION_REPORT.md)

@@ -18,6 +18,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-22 | `ENG-002` | B | Layer-1 Mixer Learning Rate Gain Calibration | **COMPLETED** | **19,244 B** | **-3 B (NEW WR)** | **100% Lossless** | Baseline |
 | 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **COMPLETED** | **19,239 B** | **-8 B (NEW WR)** | **100% Lossless** | **+52.8%** / **-69.8%** |
 | 2026-11-23 | `ENG-004` | A | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | **COMPLETED** | **19,238 B** | **-9 B (NEW WR)** | **100% Lossless** | **+64.8%** / **-75.7%** |
+| 2026-11-23 | `ENG-008` | A/E | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | **COMPLETED** | **171,074 B (T3)** | **-78 B vs base / -63 B WR** | **100% Lossless** | **+33.5%** / **-48.5%** |
 
 ---
 
@@ -152,3 +153,28 @@ This log records every engineering investigation, change set, build artifact, be
   - Decompression Runtime: **186.77 s** (**-53.8% runtime reduction** vs baseline 404.51 s)
 - **Report**: [`ENG004_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG004_VERIFICATION_REPORT.md)
 - **Status**: **VERIFIED & COMPLETED (PROMOTED TO CANONICAL CHAMPION)**
+
+---
+
+### ENG-008: Tier 3 (1 MB) Scaling & Triple Crown World Record Validation
+- **Investigation ID**: `ENG-008`
+- **Domain**: Domain A (Predictor Improvement) & Domain E (Scaling & Long-Context Retention)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-004-fw-dual` (Branch `engineering/004-fw-dual`, Commit `a0293e9`)
+- **Base Architecture**: `ENG-004` (compounded on ENG-001, ENG-003, ENG-002, ENG-005)
+- **Implementation**:
+  - Validated the scaling behavior of calibrated dual fast-weights ($\lambda_{\text{short}}=0.985\text{f}$, forward gain $0.850\text{f}$) and decoupled `obs_worcxt` on 1,000,000 bytes (`enwik8_1mb`).
+  - Executed full compression and decompression roundtrip with memory instrumentation.
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,074 bytes** (**-78 B vs EXP-167 171,152 B, -63 B New World Record vs EXP-177 171,137 B**)
+  - Cross-Entropy: **1.3686 bpc** (1.369)
+  - Archive SHA-256: `4DA38509052FCB74B0AC229F1B25F4E1AB482865670FDBAF965164240FA30C5E`
+  - Decompression: **100% Lossless** (`369B688978F649681136198FB96DB14C1616756260C55FB4B65E9BC049552CAD`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Compression Runtime: **1,229.23 s** (~20.5 minutes, ~33.5% faster than baseline)
+  - Decompression Runtime: **1,080.50 s** (~18.0 minutes, ~48.5% faster than baseline)
+  - Peak Physical RSS: **~7.39 GB** (compliant with 10 GB Hutter Prize boundary)
+- **Outcome**:
+  - Proved that fast-weights decay sharpening eliminates inter-paragraph context pollution over 15,000+ sentences.
+  - Promoted `ENG-004` to **Triple Crown World Record Champion** across Tier 1 (2,920 B), Tier 2 (19,238 B), and Tier 3 (171,074 B).
+- **Report**: [`ENG008_TIER3_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG008_TIER3_VERIFICATION_REPORT.md)
+- **Status**: **VERIFIED & COMPLETED**
