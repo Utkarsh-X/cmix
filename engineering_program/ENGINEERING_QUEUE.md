@@ -20,7 +20,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 1/2/3 | -9 B Tier 2 WR, +64.8% Speedup | Med | **COMPLETED & VERIFIED** |
 | **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | **SUPERSEDED (ALREADY ACTIVE)** |
 | **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | Tier 3 | -78 B vs base / -63 B WR | Low | **COMPLETED & VERIFIED** |
-| **8** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **8** | `ENG-009` | **B/D** | Bilinear PPMd Order-Regime Neural Mixer Integration | Tier 1/2/3 | -14 B T2 WR / -85 B T3 WR | Low | **COMPLETED & PROMOTED** |
+| **9** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -143,3 +144,18 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Peak RSS: ~7.39 GB (compliant with 10 GB Hutter limit).
   - Promoted `ENG-004` to **Triple Crown World Record Champion** (Tier 1, Tier 2, Tier 3).
   - Report: [`ENG008_TIER3_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG008_TIER3_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-009: Bilinear PPMd Order-Regime Neural Mixer Integration
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain D (Performance & Resource Optimization)
+- **Status**: **COMPLETED & PROMOTED TO CANONICAL CHAMPION**
+- **Outcome**:
+  - Tier 2 (`enwik8_100kb`): **19,233 bytes** (**-14 B vs baseline, -5 B New All-Time World Record**)
+  - Tier 3 (`enwik8_1mb`): **171,067 bytes** (**-85 B vs baseline, -70 B vs EXP-177 record, -7 B New All-Time World Record**)
+  - Tier 1 (`test_15k.dat`): **2,920 bytes** (-2 B vs baseline)
+  - Decompression Speedup: **5.24x faster on Tier 2** (200.49 s vs 1,050.88 s), **~52.3% faster on Tier 3** (1,001.64 s vs ~2,100 s)
+  - 100% bit-exact lossless roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Peak RSS: ~8.15 GB (compliant with 10 GB Hutter limit).
+  - Promoted `ENG-009` to **Reigning Triple Crown Canonical Champion** across all active benchmark tiers.
+  - Report: [`ENG009_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG009_VERIFICATION_REPORT.md)

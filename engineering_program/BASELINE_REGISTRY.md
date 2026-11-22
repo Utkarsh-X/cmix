@@ -11,14 +11,14 @@
 
 | Tier | Corpus / Fixture | Uncompressed Size | Fixture SHA-256 | Champion Experiment | Commit SHA | Compressed Size | Bitstream SHA-256 | Restored Match |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **2,920 bytes** | `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad` | Exact (100%) |
+| **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **2,920 bytes** | `29a5e22bee4bbf2d5799ab0c8e4ecfa14b46d3b0023bdbde4080df27c62fa88f` | Exact (100%) |
 | *Tier 1 (Hist)* | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
-| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **19,238 bytes** | `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357` | Exact (100%) |
-| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **171,074 bytes** | `4da38509052fcb74b0ac229f1b25f4e1ab482865670fdbaf965164240fa30c5e` | Exact (100%) |
+| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **19,233 bytes** | `9a4e4b5eaef272d58be76f2223544b656168066bcfa633ff3f0a117f42b6aa75` | Exact (100%) |
+| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **171,067 bytes** | `5063f9d09a37c81a5214926b47a2b513c69537382c3e9ceab76c8d81a9c10590` | Exact (100%) |
 | *Tier 3 (Hist)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | *171,137 bytes* | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
 
-*\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-004 is the true generalized champion across all tiers in the canonical Gate 1 lineage (-2 B on Tier 1, -9 B on Tier 2, -78 B on Tier 3).
+*\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-009 is the true generalized champion across all tiers in the canonical Gate 1 lineage (-2 B on Tier 1, -14 B on Tier 2, -85 B on Tier 3).
 
 ---
 
@@ -47,20 +47,29 @@
 - **Bitstream SHA-256**: `5dbcc37a8b7cd57cd8c8bcac2ccb80bc8c92b19f6af182dbe4195156b8640efe`
 - **Status**: SUPERSEDED BY ENG-005
 
-### ENG-004 Champion Reference (FW-DUAL Calibrated)
+### ENG-009 Champion Reference (Bilinear PPMd + FW-DUAL)
+- **Branch**: `engineering/009-ppmd-bilinear`
+- **Commit**: `ab5e592`
+- **Purpose**: Bilinear PPMd reliability gating ($\phi(k) \cdot \text{logit}_{\text{ppmd}}$) + 4-state MoE Layer-1 residual mixer compounded on calibrated FW-DUAL and decoupled `obs_worcxt`.
+- **Tier 3 Size**: **171,067 bytes** (**-85 bytes vs EXP-167, -70 bytes New World Record vs EXP-177, -7 bytes vs ENG-004**)
+- **Tier 3 Bitstream SHA-256**: `5063f9d09a37c81a5214926b47a2b513c69537382c3e9ceab76c8d81a9c10590`
+- **Tier 3 Restored SHA-256**: `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` (100% match, `fc.exe /b` 0 diff)
+- **Tier 2 Size**: **19,233 bytes** (**-14 bytes vs EXP-167, -5 bytes New World Record vs ENG-004**)
+- **Tier 2 Bitstream SHA-256**: `9a4e4b5eaef272d58be76f2223544b656168066bcfa633ff3f0a117f42b6aa75`
+- **Tier 2 Restored SHA-256**: `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
+- **Tier 1 Size**: **2,920 bytes** (-2 bytes vs EXP-167)
+- **Tier 1 Bitstream SHA-256**: `29a5e22bee4bbf2d5799ab0c8e4ecfa14b46d3b0023bdbde4080df27c62fa88f`
+- **Tier 1 Restored SHA-256**: `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` (100% match)
+- **Status**: PASSED / CURRENT TRIPLE CROWN CANONICAL ENGINEERING CHAMPION
+
+### ENG-004 Reference (FW-DUAL Calibrated Baseline)
 - **Branch**: `engineering/004-fw-dual`
 - **Commit**: `a0293e9`
 - **Purpose**: Calibrated dual fast weights ($\lambda_{\text{short}}=0.985\text{f}$, forward gain $0.85\text{f}$) compounded on decoupled `obs_worcxt` and Layer-1 0.850f gain.
-- **Tier 3 Size**: **171,074 bytes** (**-78 bytes vs EXP-167, -63 bytes New World Record vs EXP-177**)
-- **Tier 3 Bitstream SHA-256**: `4da38509052fcb74b0ac229f1b25f4e1ab482865670fdbaf965164240fa30c5e`
-- **Tier 3 Restored SHA-256**: `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` (100% match, `fc.exe /b` 0 diff)
-- **Tier 2 Size**: **19,238 bytes** (**-9 bytes New World Record** vs EXP-167)
-- **Tier 2 Bitstream SHA-256**: `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357`
-- **Tier 2 Restored SHA-256**: `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
-- **Tier 1 Size**: **2,920 bytes** (-2 bytes vs EXP-167)
-- **Tier 1 Bitstream SHA-256**: `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad`
-- **Tier 1 Restored SHA-256**: `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` (100% match)
-- **Status**: PASSED / TRIPLE CROWN CANONICAL ENGINEERING CHAMPION
+- **Tier 3 Size**: 171,074 bytes
+- **Tier 2 Size**: 19,238 bytes
+- **Tier 1 Size**: 2,920 bytes
+- **Status**: SUPERSEDED BY ENG-009
 
 ### ENG-005 Reference (Decoupled Observer Baseline)
 - **Branch**: `engineering/005-obs-worcxt`

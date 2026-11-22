@@ -19,6 +19,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **COMPLETED** | **19,239 B** | **-8 B (NEW WR)** | **100% Lossless** | **+52.8%** / **-69.8%** |
 | 2026-11-23 | `ENG-004` | A | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | **COMPLETED** | **19,238 B** | **-9 B (NEW WR)** | **100% Lossless** | **+64.8%** / **-75.7%** |
 | 2026-11-23 | `ENG-008` | A/E | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | **COMPLETED** | **171,074 B (T3)** | **-78 B vs base / -63 B WR** | **100% Lossless** | **+33.5%** / **-48.5%** |
+| 2026-11-23 | `ENG-009` | B/D | Bilinear PPMd Order-Regime Neural Mixer Integration | **COMPLETED** | **19,233 B (T2) / 171,067 B (T3)** | **-14 B (T2 WR) / -85 B (T3 WR)** | **100% Lossless** | **+68.7%** / **+80.9%** |
 
 ---
 
@@ -178,3 +179,40 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-004` to **Triple Crown World Record Champion** across Tier 1 (2,920 B), Tier 2 (19,238 B), and Tier 3 (171,074 B).
 - **Report**: [`ENG008_TIER3_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG008_TIER3_VERIFICATION_REPORT.md)
 - **Status**: **VERIFIED & COMPLETED**
+
+---
+
+### ENG-009: Bilinear PPMd Order-Regime Neural Mixer Integration
+- **Investigation ID**: `ENG-009`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain D (Performance & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-009-ppmd-bilinear` (Branch `engineering/009-ppmd-bilinear`, Commit `ab5e592`)
+- **Base Architecture**: `ENG-004` (commit `a0293e9`)
+- **Implementation**:
+  - Formulated bilinear PPMd order-reliability interaction feature: $x_{\text{bilinear}} = \phi(k) \cdot \text{logit}(\hat{p}_{\text{ppmd}})$ forwarded directly into Layer 1.
+  - Partitioned PPMd Markov context order into 4 entropy regimes ($k < 2$, $2 \le k < 5$, $5 \le k < 12$, $k \ge 12$).
+  - Added dedicated 4-state MoE Layer-1 residual mixer: `AddMixer(1, manager_.ppmd_order_regime_, 0.00015)` receiving calibrated Layer-1 gain ($0.850\text{f}$).
+  - Full end-to-end backpropagation gradient propagation via `E2EGrad()`.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** (-2 B vs baseline 2,922 B, matching ENG-004)
+  - Archive SHA-256: `29A5E22BEE4BBF2D5799AB0C8E4ECFA14B46D3B0023BDBDE4080DF27C62FA88F`
+  - Compression Runtime: **160.27 s** (+15.2% speedup vs ENG-004 189.11 s, 2.78x faster vs baseline 444.93 s)
+  - Decompression Runtime: **143.94 s** (+22.9% speedup vs ENG-004 186.77 s, 2.81x faster vs baseline 404.51 s)
+  - Roundtrip: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,233 bytes** (**-5 B vs ENG-004 19,238 B, -14 B New All-Time World Record vs EXP-167 19,247 B**)
+  - Cross-Entropy: **1.5386 bpc** (1.539)
+  - Archive SHA-256: `9A4E4B5EAEF272D58BE76F2223544B656168066BCFA633FF3F0A117F42B6AA75`
+  - Compression Runtime: **214.31 s** (**3.19x faster** vs baseline 684.61 s)
+  - Decompression Runtime: **200.49 s** (**5.24x faster** vs baseline 1050.88 s)
+  - Roundtrip: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,067 bytes** (**-7 B vs ENG-004 171,074 B, -70 B vs EXP-177 171,137 B, -85 B New All-Time World Record vs EXP-167 171,152 B**)
+  - Cross-Entropy: **1.3685 bpc** (1.369)
+  - Archive SHA-256: `5063F9D09A37C81A5214926B47A2B513C69537382C3E9CEAB76C8D81A9C10590`
+  - Compression Runtime: **985.11 s** (+19.9% speedup vs ENG-004 1,229.23 s, ~46.8% faster vs baseline ~1850 s)
+  - Decompression Runtime: **1,001.64 s** (+7.3% speedup vs ENG-004 1,080.50 s, ~52.3% faster vs baseline ~2100 s)
+  - Roundtrip: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome**:
+  - Promoted `ENG-009` to **Reigning Triple Crown Canonical Champion across All Tiers**.
+- **Report**: [`ENG009_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG009_VERIFICATION_REPORT.md)
+- **Status**: **VERIFIED & COMPLETED (PROMOTED TO CANONICAL CHAMPION)**
