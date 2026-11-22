@@ -11,10 +11,10 @@
 
 | Tier | Corpus / Fixture | Uncompressed Size | Fixture SHA-256 | Champion Experiment | Commit SHA | Compressed Size | Bitstream SHA-256 | Restored Match |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Tier 1 (Gen)** | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **2,920 bytes** | `cee53989eb0ea545f62abf551b0ff02ff69fe08539d381e7d3db15be2afee016` | Exact (100%) |
-| *Tier 1 (Hist)* | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
+| **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **2,920 bytes** | `1ce85843ca40a772fd50a6aa4add6574226168c6fae8c46a5f1ca3d0b53b0dad` | Exact (100%) |
+| *Tier 1 (Hist)* | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
 | **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-004** (FW-DUAL Calibrated) | `a0293e9` | **19,238 bytes** | `c2ec8257993c3df8628d7bba24303966c7a0696c1decb6c08d4f9383ac987357` | Exact (100%) |
-| **Tier 3** | `enwik8_1mb` | 1,048,576 bytes | `6a633f245dfdc0bf694f94c47daa26b50e3f320392f8a4bde376efe233b938d7` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | **171,137 bytes** | Verified | Exact (100%) |
+| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | **171,137 bytes** | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
 
 *\*Note on EXP-184*: Historical prototype specialized exclusively on short XML headers; suffered a catastrophic +184 B regression on Tier 2 (19,431 B vs EXP-167 19,247 B). ENG-005 is the true generalized champion across the canonical Gate 1 lineage (-2 B on Tier 1, -8 B on Tier 2).
@@ -73,10 +73,10 @@
 ## 3. Fixture and Toolchain Specifications
 
 ### Target Test Fixtures
-- **Tier 1**: `E:\compress\tests\fixtures\test_15k.dat`
-- **Tier 2**: `E:\compress\tests\fixtures\enwik8_100kb`
-- **Tier 3**: `E:\compress\tests\fixtures\enwik8_1mb`
-- **Full Corpus**: `E:\compress\data\enwik8` (100 MB)
+- **Tier 1**: `benchmarks/data/test_15k.dat` (15,000 bytes, SHA-256 `a7c22eff...`)
+- **Tier 2**: `benchmarks/data/enwik8_100kb` (100,000 bytes, SHA-256 `581bee97...`)
+- **Tier 3**: `benchmarks/data/enwik8_1mb` (1,000,000 bytes, SHA-256 `369b6889...`)
+- **Tier 4 (Full Corpus)**: `data/enwik8` (104,857,600 bytes, Hutter Prize Standard)
 
 ### Standard Compiler Environment
 - **Toolchain**: Microsoft Visual C++ 2022 (x64 Build Tools)
