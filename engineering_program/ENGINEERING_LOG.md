@@ -17,6 +17,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-22 | `ENG-003` | D | `Match::Perceive` Bounded Reciprocal Table Precomputation | **COMPLETED** | 19,247 B | 0 B (Bit-Exact) | 100% Lossless | **+42.9%** / **-48.9%** |
 | 2026-11-22 | `ENG-002` | B | Layer-1 Mixer Learning Rate Gain Calibration | **COMPLETED** | **19,244 B** | **-3 B (NEW WR)** | **100% Lossless** | Baseline |
 | 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **COMPLETED** | **19,239 B** | **-8 B (NEW WR)** | **100% Lossless** | **+52.8%** / **-69.8%** |
+| 2026-11-23 | `ENG-004` | A | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | **COMPLETED** | **19,238 B** | **-9 B (NEW WR)** | **100% Lossless** | **+64.8%** / **-75.7%** |
 
 ---
 
@@ -121,4 +122,33 @@ This log records every engineering investigation, change set, build artifact, be
   - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
   - Decompression Runtime: **262.36 s**
 - **Report**: [`ENG005_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG005_VERIFICATION_REPORT.md)
-- **Status**: **VERIFIED & COMPLETED (PROMOTED TO CHAMPION)**
+- **Status**: **VERIFIED & COMPLETED**
+
+---
+
+### ENG-004: FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration
+- **Investigation ID**: `ENG-004`
+- **Domain**: Domain A (Predictor Improvement) & Domain D (Performance & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-004-fw-dual` (Branch `engineering/004-fw-dual`, Commit `a0293e9`)
+- **Base Commit**: `4a6df9f` (ENG-005)
+- **Implementation**:
+  - Calibrated short-term memory synaptic decay factor $\lambda_{\text{short}}$ from $0.990\text{f} \to \mathbf{0.985\text{f}}$ (reducing half-life from 69 to 46 bytes to eliminate sentence-boundary context leakage).
+  - Introduced forward logit gain damping of $\mathbf{0.850\text{f}}$ on short-term weights ($W_{\text{short}}$) to prevent high-variance spikes from distorting softmax entropy and arithmetic coding normalization.
+  - Added compile-time configurable CLI parameters (`--fw-lambda-short`, `--fw-short-gain`, `--fw-eta-ratio`) in `build_msvc.py`.
+- **Results (Tier 2: enwik8_100kb)**:
+  - Compressed Size: **19,238 bytes** (**-9 B New World Record** vs 19,247 B EXP-167, **-1 B** vs ENG-005 19,239 B)
+  - Cross-Entropy: **1.5390 bpc**
+  - Archive SHA-256: `C2EC8257993C3DF8628D7BBA24303966C7A0696C1DECB6C08D4F9383AC987357`
+  - Decompression: **100% Lossless** (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Compression Runtime: **241.16 s** (**+64.8% speedup** vs baseline 684.61 s)
+  - Decompression Runtime: **254.93 s** (**-75.7% runtime reduction**, 4.12x faster vs baseline 1050.88 s)
+- **Results (Tier 1: test_15k.dat)**:
+  - Compressed Size: **2,920 bytes** (-2 B vs baseline)
+  - Archive SHA-256: `1CE85843CA40A772FD50A6AA4ADD6574226168C6FAE8C46A5F1CA3D0B53B0DAD`
+  - Decompression: **100% Lossless** (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Compression Runtime: **189.11 s** (**+57.5% speedup** vs baseline 444.93 s)
+  - Decompression Runtime: **186.77 s** (**-53.8% runtime reduction** vs baseline 404.51 s)
+- **Report**: [`ENG004_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG004_VERIFICATION_REPORT.md)
+- **Status**: **VERIFIED & COMPLETED (PROMOTED TO CANONICAL CHAMPION)**

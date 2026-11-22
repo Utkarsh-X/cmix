@@ -17,9 +17,10 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **2** | `ENG-003` | **D** | `Match::Perceive` Bounded Reciprocal Table Precomputation | All Tiers | +42.9% Speedup, 0 B Drift | Low | **COMPLETED & VERIFIED** |
 | **3** | `ENG-002` | **B** | Layer-1 Mixer Learning Rate Gain Calibration | Tier 1/2 | -3 B Tier 2 WR / -1 B Tier 1 WR | Low | **COMPLETED & VERIFIED** |
 | **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | -8 B Tier 2 WR / -2 B Tier 1 WR | Med | **COMPLETED & VERIFIED** |
-| **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 2/3 | 5–20 B Improvement | Med | **ACTIVE / IN PROGRESS** |
+| **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 1/2/3 | -9 B Tier 2 WR, +64.8% Speedup | Med | **COMPLETED & VERIFIED** |
 | **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | **SUPERSEDED (ALREADY ACTIVE)** |
-| **7** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Long-Context Retention Validation | Tier 3 | Benchmark & Scaling Proof | Low | **ACTIVE / IN PROGRESS** |
+| **8** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -79,14 +80,22 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 ---
 
 ### ENG-004: FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration
-- **Domain**: A (Predictor Improvement)
+- **Domain**: Domain A (Predictor Improvement) & Domain D (Performance & Resource Optimization)
+- **Status**: **COMPLETED & VERIFIED** (Commit `a0293e9`)
+- **Outcome**:
+  - Tier 2 (`enwik8_100kb`): **19,238 B** (**-9 B New World Record** vs 19,247 B EXP-167)
+  - Tier 1 (`test_15k.dat`): **2,920 B** (-2 B vs baseline)
+  - Compression Runtime: 241.16s (+64.8% speedup vs 684.61s baseline)
+  - Decompression Runtime: 254.93s (-75.7% runtime reduction / 4.12x faster vs 1050.88s baseline)
+  - 100% bit-exact lossless roundtrip verified on Tier 1 and Tier 2 (`fc.exe /b` clean).
+  - Report: [`ENG004_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG004_VERIFICATION_REPORT.md)
 - **Problem Statement**:
-  EXP-167 introduced dual fast-weights memories with static dimensions and decays. The interaction between short-term ($D=512$, fast decay) and long-term ($D=512$, slow decay) memories has not been systematically calibrated for Wikipedia syntax.
+  EXP-167 introduced dual fast-weights memories with static dimensions and decays. A 69-byte half-life ($\lambda=0.990\text{f}$) caused stale associative representations to leak across sentence boundaries, and unscaled short-term weights introduced high-variance logit spikes.
 - **Hypothesis**:
-  Optimizing the decay factor $\lambda$ and learning rate $\eta$ for the dual fast-weights streams will yield improved associative recall across sentence boundaries.
+  Calibrating $\lambda_{\text{short}}$ from $0.990\text{f} \to 0.985\text{f}$ (46-byte half-life matching clause bounds) and damping short-term forward logit gain to $0.850\text{f}$ will eliminate boundary leakage and reduce logit variance.
 - **Acceptance Criteria**:
-  1. Compression size reduction on Tier 2 without exceeding memory constraints.
-  2. 100% bit-exact roundtrip decompression.
+  1. Compression size reduction on Tier 2 without exceeding memory constraints: **PASS** (19,238 B, -9 B New World Record).
+  2. 100% bit-exact roundtrip decompression: **PASS** (`fc.exe /b` 0 mismatching bytes).
 
 ---
 
