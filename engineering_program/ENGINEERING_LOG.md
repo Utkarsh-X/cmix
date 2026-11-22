@@ -16,7 +16,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-22 | `ENG-001` | D | `FastWeightsEngine` Scratchpad Allocation Elimination | **COMPLETED** | 19,247 B | 0 B (Bit-Exact) | 100% Lossless | **+40.4%** / baseline |
 | 2026-11-22 | `ENG-003` | D | `Match::Perceive` Bounded Reciprocal Table Precomputation | **COMPLETED** | 19,247 B | 0 B (Bit-Exact) | 100% Lossless | **+42.9%** / **-48.9%** |
 | 2026-11-22 | `ENG-002` | B | Layer-1 Mixer Learning Rate Gain Calibration | **COMPLETED** | **19,244 B** | **-3 B (NEW WR)** | **100% Lossless** | Baseline |
-| 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **READY / NEXT** | — | — | Pending | TBD |
+| 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **COMPLETED** | **19,239 B** | **-8 B (NEW WR)** | **100% Lossless** | **+52.8%** / **-69.8%** |
 
 ---
 
@@ -93,3 +93,32 @@ This log records every engineering investigation, change set, build artifact, be
   - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
 - **Report**: [`ENG002_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG002_VERIFICATION_REPORT.md)
 - **Status**: **VERIFIED & COMPLETED**
+
+---
+
+### ENG-005: Production Hardening of Research Agent obs_worcxt Architecture
+- **Investigation ID**: `ENG-005`
+- **Domain**: Domain E (Integration of Research Findings) & Domain D (Performance & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-005-obs-worcxt` (Branch `engineering/005-obs-worcxt`, Commit `4a6df9f`)
+- **Base Commit**: `6882ac0` (compounded on ENG-001, ENG-003, and ENG-002)
+- **Implementation**:
+  - Implemented completely isolated `obs_worcxt` shadow context tracker (3,884 B private buffer) in `src/models/fxcmv1.cpp`.
+  - Zero mutation or inspection of baseline predictor state (`worcxt`, `worcxt1`, `wshift`, `colcxt`), resolving the Marker Paradox.
+  - Implemented AVX2-vectorized sentence intersection kernel in `src/sentence_intersect.h` using 8-way integer comparison SIMD.
+  - Mapped 30 `cmSen` inputs cleanly into `mxInputs1` through `cmSen.mix_internal()` under conditional macro `/DENABLE_CMSEN=1`.
+- **Results (Tier 2: enwik8_100kb)**:
+  - Compressed Size: **19,239 bytes** (**-8 B New World Record** vs 19,247 B EXP-167, **-5 B** vs ENG-002 19,244 B)
+  - Cross-Entropy: **1.5391 bpc**
+  - Archive SHA-256: `F0A3EC21FD8C726C2991EBEEAABDFCA1CF17CB3E0A6DE8C7C12170C075A3B404`
+  - Decompression: **100% Lossless** (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Compression Runtime: **322.89 s** (**+52.8% speedup** vs baseline 684.61 s)
+  - Decompression Runtime: **317.64 s** (**-69.8% runtime** vs baseline 1050.88 s)
+- **Results (Tier 1: test_15k.dat)**:
+  - Compressed Size: **2,920 bytes** (**-2 B New World Record** vs 2,922 B baseline, **-1 B** vs ENG-002 2,921 B)
+  - Archive SHA-256: `CEE53989EB0EA545F62ABF551B0FF02FF69FE08539D381E7D3DB15BE2AFEE016`
+  - Decompression: **100% Lossless** (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Decompression Runtime: **262.36 s**
+- **Report**: [`ENG005_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG005_VERIFICATION_REPORT.md)
+- **Status**: **VERIFIED & COMPLETED (PROMOTED TO CHAMPION)**

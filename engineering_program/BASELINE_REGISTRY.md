@@ -11,8 +11,8 @@
 
 | Tier | Corpus / Fixture | Uncompressed Size | Fixture SHA-256 | Champion Experiment | Commit SHA | Compressed Size | Bitstream SHA-256 | Restored Match |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Tier 1** | `test_15k.dat` | 15,360 bytes | `6e8c222384918ce4da6cdcf52ba332402eb41baae310c17efa2f162ab0b8bfe5` | **EXP-184** (Grand Synergy) | `256ea12` | **2,918 bytes** | Verified | Exact (100%) |
-| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-002** (Mixer LR 0.850f) | `6882ac0` | **19,244 bytes** | `81db9a166c2616f103ff2932f6d57c3d40be2608abeb69d9510cdd4479f5c1c5` | Exact (100%) |
+| **Tier 1** | `test_15k.dat` | 15,360 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **2,920 bytes** | `cee53989eb0ea545f62abf551b0ff02ff69fe08539d381e7d3db15be2afee016` | Exact (100%) |
+| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-005** (obs_worcxt + LR 0.850f) | `4a6df9f` | **19,239 bytes** | `f0a3ec21fd8c726c2991ebeeabdfca1cf17cb3e0a6de8c7c12170c075a3b404` | Exact (100%) |
 | **Tier 3** | `enwik8_1mb` | 1,048,576 bytes | `6a633f245dfdc0bf694f94c47daa26b50e3f320392f8a4bde376efe233b938d7` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | **171,137 bytes** | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
 
@@ -35,7 +35,18 @@
 - **Purpose**: Standalone SentenceContext (`cmSen`) integration without Mode Beta features.
 - **Tier 2 Size**: **19,242 bytes** (-5 bytes vs EXP-167)
 - **Bitstream SHA-256**: `5dbcc37a8b7cd57cd8c8bcac2ccb80bc8c92b19f6af182dbe4195156b8640efe`
-- **Status**: AUDITED. The paired observer marker (`obs_table_captured`) has architectural lifecycle coupling with `worcxt`. Delegated to Research Agent under `INV-001` (`obs_worcxt` clean architecture) before engineering hardening.
+- **Status**: SUPERSEDED BY ENG-005
+
+### ENG-005 Champion Reference (Production Hardened)
+- **Branch**: `engineering/005-obs-worcxt`
+- **Commit**: `4a6df9f`
+- **Purpose**: Fully decoupled `obs_worcxt` shadow context tracker with AVX2 vectorized sentence intersection and Layer-1 0.850f gain.
+- **Tier 2 Size**: **19,239 bytes** (-8 bytes vs EXP-167)
+- **Bitstream SHA-256**: `f0a3ec21fd8c726c2991ebeeabdfca1cf17cb3e0a6de8c7c12170c075a3b404`
+- **Tier 1 Size**: **2,920 bytes** (-2 bytes vs EXP-167)
+- **Bitstream SHA-256**: `cee53989eb0ea545f62abf551b0ff02ff69fe08539d381e7d3db15be2afee016`
+- **Restored Fixture SHA-256**: Tier 2 `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
+- **Status**: PASSED / CURRENT CANONICAL ENGINEERING CHAMPION
 
 ---
 

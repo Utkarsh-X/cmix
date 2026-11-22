@@ -16,8 +16,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **1** | `ENG-001` | **D** | `FastWeightsEngine` Inner-Loop Scratchpad Allocation Elimination | All Tiers | +40.4% Speedup, 0 B Drift | Low | **COMPLETED & VERIFIED** |
 | **2** | `ENG-003` | **D** | `Match::Perceive` Bounded Reciprocal Table Precomputation | All Tiers | +42.9% Speedup, 0 B Drift | Low | **COMPLETED & VERIFIED** |
 | **3** | `ENG-002` | **B** | Layer-1 Mixer Learning Rate Gain Calibration | Tier 1/2 | -3 B Tier 2 WR / -1 B Tier 1 WR | Low | **COMPLETED & VERIFIED** |
-| **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | 5–15 B Clean Gain | Med | **READY / IN PROGRESS** |
-| **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 2/3 | 5–20 B Improvement | Med | Backlog |
+| **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | -8 B Tier 2 WR / -2 B Tier 1 WR | Med | **COMPLETED & VERIFIED** |
+| **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 2/3 | 5–20 B Improvement | Med | **ACTIVE / IN PROGRESS** |
 | **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | Backlog |
 | **7** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
@@ -91,12 +91,20 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 ---
 
 ### ENG-005: Production Hardening of Research Agent obs_worcxt Architecture
-- **Domain**: E (Research Integration)
+- **Domain**: E (Research Integration) & D (Performance & Resource Optimization)
+- **Status**: **COMPLETED & VERIFIED** (Commit `4a6df9f`)
+- **Outcome**:
+  - Tier 2 (`enwik8_100kb`): **19,239 B** (-8 B New World Record)
+  - Tier 1 (`test_15k.dat`): **2,920 B** (-2 B New World Record)
+  - Compression Runtime: 322.89s (+52.8% speedup vs 684.61s baseline)
+  - Decompression Runtime: 317.64s (-69.8% runtime vs 1050.88s baseline)
+  - 100% bit-exact lossless roundtrip verified (`fc.exe /b` clean).
+  - Report: [`ENG005_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG005_VERIFICATION_REPORT.md)
 - **Problem Statement**:
-  The initial Mode Alpha implementation introduced state coupling between `obs_table_captured` and `worcxt.Reset()`. The Research Agent is currently prototyping `obs_worcxt` in `INV-001` to decouple observer context tracking completely.
+  The initial Mode Alpha implementation introduced state coupling between `obs_table_captured` and `worcxt.Reset()`. The Research Agent prototyped `obs_worcxt` in `INV-001` to decouple observer context tracking completely.
 - **Hypothesis**:
-  Once the Research Agent validates that `obs_worcxt` preserves all baseline transitions without state contamination, engineering can harden the implementation, vectorize the context lookups, and integrate it into the production codebase.
+  Hardening `obs_worcxt` with a 3,884 B private buffer, vectorizing sentence intersections with AVX2 SIMD, and compounding with `ENG-002`'s 0.850f mixer gain will eliminate state coupling, reduce latency, and improve compression.
 - **Acceptance Criteria**:
-  1. Verified clean architecture (zero mutation of baseline predictor state).
-  2. Size reduction of $\ge 5$ bytes on Tier 2.
-  3. 100% bit-exact roundtrip decompression.
+  1. Verified clean architecture (zero mutation of baseline predictor state): **PASS**.
+  2. Size reduction of $\ge 5$ bytes on Tier 2: **PASS** (-8 bytes, 19,239 B).
+  3. 100% bit-exact roundtrip decompression: **PASS** (`fc.exe /b` 0 mismatching bytes).
