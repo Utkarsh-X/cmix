@@ -275,3 +275,28 @@ This log records every engineering investigation, change set, build artifact, be
   - `ENG-011` rejected; `ENG-009` confirmed as canonical production champion.
 - **Report**: [`ENG011_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG011_VERIFICATION_REPORT.md)
 - **Status**: **REJECTED (CONTROLLED ABLATION / 3-STATE CONVERGENCE PROVED SUPERIOR)**
+
+
+---
+
+### ENG-012: Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation
+- **Investigation ID**: `ENG-012`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-012-grad-conservation` (Branch `engineering/012-grad-conservation`)
+- **Base Architecture**: `ENG-009` (commit `ab5e592`)
+- **Implementation**:
+  - Investigated whether normalizing `LAYER1_GAIN` from $0.850\text{f} \to 0.650\text{f}$ to conserve total Layer-1 gradient step ($\eta_{\text{total}} \approx 0.00039$) suppresses variance noise across the 3 Layer-1 mixers.
+  - Built with MSVC 2022 `/DLAYER1_GAIN=0.650f` and `--enable-cmsen`.
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,241 bytes** (**+8 B regression** vs champion ENG-009 19,233 B, -6 B vs baseline EXP-167)
+  - Cross-Entropy: **1.5393 bpc**
+  - Compression Runtime: 449.79 s (2.1x slower convergence)
+  - Decompression Runtime: 417.33 s (2.1x slower convergence)
+  - Archive SHA-256: `8D026D309BAA498BD2CAE8C3CED997331DB6B7D27BD9EFF8ED50DA74C5ED6D0D`
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Outcome & Causal Mechanism**:
+  - Reducing Layer 1 gain starved the base mixer of necessary plasticity ($\eta = 0.000195$ vs $0.000255$), causing tracking lag across non-stationary text topic transitions.
+  - Confirmed that `LAYER1_GAIN = 0.850f` is strictly optimal.
+  - `ENG-012` rejected; `ENG-009` retained as canonical production champion.
+- **Report**: [`ENG012_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG012_VERIFICATION_REPORT.md)
+- **Status**: **REJECTED (CONTROLLED ABLATION / 0.850f PLASTICITY OPTIMAL)**

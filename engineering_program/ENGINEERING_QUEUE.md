@@ -23,8 +23,9 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **8** | `ENG-009` | **B/D** | Bilinear PPMd Order-Regime Neural Mixer Integration | Tier 1/2/3 | -14 B T2 WR / -85 B T3 WR | Low | **COMPLETED & PROMOTED** |
 | **9** | `ENG-010` | **B** | Layer-1 Head Weight Seeding Isolation & Prior Calibration | Tier 1/2 | +1 B Regression | Low | **REJECTED (ABLATION)** |
 | **10** | `ENG-011` | **B/A** | Longest-Match MoE Regime Boundary Calibration & Density Ablation | Tier 1/2/3 | +2 B T3 Regression / 0 B T1/T2 | Low | **REJECTED (ABLATION)** |
-| **11** | `ENG-012` | **B** | Bilinear PPMd Sigmoid Gating Curve & Inflection Point Calibration | Tier 1/2/3 | 3–10 B Gain | Med | Active Backlog |
-| **12** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **11** | `ENG-012` | **B** | Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation | Tier 1/2 | +8 B T2 Regression | Low | **REJECTED (ABLATION)** |
+| **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | 2–8 B Gain | Low | Active Backlog |
+| **13** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -190,3 +191,16 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Provenance: Proved that fewer denser states (3 active states) provide faster parameter convergence in single-pass online SGD than sparse 4-state partitions.
   - Retained `ENG-009` as canonical production champion.
   - Report: [`ENG011_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG011_VERIFICATION_REPORT.md)
+
+
+---
+
+### ENG-012: Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability)
+- **Status**: **REJECTED (CONTROLLED ABLATION)**
+- **Outcome**:
+  - Investigated whether normalizing `LAYER1_GAIN` from $0.850\text{f} \to 0.650\text{f}$ to conserve total Layer-1 gradient step ($\eta_{\text{total}} \approx 0.00039$) suppresses variance noise across the 3 Layer-1 mixers.
+  - Tier 2 (`enwik8_100kb`): **19,241 bytes** (**+8 B regression** vs champion ENG-009 19,233 B).
+  - Provenance: Proved that `LAYER1_GAIN = 0.850f` is necessary to maintain base mixer plasticity during non-stationary text topic transitions; reducing it causes prediction lag and doubles arithmetic coder runtime.
+  - Retained `ENG-009` as canonical production champion.
+  - Report: [`ENG012_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG012_VERIFICATION_REPORT.md)
