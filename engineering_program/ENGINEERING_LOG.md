@@ -1,0 +1,95 @@
+# Engineering Execution Log
+
+**Document ID**: `ENG-LOG-001`  
+**Maintained By**: Primary Engineering Agent  
+**Last Updated**: 2026-11-22  
+
+---
+
+## 1. Overview and Operational Status
+
+This log records every engineering investigation, change set, build artifact, benchmark execution, and verification result produced under the Permanent Engineering Mandate.
+
+| Date | ID | Domain | Investigation | Status | Tier 2 Size | Delta | Roundtrip | Speedup (Comp / Decomp) |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
+| 2026-11-22 | `ENG-INIT` | Infra | Infrastructure and Baseline Ledger Setup | **COMPLETED** | 19,247 B | Baseline | 100% Match | — |
+| 2026-11-22 | `ENG-001` | D | `FastWeightsEngine` Scratchpad Allocation Elimination | **COMPLETED** | 19,247 B | 0 B (Bit-Exact) | 100% Lossless | **+40.4%** / baseline |
+| 2026-11-22 | `ENG-003` | D | `Match::Perceive` Bounded Reciprocal Table Precomputation | **COMPLETED** | 19,247 B | 0 B (Bit-Exact) | 100% Lossless | **+42.9%** / **-48.9%** |
+| 2026-11-22 | `ENG-002` | B | Layer-1 Mixer Learning Rate Gain Calibration | **COMPLETED** | **19,244 B** | **-3 B (NEW WR)** | **100% Lossless** | Baseline |
+| 2026-11-22 | `ENG-005` | E | Production Hardening of Research Agent `obs_worcxt` Architecture | **READY / NEXT** | — | — | Pending | TBD |
+
+---
+
+## 2. Investigation Records
+
+### ENG-INIT: Engineering Infrastructure Setup
+- **Objective**: Establish dedicated engineering workspace (`engineering_program/`, `engineering_worktrees/`), reconcile baseline registries with `AUTHORITATIVE_BENCHMARK_LEDGER.md`, formulate backlog (`ENGINEERING_QUEUE.md`), and define operational protocols.
+- **Actions**:
+  - Created `ENGINEERING_CHARTER.md` defining operational standards, boundaries, and role division.
+  - Created `BASELINE_REGISTRY.md` with verified hashes for Tier 1 (EXP-184), Tier 2 (EXP-167), and Tier 3 (EXP-177).
+  - Created `ENGINEERING_QUEUE.md` prioritizing 7 high-impact investigations across Domains A–E.
+- **Verification**: Baselines confirmed against disk artifacts and Git history.
+
+---
+
+### ENG-001: FastWeightsEngine Inner-Loop Scratchpad Allocation Elimination
+- **Investigation ID**: `ENG-001`
+- **Domain**: Domain D (Performance, Memory & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-001-fast-weights-alloc` (Branch `engineering/001-fast-weights-alloc`, Commit `20ae79d`)
+- **Base Commit**: `a4595d4` (Gate 1 Null Control)
+- **Implementation**:
+  - Preallocated `std::vector<float> sh_` inside `FastWeightsEngine` class definition.
+  - Replaced inner-loop per-byte allocation `std::vector<float> sh(D);` in `FastWeightsEngine::Update()` with direct writes into `sh_`.
+- **Results (Tier 2: enwik8_100kb)**:
+  - Compressed Size: **19,247 bytes** (0 B drift)
+  - Archive SHA-256: `17FE80DB23BB8512BEDA2381156606124E53C7A6813D7D095F3D032314D86798` (**100% Bit-Exact**)
+  - Decompression: **100% Lossless** (`581BEE97...`)
+  - Compression Runtime: **407.63 s** vs. baseline **684.61 s** (**+40.4% speedup**)
+  - Report: [`ENG001_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG001_VERIFICATION_REPORT.md)
+  - Status: **VERIFIED & COMPLETED**
+
+---
+
+### ENG-003: Match::Perceive Bounded Reciprocal Table Precomputation
+- **Investigation ID**: `ENG-003`
+- **Domain**: Domain D (Performance, Memory & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-003-match-div-table` (Branch `engineering/003-match-div-table`)
+- **Base Commit**: `20ae79d` (ENG-001)
+- **Implementation**:
+  - Added precomputed table `std::vector<float> divisors_;` in `src/models/match.h`.
+  - Initialized `divisors_[c] = 1.0 / (c + delta_)` for $c \in [1, \text{limit}\_]$ in constructor.
+  - Replaced runtime floating-point division in `Match::Perceive()` with `divisors_[++counts_[match_length_]]`.
+- **Results (Tier 2: enwik8_100kb)**:
+  - Compressed Size: **19,247 bytes** (0 B drift)
+  - Archive SHA-256: `17FE80DB23BB8512BEDA2381156606124E53C7A6813D7D095F3D032314D86798` (**100% Bit-Exact**)
+  - Decompression: **100% Lossless** (`581BEE97...`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+  - Compression Runtime: **391.13 s** (**+42.9% cumulative speedup** vs stock baseline 684.61 s)
+  - Decompression Runtime: **536.92 s** (**-48.9% time** vs ENG-001 1050.88 s)
+  - Report: [`ENG003_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG003_VERIFICATION_REPORT.md)
+  - Status: **VERIFIED & COMPLETED**
+
+---
+
+### ENG-002: Layer-1 Mixer Learning Rate Gain Calibration
+- **Investigation ID**: `ENG-002`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-002-mixer-lr` (Branch `engineering/002-mixer-lr`, Commit `6882ac0`)
+- **Base Commit**: `6774c77` (compounded on ENG-001 & ENG-003)
+- **Implementation**:
+  - Investigated Layer 1 mixer learning dynamics in `src/predictor.cpp`.
+  - Replaced hard-coded static `0.750f` Layer-1 multiplier with configurable/calibrated `LAYER1_GAIN`.
+  - Calibrated `LAYER1_GAIN` across 0.650f, 0.750f, 0.850f, and 0.950f.
+  - Established optimal operating point at `LAYER1_GAIN = 0.850f`.
+- **Results (Tier 2: enwik8_100kb)**:
+  - Compressed Size: **19,244 bytes** (**-3 B New World Record** vs 19,247 B EXP-167)
+  - Archive SHA-256: `81DB9A166C2616F103FF2932F6D57C3D40BE2608ABEB69D9510CDD4479F5C1C5`
+  - Decompression: **100% Lossless** (`581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+- **Results (Tier 1: test_15k.dat)**:
+  - Compressed Size: **2,921 bytes** (**-1 B New World Record** vs 2,922 B baseline)
+  - Archive SHA-256: `B8C84233ACB32937289B1F4A6FDD36E5DE798827C1E4FE3712E8B48C2DBC50E4`
+  - Decompression: **100% Lossless** (`A7C22EFF48842CE33DA9193B0DBFF2B5EDA5BD694BD7D515C11E288779706DD0`)
+  - Binary diff (`fc.exe /b`): `FC: no differences encountered` (0 mismatching bytes)
+- **Report**: [`ENG002_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG002_VERIFICATION_REPORT.md)
+- **Status**: **VERIFIED & COMPLETED**

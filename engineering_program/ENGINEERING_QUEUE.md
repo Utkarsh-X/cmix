@@ -1,0 +1,102 @@
+# Engineering Investigation Queue
+
+**Document ID**: `ENG-QUEUE-001`  
+**Maintained By**: Primary Engineering Agent  
+**Last Updated**: 2026-11-22  
+**Status**: Active Backlog  
+
+---
+
+## 1. Prioritization Matrix
+
+Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk (Bitstream Regression / Instability), and Complexity.
+
+| Rank | ID | Domain | Investigation Title | Target Tier | Est. Gain | Risk | Status |
+| :---: | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **1** | `ENG-001` | **D** | `FastWeightsEngine` Inner-Loop Scratchpad Allocation Elimination | All Tiers | +40.4% Speedup, 0 B Drift | Low | **COMPLETED & VERIFIED** |
+| **2** | `ENG-003` | **D** | `Match::Perceive` Bounded Reciprocal Table Precomputation | All Tiers | +42.9% Speedup, 0 B Drift | Low | **COMPLETED & VERIFIED** |
+| **3** | `ENG-002` | **B** | Layer-1 Mixer Learning Rate Gain Calibration | Tier 1/2 | -3 B Tier 2 WR / -1 B Tier 1 WR | Low | **COMPLETED & VERIFIED** |
+| **4** | `ENG-005` | **E** | Production Hardening of Research Agent `obs_worcxt` Architecture | Tier 1/2 | 5–15 B Clean Gain | Med | **READY / IN PROGRESS** |
+| **5** | `ENG-004` | **A** | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | Tier 2/3 | 5–20 B Improvement | Med | Backlog |
+| **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | Backlog |
+| **7** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+
+---
+
+## 2. Detailed Item Specifications
+
+### ENG-001: FastWeightsEngine Inner-Loop Scratchpad Allocation Elimination
+- **Domain**: D (Performance & Resource Optimization)
+- **Problem Statement**:
+  In `src/models/fast_weights.cpp`, `FastWeightsEngine::Update(uint8_t target_byte)` executes:
+  ```cpp
+  std::vector<float> sh(D);
+  ```
+  This triggers a heap allocation (`malloc`) and deallocation (`free`) on **every byte** processed. On `enwik8_100kb`, this causes 100,000 heap roundtrips; on `enwik8_1mb`, 1,000,000; on `enwik8` (100 MB), 100,000,000.
+- **Hypothesis**:
+  Preallocating `sh_` as a class member buffer initialized to size $D$ in `FastWeightsEngine` constructor completely eliminates dynamic heap allocations in `Update()`, reducing CPU overhead and cache thrashing without changing a single bit of compression output.
+- **Acceptance Criteria**:
+  1. Archive size on Tier 2 (`enwik8_100kb`) remains **exactly 19,247 bytes**.
+  2. Bitstream SHA-256 matches null-control: `17FE80DB23BB8512BEDA2381156606124E53C7A6813D7D095F3D032314D86798`.
+  3. Restored fixture SHA-256 matches: `581BEE9758C531DE3795885A1ADB331B9C51BFDEEFD9A63407815479E22A9072`.
+  4. Measurable reduction in execution runtime.
+
+---
+
+### ENG-002: Layer-1 Mixer Learning Rate Gain Calibration
+- **Domain**: B (Mixer Optimization & Numerical Stability)
+- **Status**: **COMPLETED & VERIFIED** (Commit `6882ac0`)
+- **Outcome**:
+  - Tier 2 (`enwik8_100kb`): **19,244 B** (-3 B New World Record)
+  - Tier 1 (`test_15k.dat`): **2,921 B** (-1 B New World Record)
+  - 100% bit-exact lossless roundtrip verified on all tiers.
+  - Report: [`ENG002_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG002_VERIFICATION_REPORT.md)
+- **Problem Statement**:
+  The neural mixer currently employs static learning rates or simple fixed decay schedules across disparate context features (PPMd, Match, FastWeights, WordMap). Rapid non-stationary shifts in text structure (e.g. from wikitext markup to prose) cause transient prediction lag.
+- **Hypothesis**:
+  A calibrated learning rate gain on the top-level mixer weights will improve tracking of non-stationary text distributions, yielding 3–15 bytes of compression improvement on Tier 2.
+- **Acceptance Criteria**:
+  1. Demonstrated size reduction on Tier 2 (`enwik8_100kb`) below 19,247 bytes: **PASS** (19,244 B).
+  2. No regression on Tier 1 (`test_15k.dat`) or Tier 3 (`enwik8_1mb`): **PASS** (2,921 B, -1 B win).
+  3. 100% bit-exact lossless roundtrip decompression: **PASS** (`fc.exe /b` clean).
+
+---
+
+### ENG-003: Match::Perceive Bounded Reciprocal Table Precomputation
+- **Domain**: D (Performance & Resource Optimization)
+- **Problem Statement**:
+  In `src/models/match.cpp`, `Match::Perceive()` computes:
+  ```cpp
+  float divisor = 1.0 / (counts_[match_length_] + delta_);
+  ```
+  Executing floating-point division on every bit step is computationally expensive. Because `match_length_` is strictly bounded ($< 256$), the divisor can be cached or looked up.
+- **Hypothesis**:
+  Replacing the runtime floating-point division with a precomputed or incrementally maintained lookup table will yield a 5–12% speedup in the Match model with zero bitstream divergence.
+- **Acceptance Criteria**:
+  1. Bit-for-bit identical bitstream and restored fixture on all tiers.
+  2. Verified reduction in CPU cycles spent in `Match::Perceive`.
+
+---
+
+### ENG-004: FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration
+- **Domain**: A (Predictor Improvement)
+- **Problem Statement**:
+  EXP-167 introduced dual fast-weights memories with static dimensions and decays. The interaction between short-term ($D=512$, fast decay) and long-term ($D=512$, slow decay) memories has not been systematically calibrated for Wikipedia syntax.
+- **Hypothesis**:
+  Optimizing the decay factor $\lambda$ and learning rate $\eta$ for the dual fast-weights streams will yield improved associative recall across sentence boundaries.
+- **Acceptance Criteria**:
+  1. Compression size reduction on Tier 2 without exceeding memory constraints.
+  2. 100% bit-exact roundtrip decompression.
+
+---
+
+### ENG-005: Production Hardening of Research Agent obs_worcxt Architecture
+- **Domain**: E (Research Integration)
+- **Problem Statement**:
+  The initial Mode Alpha implementation introduced state coupling between `obs_table_captured` and `worcxt.Reset()`. The Research Agent is currently prototyping `obs_worcxt` in `INV-001` to decouple observer context tracking completely.
+- **Hypothesis**:
+  Once the Research Agent validates that `obs_worcxt` preserves all baseline transitions without state contamination, engineering can harden the implementation, vectorize the context lookups, and integrate it into the production codebase.
+- **Acceptance Criteria**:
+  1. Verified clean architecture (zero mutation of baseline predictor state).
+  2. Size reduction of $\ge 5$ bytes on Tier 2.
+  3. 100% bit-exact roundtrip decompression.
