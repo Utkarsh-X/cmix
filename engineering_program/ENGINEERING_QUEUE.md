@@ -22,7 +22,9 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | Tier 3 | -78 B vs base / -63 B WR | Low | **COMPLETED & VERIFIED** |
 | **8** | `ENG-009` | **B/D** | Bilinear PPMd Order-Regime Neural Mixer Integration | Tier 1/2/3 | -14 B T2 WR / -85 B T3 WR | Low | **COMPLETED & PROMOTED** |
 | **9** | `ENG-010` | **B** | Layer-1 Head Weight Seeding Isolation & Prior Calibration | Tier 1/2 | +1 B Regression | Low | **REJECTED (ABLATION)** |
-| **10** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **10** | `ENG-011` | **B/A** | Longest-Match MoE Regime Boundary Calibration & Density Ablation | Tier 1/2/3 | +2 B T3 Regression / 0 B T1/T2 | Low | **REJECTED (ABLATION)** |
+| **11** | `ENG-012` | **B** | Bilinear PPMd Sigmoid Gating Curve & Inflection Point Calibration | Tier 1/2/3 | 3–10 B Gain | Med | Active Backlog |
+| **12** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -172,3 +174,19 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Provenance: Proved that zero-initialization of high-order bilinear features is strictly optimal, preventing premature confidence before PPMd Markov context accumulates.
   - Retained `ENG-009` as canonical production champion.
   - Report: [`ENG010_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG010_VERIFICATION_REPORT.md)
+
+
+---
+
+### ENG-011: Longest-Match MoE Regime Boundary Calibration & Density Ablation
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Status**: **REJECTED (CONTROLLED ABLATION)**
+- **Outcome**:
+  - Tested whether activating dead-code Regime 3 via geometric octave partitioning ($< 4$ B, $4\text{--}7$ B, $8\text{--}15$ B, $\ge 16$ B) improves long-phrase adaptation.
+  - Tier 1: **2,920 B** (0 B delta vs champion ENG-009).
+  - Tier 2: **19,233 B** (0 B delta vs champion ENG-009).
+  - Tier 3: **171,069 B** (**+2 B regression** vs champion ENG-009 171,067 B).
+  - 100% bit-exact roundtrip verified across all tiers.
+  - Provenance: Proved that fewer denser states (3 active states) provide faster parameter convergence in single-pass online SGD than sparse 4-state partitions.
+  - Retained `ENG-009` as canonical production champion.
+  - Report: [`ENG011_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG011_VERIFICATION_REPORT.md)

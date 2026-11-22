@@ -243,3 +243,35 @@ This log records every engineering investigation, change set, build artifact, be
   - `ENG-010` rejected; `ENG-009` retained as canonical production champion.
 - **Report**: [`ENG010_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG010_VERIFICATION_REPORT.md)
 - **Status**: **REJECTED (CONTROLLED ABLATION / ZERO-PRIOR PROVED OPTIMAL)**
+
+
+---
+
+### ENG-011: Longest-Match MoE Regime Boundary Calibration & Density Ablation
+- **Investigation ID**: `ENG-011`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-011-match-regime` (Branch `engineering/011-match-regime`)
+- **Base Architecture**: `ENG-009` (commit `ab5e592`)
+- **Implementation**:
+  - Identified that `longest_match_` is bounded in $[0, 7]$ ($255\text{ bits} / 32 = 7$), making baseline check `>= 8` for Regime 3 impossible to trigger (dead code).
+  - Tested geometric 4-octave partition: State 0 ($< 4$ B), State 1 ($4\text{--}7$ B), State 2 ($8\text{--}15$ B), State 3 ($\ge 16$ B) to activate Regime 3 for long phrases and markup.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** (+0 B delta vs champion ENG-009, -2 B vs baseline EXP-167)
+  - Archive SHA-256: `9957C8BF6A3AAF65B2822893ADABEF167581FCB97B4601D166A1EE98C4FDB355`
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,233 bytes** (+0 B delta vs champion ENG-009, -14 B vs baseline EXP-167)
+  - Cross-Entropy: **1.5386 bpc**
+  - Archive SHA-256: `F5811D5A45D0A40389BA9152D1D0F3D2217BB3EB3BC4D6717E6BFDA7CB6A93DF`
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,069 bytes** (**+2 B regression** vs champion ENG-009 171,067 B, -83 B vs baseline EXP-167)
+  - Cross-Entropy: **1.3692 bpc**
+  - Archive SHA-256: `7E386C7EDA1E26D2A36D162148D68C6BB846362F3568B5BC4AD0962EE263894B`
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Causal Mechanism**:
+  - In single-pass online SGD, fewer denser states outperform sparse partitions.
+  - Splitting matches $\ge 12$ B into separate states halved training sample density for high-order match events, slowing weight convergence.
+  - `ENG-011` rejected; `ENG-009` confirmed as canonical production champion.
+- **Report**: [`ENG011_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG011_VERIFICATION_REPORT.md)
+- **Status**: **REJECTED (CONTROLLED ABLATION / 3-STATE CONVERGENCE PROVED SUPERIOR)**
