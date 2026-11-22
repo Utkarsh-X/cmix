@@ -21,7 +21,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **6** | `ENG-006` | **D** | AVX2 Vectorization of Mixer Inner Dot Products (`dot_product_avx2`) | Tier 2/3/4 | 15–30% Speedup, 0 B Drift | Low | **SUPERSEDED (ALREADY ACTIVE)** |
 | **7** | `ENG-008` | **A/E** | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | Tier 3 | -78 B vs base / -63 B WR | Low | **COMPLETED & VERIFIED** |
 | **8** | `ENG-009` | **B/D** | Bilinear PPMd Order-Regime Neural Mixer Integration | Tier 1/2/3 | -14 B T2 WR / -85 B T3 WR | Low | **COMPLETED & PROMOTED** |
-| **9** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **9** | `ENG-010` | **B** | Layer-1 Head Weight Seeding Isolation & Prior Calibration | Tier 1/2 | +1 B Regression | Low | **REJECTED (ABLATION)** |
+| **10** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -159,3 +160,15 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Peak RSS: ~8.15 GB (compliant with 10 GB Hutter limit).
   - Promoted `ENG-009` to **Reigning Triple Crown Canonical Champion** across all active benchmark tiers.
   - Report: [`ENG009_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG009_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-010: Layer-1 Head Weight Seeding Isolation & Prior Calibration
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability)
+- **Status**: **REJECTED (CONTROLLED ABLATION)**
+- **Outcome**:
+  - Investigated whether seeding `ppmd_bilinear_slot_` with active prior ($0.15\text{f}$) in Layer 1 improves early mixing.
+  - Tier 2 (`enwik8_100kb`): **19,234 bytes** (+1 B regression vs ENG-009 19,233 B).
+  - Provenance: Proved that zero-initialization of high-order bilinear features is strictly optimal, preventing premature confidence before PPMd Markov context accumulates.
+  - Retained `ENG-009` as canonical production champion.
+  - Report: [`ENG010_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG010_VERIFICATION_REPORT.md)

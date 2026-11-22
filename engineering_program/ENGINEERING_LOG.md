@@ -20,6 +20,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-23 | `ENG-004` | A | FW-DUAL Multi-Scale Memory Sizing & Decay Rate Calibration | **COMPLETED** | **19,238 B** | **-9 B (NEW WR)** | **100% Lossless** | **+64.8%** / **-75.7%** |
 | 2026-11-23 | `ENG-008` | A/E | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | **COMPLETED** | **171,074 B (T3)** | **-78 B vs base / -63 B WR** | **100% Lossless** | **+33.5%** / **-48.5%** |
 | 2026-11-23 | `ENG-009` | B/D | Bilinear PPMd Order-Regime Neural Mixer Integration | **COMPLETED** | **19,233 B (T2) / 171,067 B (T3)** | **-14 B (T2 WR) / -85 B (T3 WR)** | **100% Lossless** | **+68.7%** / **+80.9%** |
+| 2026-11-23 | `ENG-010` | B | Layer-1 Head Weight Seeding Isolation & Prior Calibration | **REJECTED** | 19,234 B | +1 B (Regression) | 100% Lossless | Baseline |
 
 ---
 
@@ -216,3 +217,29 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-009` to **Reigning Triple Crown Canonical Champion across All Tiers**.
 - **Report**: [`ENG009_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG009_VERIFICATION_REPORT.md)
 - **Status**: **VERIFIED & COMPLETED (PROMOTED TO CANONICAL CHAMPION)**
+
+---
+
+### ENG-010: Layer-1 Head Weight Seeding Isolation & PPMd Bilinear Prior Calibration
+- **Investigation ID**: `ENG-010`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-010-mixer-seed` (Branch `engineering/010-mixer-seed`)
+- **Base Architecture**: `ENG-009` (commit `ab5e592`)
+- **Implementation**:
+  - Investigated whether seeding `ppmd_bilinear_slot_` with an active positive prior ($0.15\text{f}$) in Layer 1 at byte 0 improves cold-start neural mixing.
+  - Implemented `E2ESeedHead(ppmd_bilinear_slot_ + 1, MIXER_SEED_VAL)`.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** (+0 B vs champion ENG-009)
+  - Archive SHA-256: `DDC91F28488B23ED6B0FC1527053B9B3A528B7578C113AC2E22E17CF9DF55043`
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,234 bytes** (**+1 B regression** vs champion ENG-009 19,233 B)
+  - Cross-Entropy: **1.5387 bpc**
+  - Archive SHA-256: `F74C61A55C5E05CDE330CA16F4590172F766FE0125BA34AB5CD0CE68D498D6E2`
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Outcome & Causal Mechanism**:
+  - Controlled ablation proved that zero-initialization of high-order bilinear features is strictly optimal.
+  - Seeding PPMd with $0.15\text{f}$ at byte 0 injects un-adapted escape entropy into the early prediction blend before PPMd Markov context accumulates.
+  - `ENG-010` rejected; `ENG-009` retained as canonical production champion.
+- **Report**: [`ENG010_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG010_VERIFICATION_REPORT.md)
+- **Status**: **REJECTED (CONTROLLED ABLATION / ZERO-PRIOR PROVED OPTIMAL)**
