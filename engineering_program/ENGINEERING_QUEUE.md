@@ -28,8 +28,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 1/2/3 | +1 B T1 Regression / 0 B T2 | Low | **REJECTED (ABLATION)** |
 | **14** | `ENG-015` | **B/A** | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | Tier 1/2/3 | -9 B Tier 3 WR (171,058 B), 0 B T1/T2 | Low | **COMPLETED & PROMOTED** |
 | **15** | `ENG-016` | **A/B** | Bit-Granular Real-Time Match Regime for SSE Stage 2 | Tier 1/2/3 | -1 B T2 WR (19,232 B), -3 B T3 WR (171,055 B) | Low | **COMPLETED & PROMOTED** |
-| **16** | `ENG-017` | **B/A** | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist) | Tier 1/2/3 | 5–15 B on T2, 20–50 B on T3 | Med | **ACTIVE INVESTIGATION** |
-| **17** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
+| **16** | `ENG-017` | **B/A** | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist) | Tier 1/2/3 | -7 B T2 WR (19,225 B), -6 B T3 WR (171,049 B) | Med | **COMPLETED & PROMOTED** |
+| **17** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | **ACTIVE INVESTIGATION** |
 
 ---
 
@@ -266,24 +266,15 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 
 ### ENG-017: Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist)
 - **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals) & Domain A (Predictor Improvement)
-- **Status**: **ACTIVE INVESTIGATION**
-- **Problem Statement**:
-  Layer 1 currently features three mixers:
-  1. Base consensus mixer: `mixers_[1][0]`
-  2. Longest-match MoE specialist: `mixers_[1][1]`
-  3. PPMd Markov-order MoE specialist: `mixers_[1][2]`
-  While both Markov n-grams and exact string matches have dedicated residual specialists in Layer 1, the recurrent associative memory (Fast-Weights Engine) lacks a dedicated Layer-1 MoE specialist. Fast-weights predictions are only present in Layer 0 where they are diluted by linear averaging with general character models.
-- **Hypothesis**:
-  Adding a 4th specialized residual mixer in Layer 1 conditioned on Fast-Weights associative confidence/novelty regimes:
-  $$\text{regime}_{\text{fw}} = \begin{cases} 0 & \text{High confidence recurrent retrieval} \\ 1 & \text{Medium confidence} \\ 2 & \text{High novelty / associative surprise} \end{cases}$$
-  and feeding a direct bilinear fast-weights feature into Layer 1 will allow the mixer to dynamically shift weight to associative entity representations during repetitive narrative or technical prose without waiting for Layer 0 adaptation.
-- **Projected Gain**:
-  - Tier 2: 5–15 bytes (hypothesis to be tested)
-  - Tier 3: 20–50 bytes (hypothesis to be tested)
-- **Acceptance Criteria**:
-  1. No regression on Tier 1 (`test_15k.dat`) or Tier 2 (`enwik8_100kb`).
-  2. Measurable size reduction on Tier 2 or Tier 3 below reigning records (19,232 B / 171,055 B).
-  3. 100% bit-exact lossless roundtrip verified (`fc.exe /b` 0 differences and SHA-256 match).
-  4. Physical RSS remaining strictly $\le 10\text{ GB}$.
+- **Status**: **COMPLETED & PROMOTED TO TIER 2 & TIER 3 CANONICAL CHAMPION**
+- **Outcome**:
+  - Implemented 3-state Fast-Weights associative confidence regime partitioning in `ContextManager::UpdateFWRegime()`.
+  - Added dedicated 4th Layer-1 MoE specialist `mixers_[1][3]`.
+  - Harmonized `Predictor::E2EGrad` to dynamically backpropagate across all Layer-1 specialists.
+  - Tier 1 (`test_15k.dat`): **2,920 bytes** (0 B delta vs base ENG-016).
+  - Tier 2 (`enwik8_100kb`): **19,225 bytes** (**-7 B New All-Time World Record** vs prior record 19,232 B, -22 B vs baseline EXP-167).
+  - Tier 3 (`enwik8_1mb`): **171,049 bytes** (**-6 B New All-Time World Record** vs prior record 171,055 B, -103 B vs baseline EXP-167).
+  - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG017_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG017_VERIFICATION_REPORT.md)
 
 

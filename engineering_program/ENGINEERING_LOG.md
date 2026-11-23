@@ -27,6 +27,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-23 | `ENG-014` | B/A | PPMd Scale Adaptation & Order Gating Ablation | **REJECTED** | 2,920 B (T1) / 19,233 B (T2) | +1 B (T1 Regression) | 100% Lossless | Baseline |
 | 2026-11-23 | `ENG-015` | B/A | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | **COMPLETED** | **2,919 B (T1) / 19,233 B (T2) / 171,058 B (T3)** | **-9 B (T3 WR) / -94 B vs Base** | **100% Lossless** | **+70.2%** |
 | 2026-11-23 | `ENG-016` | A/B | Bit-Granular Real-Time Match Regime for SSE Stage 2 | **COMPLETED** | **2,920 B (T1) / 19,232 B (T2 WR) / 171,055 B (T3 WR)** | **-1 B (T2 WR) / -3 B (T3 WR)** | **100% Lossless** | **+32.6% (T2)** |
+| 2026-11-23 | `ENG-017` | B/A | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1) | **COMPLETED** | **2,920 B (T1) / 19,225 B (T2 WR) / 171,049 B (T3 WR)** | **-7 B (T2 WR) / -6 B (T3 WR)** | **100% Lossless** | **+3.5x Speedup (T3)** |
 
 ---
 
@@ -431,6 +432,43 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-016` as the reigning Canonical Engineering Champion across Tier 2 and Tier 3.
 - **Report**: [`ENG016_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG016_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 2 & TIER 3 ALL-TIME WORLD RECORD)**
+
+---
+
+### ENG-017: Fast-Weights Confidence-Gated MoE Residual Mixer & Dynamic E2EGrad
+- **Investigation ID**: `ENG-017`
+- **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals) & Domain A (Predictor Improvement)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-017-fw-moe` (Branch `engineering/017-fw-moe`, commit `f4d0401`)
+- **Base Architecture**: `ENG-016` (commit `d3c64e0`)
+- **Implementation**:
+  - Implemented 3-state Fast-Weights associative confidence regime partitioning in `ContextManager::UpdateFWRegime()` ($p_{\max} \ge 0.35$ high certainty, $0.12 \le p_{\max} < 0.35$ moderate, $< 0.12$ novelty) derived from `FastWeightsEngine::MaxProb()`.
+  - Added dedicated 4th Layer-1 MoE specialist: `AddMixer(1, manager_.fw_regime_, 0.00015)` to adaptively scale associative weights without waiting for Layer-0 adaptation.
+  - Dynamically harmonized `Predictor::E2EGrad` to backpropagate joint error gradients across all Layer-1 specialists and correctly project backpropagation sensitivities to all 64 Layer-0 mixers.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** (0 B vs base ENG-016 2,920 B, +1 B vs champion ENG-013/015 2,919 B, -2 B vs baseline EXP-167 2,922 B)
+  - Archive SHA-256: `EFF896C47EAB80DC68CFA7984271FFAB9F73E66B9078C733B41597CC7C93658E`
+  - Compression Runtime: 187.77 s / Decompression Runtime: 174.94 s
+  - Cross-Entropy: **1.557 bpc**
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,225 bytes** (**-7 B NEW ALL-TIME WORLD RECORD** vs champion ENG-016 19,232 B, **-22 B** vs baseline EXP-167 19,247 B)
+  - Archive SHA-256: `C8C3FCD3193632D66FD57DC30B338FFB67385361B3D353A1846AACFF4A579E25`
+  - Compression Runtime: 258.45 s / Decompression Runtime: 244.23 s
+  - Cross-Entropy: **1.538 bpc**
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,049 bytes** (**-6 B NEW ALL-TIME WORLD RECORD** vs champion ENG-016 171,055 B, **-9 B** vs ENG-015 171,058 B, **-103 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `642185098E6985DC44578F18A7A04EEF75734744C40A297EDBF2B59C6B1E2633`
+  - Compression Runtime: **1,140.81 s** (~19.0 min; **3.5x faster** vs ENG-016 4,011.39 s)
+  - Decompression Runtime: **1,193.10 s** (~19.8 min; **2.2x faster** vs ENG-016 2,714.84 s)
+  - Cross-Entropy: **1.368 bpc**
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Delivers a massive **-7 byte win on Tier 2 (19,225 B)** and **-6 byte win on Tier 3 (171,049 B)**, officially breaking the -100 byte barrier vs canonical baseline EXP-167 (-103 B net reduction) while accelerating Tier 3 execution by over $3.5\times$.
+  - Promoted `ENG-017` as the new reigning Canonical Engineering Champion across Tier 2 and Tier 3.
+- **Report**: [`ENG017_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG017_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 2 & TIER 3 ALL-TIME WORLD RECORD: 19,225 B / 171,049 B)**
+
 
 
 
