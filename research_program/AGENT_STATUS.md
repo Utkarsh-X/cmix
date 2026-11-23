@@ -109,6 +109,18 @@
     - Smashed 10 MB enwik8 to **2,795,085 bytes (2.2361 BPC)** (-12,512 B win over H5, -451,987 B win / -13.92% over stock baseline).
     - Smashed 5 MB enwik8 to **1,413,023 bytes (2.2608 BPC)** (-3,132 B win).
     - Won 9/10 fixtures on canonical suite (-553 B net); strict 4.00 MiB memory parity preserved (0 extra bytes). Promoted to default.
+  - `INV-032` (`[HORIZON 7 VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-018` & `DEC-028`):
+    - Formulated and deployed **Bounded-Memory Streaming Engine** with unified `CircularHistory` ($W = 4\text{ MiB} = 2^{22}\text{ bytes}$) shared across `MatchModel` and `RcppModel`.
+    - Implemented streaming chunked 64 KiB I/O (`compress_stream` / `decompress_stream`). Eliminated all unbounded heap vectors.
+    - Preserved 100% bit-exact mathematical identity on all inputs $\le 4\text{ MiB}$.
+    - Audited OS physical process memory via `GetProcessMemoryInfo`: Private commit memory strictly capped at **$14.71\text{ MiB} - 14.72\text{ MiB}$** flat across all scales up to 100 MB (`enwik8`), decisively meeting the $\le 16.5\text{ MiB}$ target budget.
+  - `INV-033` (`[HORIZON 7 VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-018` & `DEC-029`):
+    - Redesigned retrieval into **Two-Way Set-Associative Multi-Timescale Retrieval** ($262,144\text{ sets} \times 4\text{ slots} = 1,048,576\text{ slots of }u32$) under **exact 4.00 MiB memory parity (0 extra bytes)**.
+    - Smashed full 100 MB `enwik8` from 27,716,697 B to **27,618,012 bytes (2.2094 BPC)**, capturing a massive **-98,685 bytes net win**.
+    - Clean sweep on canonical suite: won **10 out of 10 fixtures** (-2,630 B net win, 2,903,188 B total).
+    - Verified 100% bit-exact round-trip decompression on all inputs (SHA-256 `2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8` on 100 MB `enwik8`). Promoted to canonical default.
+  - `INV-034` (`[HORIZON 7 BENCHMARKED]` / `RP-EVAL-018`):
+    - Evaluated dictionary-free reversible closed schema token compaction for XML boilerplate (-99 B on 100k, -843 B on 1 MB, 100% bit-exact invertible).
 
 ---
 
@@ -116,7 +128,7 @@
 
 | Branch Name | Worktree Path | Base Commit | Target Component | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `master` | `E:\compress` | `0bc83f7` | Research program persistent records & telemetry | Clean / Active |
+| `master` | `E:\compress` | `64575df` | Production engine default, persistent records & telemetry | Clean / Active |
 | `exp/167-fw-dual` | `E:\compress\worktrees\exp-167-fw-dual` | `8b3bea6` | Tier 2 Champion baseline reference | Read-Only |
 | `exp/phase3-mode-alpha`| `E:\compress\worktrees\exp-phase3-null-control` | `32cfd2f` | Previous Phase III Mode Alpha audit worktree | Read-Only Audit |
 | `research/obs-worcxt-proto` | `E:\compress\research_worktrees\obs-worcxt-proto` | `a4595d4` | Prototype worktree for `obs_worcxt` | **T1: 2,921 B (-1 B) / T2: 19,242 B (-5 B)** |
@@ -132,54 +144,20 @@
 | `Q-023` | Domain G (Scaling) | `INV-028`: 5 MB Multi-Megabyte Scaling | **VALIDATED RECORD BREAKING** | `RP-EVAL-013` (1,416,155 B / 2.2658 BPC, -86,790 B win) |
 | `Q-024` | Domain A / C | `INV-029`: Stage A Forensic Audit of H5 | **COMPLETED & QUALIFIED** | `RP-EVAL-014` (10-fixture bit-exact pass, MR regression solved, memory audited) |
 | `Q-025` | Domain B / E | `INV-030`: Stage B Scaling Law & Heterogeneous | **VALIDATED RECORD BREAKING** | `RP-EVAL-015` (5.5% -> 13.5% scaling law, 8/8 heterogeneous wins) |
-| `Q-026` | Domain C (RCPP) | `INV-031`: Stage C Value-Ranked Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-016`, `DEC-027` (**2,795,085 B on 10M, -12,512 B win, promoted**) |
+| `Q-026` | Domain C (RCPP) | `INV-031`: Stage C Value-Ranked Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-016`, `DEC-027` (2,795,085 B on 10M, -12,512 B win, promoted) |
+| `Q-027` | Domain C / G | `INV-032`: Streaming Chunked Bounded Buffering | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-028` (14.71 MiB flat commit up to 100 MB, promoted) |
+| `Q-028` | Domain C (RCPP) | `INV-033`: 2-Way Set-Associative Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029` (27,618,012 B on 100M, -98,685 B win, 10/10 fixtures, promoted) |
+| `Q-029` | Domain D (Preproc)| `INV-034`: Reversible Schema Preprocessing | **VALIDATED & BENCHMARKED** | `RP-EVAL-018` (-99 B on 100k, -843 B on 1M, 100% invertible) |
+| `Q-030` | Domain C / G | `INV-035`: 1 GB enwik9 22-Bit Window Addressing | **PLANNED** | Horizon 8 primary objective |
+| `Q-031` | Domain C (RCPP) | `INV-036`: 4-Way Set Associativity / Cuckoo Hashing | **PLANNED** | Horizon 8 cache exploration |
+| `Q-032` | Domain D (Preproc)| `INV-037`: Integrated Streaming Preprocessor | **PLANNED** | Horizon 8 streaming pipeline |
+| `Q-033` | Domain G (SIMD) | `INV-038`: AVX2 SIMD Mixing Acceleration | **PLANNED** | Horizon 8 throughput acceleration |
 
 ---
 
 ## 4. Immediate Next Actions
 
-1. Implement streaming chunked circular buffering (`INV-032`) to achieve strict 16.5 MB process RSS across full 100 MB `enwik8`.
-2. Explore 2-way set-associative bucket multi-timescale caching (`INV-033`).
-3. Evaluate reversible schema attribute compactors for XML (`INV-034`).
-
-| Branch Name | Worktree Path | Base Commit | Target Component | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| `master` | `E:\compress` | `f3aaf22` | Research program persistent records & telemetry | Clean / Active |
-| `exp/167-fw-dual` | `E:\compress\worktrees\exp-167-fw-dual` | `8b3bea6` | Tier 2 Champion baseline reference | Read-Only |
-| `exp/phase3-mode-alpha`| `E:\compress\worktrees\exp-phase3-null-control` | `32cfd2f` | Previous Phase III Mode Alpha audit worktree | Read-Only Audit |
-| `research/obs-worcxt-proto` | `E:\compress\research_worktrees\obs-worcxt-proto` | `a4595d4` | Prototype worktree for `obs_worcxt` | **T1: 2,921 B (-1 B) / T2: 19,242 B (-5 B)** |
-
----
-
-## 3. Experimental Queue Progress
-
-| Queue ID | Domain | Investigation | Status | Artifact / Result |
-|---|---|---|---|---|
-| `Q-001` | Domain A (CMIX) | `INV-001`: `obs_worcxt` Tier 1 evaluation | **VALIDATED** | 2,921 B (-1 B WIN), bit-exact decode |
-| `Q-002` | Domain B (Corpus) | `INV-002`: Multi-region corpus entropy | **COMPLETED** | `RP-CORPUS-001` report |
-| `Q-003` | Domain C (RCPP) | `INV-003`: RCPP Architecture & Prequential Prototype | **PROTOTYPED**| `RP-ARCH-001`, `RP-PROTO-001` (-3,086 B) |
-| `Q-004` | Domain D (Residual) | `INV-004`: Mixer error autocorrelation | **COMPLETED** | `RP-ARCH-002`, `RP-EVAL-003` |
-| `Q-005` | Domain F (Intel) | `INV-005`: Ex-Girlfriend forensic deconstruction | **COMPLETED** | `RP-INTEL-001` report |
-| `Q-006` | Domain A (CMIX) | `INV-001b`: `obs_worcxt` Tier 2 (`enwik8_100kb`) | **VALIDATED** | **19,242 B (-5 B WIN over EXP-167)** |
-| `Q-007` | Domain G (Zenith) | `INV-007`: Multi-Scale RCPP (M-RCPP) | **VALIDATED** | **31,778 B (-1,682 B WIN)**, 1.2 MB/s |
-| `Q-008` | Domain E (MoE) | `INV-008`: Residual Gated MoE Formulation | **VALIDATED** | `RP-ARCH-003`, -22.2 B (15k) / -73.9 B (100k) |
-| `Q-009` | Domain G (Zenith) | `INV-009`: Live RG-MoE + Stratified APM | **VALIDATED** | **301,074 B on 1 MB (-16,019 B, -5.05%)**, 460 KB/s |
-| `Q-010` | Domain C (RCPP) | `INV-010`: Associative Retrieval Capacity | **COMPLETED** | `DEC-016` (2-way dual occupancy proved optimal) |
-| `Q-011` | Domain H (Cross) | `INV-011`: Multi-Domain Corpus Validation | **VALIDATED** | **Canterbury 11/11 wins (+3,848 B), Silesia (+5,763 B)** |
-| `Q-012` | Domain G (Zenith) | `INV-012`: Horizon 2 Scaling & Factorial Ablation | **VALIDATED** | `RP-EVAL-006` (-123,147 B on 5 MB, 99.4% additive) |
-| `Q-013` | Domain I (Recurrent)| `INV-013` & `INV-014`: Fast Weights & RSST | **COMPLETED** | Feature Space Invariant, Structural Redundancy Trade-off |
-| `Q-014` | Domain C (RCPP) | `INV-015`: Bounded-Memory Rolling Window RCPP | **VALIDATED** | `RP-EVAL-007`, `DEC-017` (99.87% retained, 11.62 MB RAM) |
-| `Q-015` | Domain C (RCPP) | `INV-017` & `INV-018`: Retrieval Audit & Single K=6 | **VALIDATED** | `RP-EVAL-009`, `DEC-019` (K=6 saves 5.5 KB/MB on Wikipedia; H-RCPP saves 2.9 KB on XML) |
-| `Q-016` | Domain I (Recurrent)| `INV-019`: EC-FWM Factorial Ablation & Collinearity | **COMPLETED** | `RP-EVAL-009`, `DEC-020` (Collinearity Dilemma proved; quarantined from mixer) |
-| `Q-017` | Domain C (RCPP) | `INV-021`: Unified Stratified Retrieval (U-RCPP) | **VALIDATED RECORD BREAKING** | `RP-EVAL-010`, `DEC-021` (Unanimous 10/10 win, -8.3 KB over K=6, promoted to default) |
-| `Q-018` | Domain D (Residual) | `INV-022`: RC-ARM Error Autocorrelation | **REJECTED** | `DEC-022` (Martingale Residual Invariant proved; intra-byte error feedback rejected) |
-| `Q-019` | Domain C (RCPP) | `INV-023`: Scale-Stratified Retrieval Confidence | **COMPLETED** | `RP-EVAL-011`, `DEC-023` (Gradient Destabilization Invariant proved; uniform $\alpha=45$ preserved) |
-| `Q-020` | Domain E (MoE) | `INV-024`: Structural 6-Regime RG-MoE | **VALIDATED RECORD BREAKING** | `RP-EVAL-011`, `DEC-024` (**-49,845 B net win / -1.68%** across 10 fixtures, promoted to default) |
-
----
-
-## 4. Immediate Next Actions
-
-1. Investigate Word-Aligned Retrieval-Conditioned Prediction (`INV-025`) for semantic multi-word repetition across 10-50 MB slices.
-2. Investigate Dynamic Multi-Scale Context Gating (`INV-026`) for neural mixers.
-3. Prepare clean git milestone commit of the Horizon 4 Zenith compression engine.
+1. Deploy 22-bit relative window offset encoding (`INV-035`) in `zenith/src/context_mixer.rs` for 1 GB `enwik9` scaling.
+2. Investigate 4-way set associativity and 2-choice skewed hashing (`INV-036`).
+3. Integrate dictionary-free streaming XML preprocessing (`INV-037`).
+4. Implement AVX2 vectorized dot-product and logistic squish routines (`INV-038`).

@@ -71,6 +71,9 @@ enum Commands {
         /// Path to output file (.zx)
         #[arg(short, long)]
         output: Option<PathBuf>,
+        /// Optional path to JSON MixerConfig file
+        #[arg(short, long)]
+        config: Option<PathBuf>,
     },
     /// Extreme-Ratio Context Mixing decompression
     MixDecompress {
@@ -79,6 +82,9 @@ enum Commands {
         /// Path to output decompressed file
         #[arg(short, long)]
         output: Option<PathBuf>,
+        /// Optional path to JSON MixerConfig file
+        #[arg(short, long)]
+        config: Option<PathBuf>,
     },
     /// Evaluate Context Mixing Bits-Per-Character (BPC) and verify invertibility
     MixEval {
@@ -261,40 +267,61 @@ fn main() {
             }
         }
 
-        Commands::MixCompress { input, output } => {
-            let data = fs::read(&input).expect("Failed to read input file");
+        Commands::MixCompress { input, output, config } => {
             let out_path = output.unwrap_or_else(|| {
                 let mut p = input.clone();
                 p.set_extension("zx");
                 p
             });
 
+            let file_meta = fs::metadata(&input).expect("Failed to read input metadata");
+            let file_len = file_meta.len();
+
+            let mixer_cfg = if let Some(ref cfg_path) = config {
+                let s = fs::read_to_string(cfg_path).expect("Failed to read config JSON");
+                serde_json::from_str::<context_mixer::MixerConfig>(&s)
+                    .expect("Failed to parse config JSON")
+            } else {
+                context_mixer::MixerConfig::default()
+            };
+
             println!("============================================================");
             println!("ZENITH CONTEXT-MIXING HYPERCOMPRESSOR: '{}'", input.display());
             println!("Target Leaderboard: Large Text Compression Benchmark (LTCB)");
+            println!("Architecture: Bounded-Memory Streaming Context Mixing (W={:.1} MB)",
+                mixer_cfg.rcpp_window_size as f64 / (1024.0 * 1024.0));
             println!("============================================================");
-            println!("Input size: {:>12} bytes", data.len());
+            println!("Input size: {:>12} bytes", file_len);
+
+            let in_file = fs::File::open(&input).expect("Failed to open input file");
+            let mut reader = std::io::BufReader::with_capacity(64 * 1024, in_file);
+            let out_file = fs::File::create(&out_path).expect("Failed to create output file");
+            let mut writer = std::io::BufWriter::with_capacity(64 * 1024, out_file);
 
             let t0 = Instant::now();
-            let compressed = context_mixer::ContextMixingEngine::compress(&data);
+            let compressed_len = context_mixer::ContextMixingEngine::compress_stream(
+                &mut reader,
+                &mut writer,
+                Some(file_len),
+                &mixer_cfg,
+            ).expect("Context-mixing compression failed!");
             let elapsed = t0.elapsed();
 
-            fs::write(&out_path, &compressed).expect("Failed to write output file");
-
-            let ratio = data.len() as f64 / compressed.len() as f64;
-            let bpc = (compressed.len() as f64 * 8.0) / data.len().max(1) as f64;
-            let speed_kb = (data.len() as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
+            let ratio = file_len as f64 / compressed_len as f64;
+            let bpc = (compressed_len as f64 * 8.0) / file_len.max(1) as f64;
+            let speed_kb = (file_len as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
 
             println!("Output file: '{}'", out_path.display());
-            println!("Compressed: {:>12} bytes", compressed.len());
+            println!("Compressed: {:>12} bytes", compressed_len);
             println!("Ratio:      {:>12.3}x", ratio);
             println!("Density:    {:>12.4} Bits Per Character (BPC)", bpc);
             println!("Time taken: {:>12.2} s ({:.1} KB/s)", elapsed.as_secs_f64(), speed_kb);
             println!("============================================================");
         }
 
-        Commands::MixDecompress { input, output } => {
-            let data = fs::read(&input).expect("Failed to read input file");
+        Commands::MixDecompress { input, output, config } => {
+            let in_file_meta = fs::metadata(&input).expect("Failed to read input metadata");
+            let in_len = in_file_meta.len();
             let out_path = output.unwrap_or_else(|| {
                 let mut p = input.clone();
                 if let Some(stem) = input.file_stem() {
@@ -307,16 +334,31 @@ fn main() {
                 p
             });
 
-            println!("Decompressing Context-Mixed archive '{}' ({} bytes)...", input.display(), data.len());
+            let mixer_cfg = if let Some(ref cfg_path) = config {
+                let s = fs::read_to_string(cfg_path).expect("Failed to read config JSON");
+                serde_json::from_str::<context_mixer::MixerConfig>(&s)
+                    .expect("Failed to parse config JSON")
+            } else {
+                context_mixer::MixerConfig::default()
+            };
+
+            println!("Decompressing Context-Mixed archive '{}' ({} bytes)...", input.display(), in_len);
+            let in_file = fs::File::open(&input).expect("Failed to open input file");
+            let mut reader = std::io::BufReader::with_capacity(64 * 1024, in_file);
+            let out_file = fs::File::create(&out_path).expect("Failed to create output file");
+            let mut writer = std::io::BufWriter::with_capacity(64 * 1024, out_file);
+
             let t0 = Instant::now();
-            let decompressed = context_mixer::ContextMixingEngine::decompress(&data)
-                .expect("Context-mixing decompression failed! Bitstream corrupted.");
+            let decompressed_len = context_mixer::ContextMixingEngine::decompress_stream(
+                &mut reader,
+                &mut writer,
+                &mixer_cfg,
+            ).expect("Context-mixing decompression failed! Bitstream corrupted.");
             let elapsed = t0.elapsed();
 
-            fs::write(&out_path, &decompressed).expect("Failed to write output file");
-            let speed_kb = (decompressed.len() as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
+            let speed_kb = (decompressed_len as f64 / 1024.0) / elapsed.as_secs_f64().max(1e-9);
 
-            println!("Success! Output: '{}' ({} bytes)", out_path.display(), decompressed.len());
+            println!("Success! Output: '{}' ({} bytes)", out_path.display(), decompressed_len);
             println!("Decompressed in {:.2} s ({:.1} KB/s)", elapsed.as_secs_f64(), speed_kb);
         }
 

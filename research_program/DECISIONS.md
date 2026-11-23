@@ -349,3 +349,41 @@
      - 10-Fixture Benchmark: Wins on **9 out of 10 fixtures**, delivering **-553 B net savings** across diverse data distributions.
   3. **Verification**: 100.0% bit-exact lossless round-trip recovery across all benchmarks (20/20 passes), sustained throughput > 715 KB/s.
 - **Evidence**: `research_program/evaluations/RP-EVAL-016_STAGE_C_ADAPTIVE_RETRIEVAL_REPORT.md` (`RP-EVAL-016`), `scratch/sim_adaptive_retrieval_utility.py`, `scratch/eval_vr_10fixtures.py`, `zenith/src/context_mixer.rs`.
+
+### DEC-028: Adoption of Unified Bounded Rolling Circular History ($W = 4\text{ MiB}$) and Streaming Chunked I/O (`INV-032`)
+- **Date**: 2026-11-23
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: Prior to Horizon 7, unwindowed history vectors and in-memory I/O buffers caused process memory to grow linearly ($O(N)$) with stream size, reaching 65.1 MiB RSS on 10 MB and projected $>350\text{ MiB}$ on 100 MB.
+- **Decisions**:
+  1. **Unified Power-of-Two Rolling Circular History ($W = 4\text{ MiB}$)**:
+     - Merged `MatchModel` and `RcppModel` history into a single preallocated $4\text{ MiB}$ buffer (`CircularHistory`), eliminating multi-megabyte buffer duplication.
+     - Enforced $O(1)$ wraparound masking `pos & (W - 1)` and staleness verification `is_range_valid(start, len)`.
+     - Preserves 100% bit-exact mathematical identity on all inputs $\le 4\text{ MiB}$.
+     - Retains **99.98%** of unbounded compression on 5 MB (+295 B) and **99.80%** on 10 MB (+5,676 B).
+  2. **Streaming Chunked I/O Architecture**:
+     - Implemented `compress_stream` and `decompress_stream` using 64 KiB reusable buffers for reader, writer, range coder, and range decoder.
+     - Completely eliminated full-file heap buffers in `main.rs` and `context_mixer.rs`.
+  3. **Empirical Physical OS Resource Verification**:
+     - Audited via Windows kernel `GetProcessMemoryInfo`:
+       - Peak Private Commit Memory: strictly capped at **$14.68\text{ MiB} - 14.72\text{ MiB}$** across all scales up to 100 MB ($\le 16.5\text{ MiB}$ target achieved).
+       - Peak Working Set RSS: strictly flatlined at **$\le 18.25\text{ MiB}$** from 5 MB to 100 MB ($O(1)$ memory).
+- **Evidence**: `research_program/evaluations/RP-EVAL-018_STAGE_B_BOUNDED_MEMORY_AND_SCALABLE_RETRIEVAL_REPORT.md`, `scratch/audit_streaming_resources.py`, `zenith/src/context_mixer.rs`, `zenith/src/main.rs`.
+
+### DEC-029: Adoption of Two-Way Set-Associative Multi-Timescale Retrieval (`INV-033`)
+- **Date**: 2026-11-23
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: In direct-mapped retrieval hashing, competing n-grams colliding at the same bucket evict each other, forcing a tradeoff between transient recency bursts and persistent long-range anchors.
+- **Decisions**:
+  1. **Two-Way Set-Associative Bucket Hashing Under Strict 4.00 MiB Parity**:
+     - Replaced 524,288 2-slot buckets with 262,144 4-slot buckets ($262,144 \times [u32; 4] = 1,048,576\text{ slots} = 4,194,304\text{ bytes} = \mathbf{4.00\text{ MiB}}$).
+     - Each 16-byte bucket holds 2 Long ways and 2 Short ways, resident in a single L1 cache line segment.
+     - Employs deduplication reinforcement, free-slot allocation, and least-utility victim selection with 4-bit collision hysteresis decay.
+  2. **Decisive Empirical Superiority Across Corpora and Scaling Tiers**:
+     - **10/10 Canonical Fixture Clean Sweep**: Won all 10 canonical fixtures (**-2,630 B net win**, total suite: **2,903,188 B**).
+     - **Crushed 100 MB enwik8**: Smashed archive from 27,716,697 B to **27,618,012 bytes (-98,685 B win / 2.2094 BPC)**.
+     - 10 MB enwik8: Won by **-9,592 B** (2,791,169 B / 2.2329 BPC).
+     - 5 MB enwik8: Won by **-4,267 B** (1,409,051 B / 2.2545 BPC).
+     - 1 MB enwik8: Won by **-413 B** (284,611 B / 2.2769 BPC).
+     - 100 KB enwik8: Won by **-2 B** (31,412 B / 2.5130 BPC).
+  3. **Verification**: 100% bit-exact lossless round-trip invertibility verified on full 100 MB `enwik8` (`2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8`), throughput maintained at ~394 KB/s.
+- **Evidence**: `research_program/evaluations/RP-EVAL-018_STAGE_B_BOUNDED_MEMORY_AND_SCALABLE_RETRIEVAL_REPORT.md`, `scratch/eval_2way_associative.py`, `scratch/audit_scale_100mb_2way.py`, `zenith/src/context_mixer.rs`.

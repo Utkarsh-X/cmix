@@ -1,3 +1,5 @@
+use std::io::{self, Read, Write};
+
 /// Pure Rust High-Ratio Context Mixing & Neural Logistic Regression Engine.
 ///
 /// Implements the core architecture of the Large Text Compression Benchmark (LTCB) champions:
@@ -119,6 +121,148 @@ impl<'a> BitRangeDecoder<'a> {
     }
 }
 
+pub struct BitRangeCoderStream<W: Write> {
+    pub x1: u32,
+    pub x2: u32,
+    writer: W,
+    buf: Vec<u8>,
+    bytes_written: u64,
+}
+
+impl<W: Write> BitRangeCoderStream<W> {
+    pub fn new(writer: W) -> Self {
+        Self {
+            x1: 0,
+            x2: 0xFFFFFFFF,
+            writer,
+            buf: Vec::with_capacity(64 * 1024),
+            bytes_written: 0,
+        }
+    }
+
+    #[inline(always)]
+    pub fn encode_bit(&mut self, bit: u8, p0: u32) -> io::Result<()> {
+        debug_assert!(p0 >= 1 && p0 < SCALE);
+        let xmid = self.x1 + (((self.x2 - self.x1) as u64 * p0 as u64) >> SCALE_BITS) as u32;
+
+        if bit == 0 {
+            self.x2 = xmid;
+        } else {
+            self.x1 = xmid + 1;
+        }
+
+        while ((self.x1 ^ self.x2) & 0xFF000000) == 0 {
+            self.buf.push((self.x2 >> 24) as u8);
+            if self.buf.len() >= 64 * 1024 {
+                self.writer.write_all(&self.buf)?;
+                self.bytes_written += self.buf.len() as u64;
+                self.buf.clear();
+            }
+            self.x1 <<= 8;
+            self.x2 = (self.x2 << 8) | 0xFF;
+        }
+        Ok(())
+    }
+
+    pub fn flush(&mut self) -> io::Result<u64> {
+        while ((self.x1 ^ self.x2) & 0xFF000000) == 0 {
+            self.buf.push((self.x2 >> 24) as u8);
+            self.x1 <<= 8;
+            self.x2 = (self.x2 << 8) | 0xFF;
+        }
+        self.buf.push((self.x2 >> 24) as u8);
+        if !self.buf.is_empty() {
+            self.writer.write_all(&self.buf)?;
+            self.bytes_written += self.buf.len() as u64;
+            self.buf.clear();
+        }
+        self.writer.flush()?;
+        Ok(self.bytes_written)
+    }
+}
+
+pub struct BitRangeDecoderStream<R: Read> {
+    pub x1: u32,
+    pub x2: u32,
+    pub x: u32,
+    reader: R,
+    buf: Vec<u8>,
+    buf_pos: usize,
+    buf_len: usize,
+    eof: bool,
+}
+
+impl<R: Read> BitRangeDecoderStream<R> {
+    pub fn new(mut reader: R) -> io::Result<Self> {
+        let mut buf = vec![0u8; 64 * 1024];
+        let n = reader.read(&mut buf)?;
+        let eof = n == 0;
+        let mut s = Self {
+            x1: 0,
+            x2: 0xFFFFFFFF,
+            x: 0,
+            reader,
+            buf,
+            buf_pos: 0,
+            buf_len: n,
+            eof,
+        };
+        let mut x = 0u32;
+        for _ in 0..4 {
+            let b = s.read_byte()? as u32;
+            x = (x << 8) | b;
+        }
+        s.x = x;
+        Ok(s)
+    }
+
+    #[inline(always)]
+    fn read_byte(&mut self) -> io::Result<u8> {
+        if self.buf_pos < self.buf_len {
+            let b = self.buf[self.buf_pos];
+            self.buf_pos += 1;
+            Ok(b)
+        } else if !self.eof {
+            self.buf_len = self.reader.read(&mut self.buf)?;
+            self.buf_pos = 0;
+            if self.buf_len == 0 {
+                self.eof = true;
+                Ok(0)
+            } else {
+                let b = self.buf[0];
+                self.buf_pos = 1;
+                Ok(b)
+            }
+        } else {
+            Ok(0)
+        }
+    }
+
+    #[inline(always)]
+    pub fn decode_bit(&mut self, p0: u32) -> io::Result<u8> {
+        debug_assert!(p0 >= 1 && p0 < SCALE);
+        let xmid = self.x1 + (((self.x2 - self.x1) as u64 * p0 as u64) >> SCALE_BITS) as u32;
+
+        let bit = if self.x <= xmid {
+            self.x2 = xmid;
+            0
+        } else {
+            self.x1 = xmid + 1;
+            1
+        };
+
+        while ((self.x1 ^ self.x2) & 0xFF000000) == 0 {
+            let next_byte = self.read_byte()? as u32;
+            self.x1 <<= 8;
+            self.x2 = (self.x2 << 8) | 0xFF;
+            self.x = (self.x << 8) | next_byte;
+        }
+
+        Ok(bit)
+    }
+}
+
+
 /// Fast Lookup Tables for Sigmoid (Squish) and Logit (Stretch).
 pub struct MathTables {
     pub stretch: [i16; SCALE as usize],
@@ -205,9 +349,81 @@ impl Apm {
     }
 }
 
+/// Bounded rolling circular history buffer supporting both bounded power-of-two windows and unbounded mode.
+#[derive(Clone)]
+pub struct CircularHistory {
+    pub buf: Vec<u8>,
+    pub mask: usize,
+    pub window_size: usize,
+    pub pos: usize,
+    pub is_bounded: bool,
+}
+
+impl CircularHistory {
+    pub fn new(window_size: usize) -> Self {
+        if window_size == 0 {
+            Self {
+                buf: Vec::with_capacity(1024 * 1024 * 4),
+                mask: 0,
+                window_size: 0,
+                pos: 0,
+                is_bounded: false,
+            }
+        } else {
+            let w = window_size.next_power_of_two();
+            Self {
+                buf: vec![0u8; w],
+                mask: w - 1,
+                window_size: w,
+                pos: 0,
+                is_bounded: true,
+            }
+        }
+    }
+
+    #[inline(always)]
+    pub fn get(&self, p: usize) -> u8 {
+        if !self.is_bounded {
+            self.buf[p]
+        } else {
+            self.buf[p & self.mask]
+        }
+    }
+
+    #[inline(always)]
+    pub fn push_byte(&mut self, byte: u8) {
+        if !self.is_bounded {
+            self.buf.push(byte);
+        } else {
+            self.buf[self.pos & self.mask] = byte;
+        }
+        self.pos += 1;
+    }
+
+    #[inline(always)]
+    pub fn is_within_window(&self, p: usize) -> bool {
+        if !self.is_bounded {
+            p < self.pos
+        } else {
+            p < self.pos && (self.pos - p) <= self.window_size
+        }
+    }
+
+    #[inline(always)]
+    pub fn is_range_valid(&self, start: usize, len: usize) -> bool {
+        if start + len > self.pos {
+            return false;
+        }
+        if !self.is_bounded {
+            true
+        } else {
+            (self.pos - start) <= self.window_size
+        }
+    }
+}
+
 /// High-Precision Match Model tracking long repetitive phrases in text history.
 pub struct MatchModel {
-    pub history: Vec<u8>,
     pub head: Vec<u32>,
     pub match_pos: usize,
     pub match_len: usize,
@@ -218,7 +434,6 @@ pub struct MatchModel {
 impl MatchModel {
     pub fn new(conf_factor: u32) -> Self {
         Self {
-            history: Vec::with_capacity(1024 * 1024 * 2),
             head: vec![0u32; 1 << 18], // 262,144 entries (1 MB)
             match_pos: 0,
             match_len: 0,
@@ -228,12 +443,13 @@ impl MatchModel {
     }
 
     #[inline(always)]
-    pub fn on_byte_start(&mut self, b4: u8, b3: u8, b2: u8, b1: u8) {
-        let pos = self.history.len();
+    pub fn on_byte_start(&mut self, hist: &CircularHistory, b4: u8, b3: u8, b2: u8, b1: u8) {
+        let pos = hist.pos;
         if self.match_len >= 4 {
             self.match_pos += 1;
-            if self.match_pos < pos {
-                self.expected_byte = self.history[self.match_pos];
+            let within_window = hist.is_within_window(self.match_pos);
+            if within_window && self.match_pos < pos {
+                self.expected_byte = hist.get(self.match_pos);
                 self.match_len += 1;
             } else {
                 self.match_len = 0;
@@ -244,14 +460,14 @@ impl MatchModel {
             let h = ((b4 as u32) << 24 | (b3 as u32) << 16 | (b2 as u32) << 8 | (b1 as u32))
                 .wrapping_mul(0x9E3779B9) as usize & (self.head.len() - 1);
             let prev = self.head[h] as usize;
-            if prev >= 4 && prev < pos {
-                if self.history[prev - 4] == b4
-                    && self.history[prev - 3] == b3
-                    && self.history[prev - 2] == b2
-                    && self.history[prev - 1] == b1
+            if prev >= 4 && hist.is_range_valid(prev - 4, 5) {
+                if hist.get(prev - 4) == b4
+                    && hist.get(prev - 3) == b3
+                    && hist.get(prev - 2) == b2
+                    && hist.get(prev - 1) == b1
                 {
                     self.match_pos = prev;
-                    self.expected_byte = self.history[prev];
+                    self.expected_byte = hist.get(prev);
                     self.match_len = 4;
                 }
             }
@@ -285,11 +501,6 @@ impl MatchModel {
                 self.match_len = 0;
             }
         }
-    }
-
-    #[inline(always)]
-    pub fn push_byte(&mut self, byte: u8) {
-        self.history.push(byte);
     }
 }
 
@@ -363,70 +574,64 @@ impl BracketModel {
 /// Non-Local Retrieval-Conditioned Prediction Model (RCPP).
 /// Tracks long-range historical occurrences (K >= 16 bytes) across decoded history.
 pub struct RcppModel {
-    pub history: Vec<u8>,
-    pub head: Vec<[u32; 2]>,   // Short/single head mapping K-mer hash -> [previous_prior, last_seen] (1-based offsets)
+    pub head: Vec<[u32; 2]>,      // Short/single head mapping K-mer hash -> [previous_prior, last_seen] (1-based offsets)
     pub head_long: Vec<[u32; 2]>, // Long head mapping K_long hash -> [previous_prior, last_seen] for H-RCPP
-    pub match_pos: usize,      // Current historical position
-    pub match_len: usize,      // Current exact match length
-    pub expected_byte: u8,     // Continuation byte predicted at match_pos + match_len
-    pub conf_factor: u32,      // Scaling factor for confidence (or short head confidence)
-    pub conf_factor_long: u32, // Scaling factor for long matches (match_len >= 12)
-    pub min_match_len: usize,  // Minimum length K for retrieval (default 16, or 8, 10, 12)
-    pub window_size: usize,    // 0 = unbounded linear buffer, >0 = power-of-two rolling circular window
-    pub pos: usize,            // Total stream bytes processed
-    pub hrccp_enabled: bool,   // Hierarchical dual-head mode (equal total memory)
-    pub urcpp_enabled: bool,   // Unified stratified retrieval mode (slot 0 = Long K=12, slot 1 = Short K=6)
-    pub vr_enabled: bool,      // Value-Ranked Utility Eviction mode (4-bit packed utility hysteresis)
+    pub head_2way: Vec<[u32; 4]>, // 2-way set-associative table: 262,144 sets x 4 slots (4.00 MiB)
+    pub match_pos: usize,         // Current historical position
+    pub match_len: usize,         // Current exact match length
+    pub expected_byte: u8,        // Continuation byte predicted at match_pos + match_len
+    pub conf_factor: u32,         // Scaling factor for confidence (or short head confidence)
+    pub conf_factor_long: u32,    // Scaling factor for long matches (match_len >= 12)
+    pub min_match_len: usize,     // Minimum length K for retrieval (default 16, or 8, 10, 12)
+    pub hrccp_enabled: bool,      // Hierarchical dual-head mode (equal total memory)
+    pub urcpp_enabled: bool,      // Unified stratified retrieval mode (slot 0 = Long K=12, slot 1 = Short K=6)
+    pub vr_enabled: bool,         // Value-Ranked Utility Eviction mode (4-bit packed utility hysteresis)
+    pub is_2way: bool,            // 2-way set-associative multi-timescale mode under strict 4.00 MiB memory parity
 }
 
 impl RcppModel {
-    pub fn new(table_size: usize, conf_factor: u32, conf_factor_long: u32, min_match_len: usize, window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool) -> Self {
+    pub fn new(table_size: usize, conf_factor: u32, conf_factor_long: u32, min_match_len: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool, is_2way: bool) -> Self {
         let k = if min_match_len < 4 { 16 } else { min_match_len };
-        let w = if window_size > 0 { window_size.next_power_of_two() } else { 0 };
-        let cap = if w > 0 { w } else { 1024 * 1024 * 4 };
         let (s_size, l_size) = if hrccp_enabled && !urcpp_enabled {
             (table_size / 2, table_size / 2)
         } else {
             (table_size, 0)
         };
         let c_long = if conf_factor_long == 0 { conf_factor } else { conf_factor_long };
+        
+        let (head_1way, head_2way) = if is_2way {
+            (Vec::new(), vec![[0u32; 4]; table_size / 2])
+        } else {
+            (vec![[0u32; 2]; s_size], Vec::new())
+        };
+
         Self {
-            history: Vec::with_capacity(cap),
-            head: vec![[0u32; 2]; s_size],
+            head: head_1way,
             head_long: if l_size > 0 { vec![[0u32; 2]; l_size] } else { Vec::new() },
+            head_2way,
             match_pos: 0,
             match_len: 0,
             expected_byte: 0,
             conf_factor,
             conf_factor_long: c_long,
             min_match_len: k,
-            window_size: w,
-            pos: 0,
             hrccp_enabled: hrccp_enabled && !urcpp_enabled,
             urcpp_enabled,
             vr_enabled,
+            is_2way,
         }
     }
 
     #[inline(always)]
-    fn get_hist(&self, p: usize) -> u8 {
-        if self.window_size == 0 {
-            self.history[p]
-        } else {
-            self.history[p & (self.window_size - 1)]
-        }
-    }
-
-    #[inline(always)]
-    pub fn on_byte_start(&mut self) {
-        let pos = self.pos;
+    pub fn on_byte_start(&mut self, hist: &CircularHistory) {
+        let pos = hist.pos;
         let k = self.min_match_len;
         // 1. Advance existing active match
         if self.match_len >= k {
             self.match_pos += 1;
-            let within_window = self.window_size == 0 || (pos - self.match_pos) < self.window_size;
+            let within_window = hist.is_within_window(self.match_pos);
             if within_window && self.match_pos < pos {
-                self.expected_byte = self.get_hist(self.match_pos);
+                self.expected_byte = hist.get(self.match_pos);
                 self.match_len += 1;
             } else {
                 self.match_len = 0;
@@ -435,13 +640,110 @@ impl RcppModel {
 
         // 2. If no active match and history has >= k bytes, query hash table
         if self.match_len < k {
-            if self.urcpp_enabled {
+            if self.is_2way && self.urcpp_enabled {
+                let mut found = false;
+                // Priority 1: Check Long head (slots [0] and [1]) via 262k sets
+                if pos >= 12 {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..12 {
+                        h ^= hist.get(pos - 12 + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head_2way.len() - 1);
+                    let mut best_cand = 0u32;
+                    let mut best_way = 0usize;
+                    let mut best_util = 0u32;
+                    for way in 0..2 {
+                        let c = self.head_2way[idx][way];
+                        if c != 0 {
+                            let c_start = if self.vr_enabled {
+                                ((c & 0x0FFFFFFF) as usize) - 1
+                            } else {
+                                (c as usize) - 1
+                            };
+                            if hist.is_range_valid(c_start, 13) {
+                                let mut matched = true;
+                                for i in 0..12 {
+                                    if hist.get(c_start + i) != hist.get(pos - 12 + i) {
+                                        matched = false;
+                                        break;
+                                    }
+                                }
+                                if matched {
+                                    let util = (c >> 28) & 0x0F;
+                                    if !found || util >= best_util {
+                                        best_cand = c;
+                                        best_way = way;
+                                        best_util = util;
+                                        self.match_pos = c_start + 12;
+                                        self.expected_byte = hist.get(self.match_pos);
+                                        self.match_len = 12;
+                                        found = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if found && self.vr_enabled {
+                        let new_util = best_util.saturating_add(2).min(15);
+                        self.head_2way[idx][best_way] = (new_util << 28) | (best_cand & 0x0FFFFFFF);
+                    }
+                }
+
+                // Priority 2: Check Short head (slots [2] and [3]) via 262k sets
+                if !found && pos >= k {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..k {
+                        h ^= hist.get(pos - k + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head_2way.len() - 1);
+                    let mut best_cand = 0u32;
+                    let mut best_way = 2usize;
+                    let mut best_util = 0u32;
+                    for way in 2..4 {
+                        let c = self.head_2way[idx][way];
+                        if c != 0 {
+                            let c_start = if self.vr_enabled {
+                                ((c & 0x0FFFFFFF) as usize) - 1
+                            } else {
+                                (c as usize) - 1
+                            };
+                            if hist.is_range_valid(c_start, k + 1) {
+                                let mut matched = true;
+                                for i in 0..k {
+                                    if hist.get(c_start + i) != hist.get(pos - k + i) {
+                                        matched = false;
+                                        break;
+                                    }
+                                }
+                                if matched {
+                                    let util = (c >> 28) & 0x0F;
+                                    if !found || util >= best_util {
+                                        best_cand = c;
+                                        best_way = way;
+                                        best_util = util;
+                                        self.match_pos = c_start + k;
+                                        self.expected_byte = hist.get(self.match_pos);
+                                        self.match_len = k;
+                                        found = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if found && self.vr_enabled {
+                        let new_util = best_util.saturating_add(2).min(15);
+                        self.head_2way[idx][best_way] = (new_util << 28) | (best_cand & 0x0FFFFFFF);
+                    }
+                }
+            } else if self.urcpp_enabled {
                 let mut found = false;
                 // Priority 1: Check long-range head (K=12) via slot [0] in 524k table
                 if pos >= 12 {
                     let mut h: u64 = 0xCBF29CE484222325;
                     for i in 0..12 {
-                        h ^= self.get_hist(pos - 12 + i) as u64;
+                        h ^= hist.get(pos - 12 + i) as u64;
                         h = h.wrapping_mul(0x100000001B3);
                     }
                     let idx = (h as usize) & (self.head.len() - 1);
@@ -452,18 +754,17 @@ impl RcppModel {
                         } else {
                             (c as usize) - 1
                         };
-                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
-                        if within_window && (c_start + 12) < pos {
+                        if hist.is_range_valid(c_start, 13) {
                             let mut matched = true;
                             for i in 0..12 {
-                                if self.get_hist(c_start + i) != self.get_hist(pos - 12 + i) {
+                                if hist.get(c_start + i) != hist.get(pos - 12 + i) {
                                     matched = false;
                                     break;
                                 }
                             }
                             if matched {
                                 self.match_pos = c_start + 12;
-                                self.expected_byte = self.get_hist(self.match_pos);
+                                self.expected_byte = hist.get(self.match_pos);
                                 self.match_len = 12;
                                 found = true;
                                 if self.vr_enabled {
@@ -480,7 +781,7 @@ impl RcppModel {
                 if !found && pos >= k {
                     let mut h: u64 = 0xCBF29CE484222325;
                     for i in 0..k {
-                        h ^= self.get_hist(pos - k + i) as u64;
+                        h ^= hist.get(pos - k + i) as u64;
                         h = h.wrapping_mul(0x100000001B3);
                     }
                     let idx = (h as usize) & (self.head.len() - 1);
@@ -491,18 +792,17 @@ impl RcppModel {
                         } else {
                             (c as usize) - 1
                         };
-                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
-                        if within_window && (c_start + k) < pos {
+                        if hist.is_range_valid(c_start, k + 1) {
                             let mut matched = true;
                             for i in 0..k {
-                                if self.get_hist(c_start + i) != self.get_hist(pos - k + i) {
+                                if hist.get(c_start + i) != hist.get(pos - k + i) {
                                     matched = false;
                                     break;
                                 }
                             }
                             if matched {
                                 self.match_pos = c_start + k;
-                                self.expected_byte = self.get_hist(self.match_pos);
+                                self.expected_byte = hist.get(self.match_pos);
                                 self.match_len = k;
                                 if self.vr_enabled {
                                     let cand_util = (c >> 28) & 0x0F;
@@ -519,7 +819,7 @@ impl RcppModel {
                 if pos >= 12 && !self.head_long.is_empty() {
                     let mut h: u64 = 0xCBF29CE484222325;
                     for i in 0..12 {
-                        h ^= self.get_hist(pos - 12 + i) as u64;
+                        h ^= hist.get(pos - 12 + i) as u64;
                         h = h.wrapping_mul(0x100000001B3);
                     }
                     let idx = (h as usize) & (self.head_long.len() - 1);
@@ -528,8 +828,7 @@ impl RcppModel {
                     for &c in &[entry[1], entry[0]] {
                         if c != 0 {
                             let c_start = (c as usize) - 1;
-                            let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
-                            if within_window && (c_start + 12) < pos {
+                            if hist.is_range_valid(c_start, 13) {
                                 cand = c;
                                 break;
                             }
@@ -539,14 +838,14 @@ impl RcppModel {
                         let prev = (cand as usize) - 1;
                         let mut matched = true;
                         for i in 0..12 {
-                            if self.get_hist(prev + i) != self.get_hist(pos - 12 + i) {
+                            if hist.get(prev + i) != hist.get(pos - 12 + i) {
                                 matched = false;
                                 break;
                             }
                         }
                         if matched {
                             self.match_pos = prev + 12;
-                            self.expected_byte = self.get_hist(self.match_pos);
+                            self.expected_byte = hist.get(self.match_pos);
                             self.match_len = 12;
                             found = true;
                         }
@@ -557,7 +856,7 @@ impl RcppModel {
                 if !found && pos >= k {
                     let mut h: u64 = 0xCBF29CE484222325;
                     for i in 0..k {
-                        h ^= self.get_hist(pos - k + i) as u64;
+                        h ^= hist.get(pos - k + i) as u64;
                         h = h.wrapping_mul(0x100000001B3);
                     }
                     let idx = (h as usize) & (self.head.len() - 1);
@@ -566,8 +865,7 @@ impl RcppModel {
                     for &c in &[entry[1], entry[0]] {
                         if c != 0 {
                             let c_start = (c as usize) - 1;
-                            let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
-                            if within_window && (c_start + k) < pos {
+                            if hist.is_range_valid(c_start, k + 1) {
                                 cand = c;
                                 break;
                             }
@@ -577,14 +875,14 @@ impl RcppModel {
                         let prev = (cand as usize) - 1;
                         let mut matched = true;
                         for i in 0..k {
-                            if self.get_hist(prev + i) != self.get_hist(pos - k + i) {
+                            if hist.get(prev + i) != hist.get(pos - k + i) {
                                 matched = false;
                                 break;
                             }
                         }
                         if matched {
                             self.match_pos = prev + k;
-                            self.expected_byte = self.get_hist(self.match_pos);
+                            self.expected_byte = hist.get(self.match_pos);
                             self.match_len = k;
                         }
                     }
@@ -592,19 +890,17 @@ impl RcppModel {
             } else if pos >= k {
                 let mut h: u64 = 0xCBF29CE484222325;
                 for i in 0..k {
-                    h ^= self.get_hist(pos - k + i) as u64;
+                    h ^= hist.get(pos - k + i) as u64;
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head.len() - 1);
                 let entry = self.head[idx];
 
-                // Candidate is entry[1] then entry[0]
                 let mut cand = 0;
                 for &c in &[entry[1], entry[0]] {
                     if c != 0 {
                         let c_start = (c as usize) - 1;
-                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
-                        if within_window && (c_start + k) < pos {
+                        if hist.is_range_valid(c_start, k + 1) {
                             cand = c;
                             break;
                         }
@@ -615,25 +911,147 @@ impl RcppModel {
                     let prev = (cand as usize) - 1;
                     let mut matched = true;
                     for i in 0..k {
-                        if self.get_hist(prev + i) != self.get_hist(pos - k + i) {
+                        if hist.get(prev + i) != hist.get(pos - k + i) {
                             matched = false;
                             break;
                         }
                     }
                     if matched {
                         self.match_pos = prev + k;
-                        self.expected_byte = self.get_hist(self.match_pos);
+                        self.expected_byte = hist.get(self.match_pos);
                         self.match_len = k;
                     }
                 }
             }
         }
 
-        if self.urcpp_enabled {
+        if self.is_2way && self.urcpp_enabled {
+            // 2-Way set-associative insertion for Long head (slots [0] and [1])
             if pos >= 12 {
                 let mut h: u64 = 0xCBF29CE484222325;
                 for i in 0..12 {
-                    h ^= self.get_hist(pos - 12 + i) as u64;
+                    h ^= hist.get(pos - 12 + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head_2way.len() - 1);
+                let new_val = ((pos - 12 + 1) as u32) & 0x0FFFFFFF;
+                let c0 = self.head_2way[idx][0];
+                let c1 = self.head_2way[idx][1];
+
+                let mut matched_way = None;
+                for way in 0..2 {
+                    let c = self.head_2way[idx][way];
+                    if c != 0 {
+                        let start = ((c & 0x0FFFFFFF) as usize) - 1;
+                        if hist.is_range_valid(start, 12) {
+                            let mut same = true;
+                            for i in 0..12 {
+                                if hist.get(start + i) != hist.get(pos - 12 + i) {
+                                    same = false;
+                                    break;
+                                }
+                            }
+                            if same {
+                                matched_way = Some(way);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if let Some(way) = matched_way {
+                    let old = self.head_2way[idx][way];
+                    let util = (old >> 28) & 0x0F;
+                    let new_util = util.saturating_add(1).min(15);
+                    self.head_2way[idx][way] = (new_util << 28) | new_val;
+                } else {
+                    let s0_valid = c0 != 0 && hist.is_range_valid(((c0 & 0x0FFFFFFF) as usize) - 1, 12);
+                    let s1_valid = c1 != 0 && hist.is_range_valid(((c1 & 0x0FFFFFFF) as usize) - 1, 12);
+
+                    if !s0_valid {
+                        self.head_2way[idx][0] = (1 << 28) | new_val;
+                    } else if !s1_valid {
+                        self.head_2way[idx][1] = (1 << 28) | new_val;
+                    } else {
+                        let u0 = (c0 >> 28) & 0x0F;
+                        let u1 = (c1 >> 28) & 0x0F;
+                        let victim = if u0 <= u1 { 0 } else { 1 };
+                        let victim_u = if victim == 0 { u0 } else { u1 };
+                        let victim_c = if victim == 0 { c0 } else { c1 };
+                        if victim_u <= 1 {
+                            self.head_2way[idx][victim] = (1 << 28) | new_val;
+                        } else {
+                            self.head_2way[idx][victim] = ((victim_u - 1) << 28) | (victim_c & 0x0FFFFFFF);
+                        }
+                    }
+                }
+            }
+
+            // 2-Way set-associative insertion for Short head (slots [2] and [3])
+            if pos >= k {
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..k {
+                    h ^= hist.get(pos - k + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head_2way.len() - 1);
+                let new_val = ((pos - k + 1) as u32) & 0x0FFFFFFF;
+                let c2 = self.head_2way[idx][2];
+                let c3 = self.head_2way[idx][3];
+
+                let mut matched_way = None;
+                for way in 2..4 {
+                    let c = self.head_2way[idx][way];
+                    if c != 0 {
+                        let start = ((c & 0x0FFFFFFF) as usize) - 1;
+                        if hist.is_range_valid(start, k) {
+                            let mut same = true;
+                            for i in 0..k {
+                                if hist.get(start + i) != hist.get(pos - k + i) {
+                                    same = false;
+                                    break;
+                                }
+                            }
+                            if same {
+                                matched_way = Some(way);
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if let Some(way) = matched_way {
+                    let old = self.head_2way[idx][way];
+                    let util = (old >> 28) & 0x0F;
+                    let new_util = util.saturating_add(1).min(15);
+                    self.head_2way[idx][way] = (new_util << 28) | new_val;
+                } else {
+                    let s2_valid = c2 != 0 && hist.is_range_valid(((c2 & 0x0FFFFFFF) as usize) - 1, k);
+                    let s3_valid = c3 != 0 && hist.is_range_valid(((c3 & 0x0FFFFFFF) as usize) - 1, k);
+
+                    if !s2_valid {
+                        self.head_2way[idx][2] = (1 << 28) | new_val;
+                    } else if !s3_valid {
+                        self.head_2way[idx][3] = (1 << 28) | new_val;
+                    } else {
+                        let u2 = (c2 >> 28) & 0x0F;
+                        let u3 = (c3 >> 28) & 0x0F;
+                        let victim = if u2 <= u3 { 2 } else { 3 };
+                        let victim_u = if victim == 2 { u2 } else { u3 };
+                        let victim_c = if victim == 2 { c2 } else { c3 };
+                        if victim_u <= 1 {
+                            self.head_2way[idx][victim] = (1 << 28) | new_val;
+                        } else {
+                            self.head_2way[idx][victim] = ((victim_u - 1) << 28) | (victim_c & 0x0FFFFFFF);
+                        }
+                    }
+                }
+            }
+        } else if self.urcpp_enabled {
+            if pos >= 12 {
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..12 {
+                    h ^= hist.get(pos - 12 + i) as u64;
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head.len() - 1);
@@ -645,20 +1063,24 @@ impl RcppModel {
                     } else {
                         let old_util = (old >> 28) & 0x0F;
                         let old_start = ((old & 0x0FFFFFFF) as usize) - 1;
-                        let mut same = true;
-                        for i in 0..12 {
-                            if self.get_hist(old_start + i) != self.get_hist(pos - 12 + i) {
-                                same = false;
-                                break;
-                            }
-                        }
-                        if same {
-                            let new_util = old_util.saturating_add(1).min(15);
-                            self.head[idx][0] = (new_util << 28) | new_val;
-                        } else if old_util <= 1 {
+                        if !hist.is_range_valid(old_start, 12) {
                             self.head[idx][0] = (1 << 28) | new_val;
                         } else {
-                            self.head[idx][0] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                            let mut same = true;
+                            for i in 0..12 {
+                                if hist.get(old_start + i) != hist.get(pos - 12 + i) {
+                                    same = false;
+                                    break;
+                                }
+                            }
+                            if same {
+                                let new_util = old_util.saturating_add(1).min(15);
+                                self.head[idx][0] = (new_util << 28) | new_val;
+                            } else if old_util <= 1 {
+                                self.head[idx][0] = (1 << 28) | new_val;
+                            } else {
+                                self.head[idx][0] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                            }
                         }
                     }
                 } else {
@@ -668,7 +1090,7 @@ impl RcppModel {
             if pos >= k {
                 let mut h: u64 = 0xCBF29CE484222325;
                 for i in 0..k {
-                    h ^= self.get_hist(pos - k + i) as u64;
+                    h ^= hist.get(pos - k + i) as u64;
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head.len() - 1);
@@ -680,20 +1102,24 @@ impl RcppModel {
                     } else {
                         let old_util = (old >> 28) & 0x0F;
                         let old_start = ((old & 0x0FFFFFFF) as usize) - 1;
-                        let mut same = true;
-                        for i in 0..k {
-                            if self.get_hist(old_start + i) != self.get_hist(pos - k + i) {
-                                same = false;
-                                break;
-                            }
-                        }
-                        if same {
-                            let new_util = old_util.saturating_add(1).min(15);
-                            self.head[idx][1] = (new_util << 28) | new_val;
-                        } else if old_util <= 1 {
+                        if !hist.is_range_valid(old_start, k) {
                             self.head[idx][1] = (1 << 28) | new_val;
                         } else {
-                            self.head[idx][1] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                            let mut same = true;
+                            for i in 0..k {
+                                if hist.get(old_start + i) != hist.get(pos - k + i) {
+                                    same = false;
+                                    break;
+                                }
+                            }
+                            if same {
+                                let new_util = old_util.saturating_add(1).min(15);
+                                self.head[idx][1] = (new_util << 28) | new_val;
+                            } else if old_util <= 1 {
+                                self.head[idx][1] = (1 << 28) | new_val;
+                            } else {
+                                self.head[idx][1] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                            }
                         }
                     }
                 } else {
@@ -736,32 +1162,20 @@ impl RcppModel {
     }
 
     #[inline(always)]
-    pub fn push_byte(&mut self, byte: u8) {
-        let pos = self.pos;
-        if self.window_size == 0 {
-            self.history.push(byte);
-        } else {
-            if self.history.len() < self.window_size {
-                self.history.push(byte);
-            } else {
-                let idx = pos & (self.window_size - 1);
-                self.history[idx] = byte;
-            }
-        }
-        self.pos += 1;
-        let new_pos = self.pos;
-        let k = self.min_match_len;
-
+    pub fn on_byte_end(&mut self, hist: &CircularHistory) {
         if self.urcpp_enabled {
             return;
         }
+
+        let new_pos = hist.pos;
+        let k = self.min_match_len;
 
         if self.hrccp_enabled {
             if new_pos >= 12 && !self.head_long.is_empty() {
                 let start = new_pos - 12;
                 let mut h: u64 = 0xCBF29CE484222325;
                 for i in 0..12 {
-                    h ^= self.get_hist(start + i) as u64;
+                    h ^= hist.get(start + i) as u64;
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head_long.len() - 1);
@@ -774,7 +1188,7 @@ impl RcppModel {
             let start = new_pos - k;
             let mut h: u64 = 0xCBF29CE484222325;
             for i in 0..k {
-                h ^= self.get_hist(start + i) as u64;
+                h ^= hist.get(start + i) as u64;
                 h = h.wrapping_mul(0x100000001B3);
             }
             let idx = (h as usize) & (self.head.len() - 1);
@@ -790,8 +1204,16 @@ fn default_false() -> bool {
     false
 }
 
+fn default_true() -> bool {
+    true
+}
+
 fn default_arm_rate() -> u32 {
     32
+}
+
+fn default_window_size() -> usize {
+    4 * 1024 * 1024
 }
 
 fn default_arm_bins() -> usize {
@@ -802,6 +1224,7 @@ fn default_arm_threshold() -> i32 {
     300
 }
 
+#[allow(dead_code)]
 fn default_zero() -> usize {
     0
 }
@@ -847,14 +1270,16 @@ pub struct MixerConfig {
     pub rcpp_conf_factor_long: u32,
     #[serde(default = "default_rcpp_min_len")]
     pub rcpp_min_len: usize,
-    #[serde(default = "default_zero")]
+    #[serde(default = "default_window_size", alias = "window_size")]
     pub rcpp_window_size: usize,
     #[serde(default = "default_false")]
     pub hrccp_enabled: bool,
-    #[serde(default = "default_false")]
+    #[serde(default = "default_true")]
     pub urcpp_enabled: bool,
-    #[serde(default = "default_false")]
+    #[serde(default = "default_true")]
     pub rcpp_vr_enabled: bool,
+    #[serde(default = "default_true")]
+    pub rcpp_2way_associative: bool,
     #[serde(default = "default_false")]
     pub arm_enabled: bool,
     #[serde(default = "default_arm_rate")]
@@ -887,10 +1312,11 @@ impl Default for MixerConfig {
             rcpp_confidence_factor: 45,
             rcpp_conf_factor_long: 0,
             rcpp_min_len: 6,
-            rcpp_window_size: 0,
+            rcpp_window_size: 4 * 1024 * 1024,
             hrccp_enabled: false,
             urcpp_enabled: true,
             rcpp_vr_enabled: true,
+            rcpp_2way_associative: true,
             arm_enabled: false,
             arm_rate: 32,
             arm_bins: 3,
@@ -916,10 +1342,11 @@ pub struct ModelEnsemble {
     pub match_model: MatchModel,
     pub bracket_model: BracketModel,
     pub rcpp_model: RcppModel,
+    pub history: CircularHistory,
 }
 
 impl ModelEnsemble {
-    pub fn new(conf_factor: u32, rcpp_conf_factor: u32, rcpp_conf_factor_long: u32, rcpp_min_len: usize, rcpp_window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool) -> Self {
+    pub fn new(conf_factor: u32, rcpp_conf_factor: u32, rcpp_conf_factor_long: u32, rcpp_min_len: usize, rcpp_window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool, is_2way: bool) -> Self {
         Self {
             order0: [1, 1],
             order1: vec![[1, 1]; 256 * 256],
@@ -930,8 +1357,22 @@ impl ModelEnsemble {
             word_model: vec![[1, 1]; 65536],
             match_model: MatchModel::new(conf_factor),
             bracket_model: BracketModel::new(),
-            rcpp_model: RcppModel::new(524288, rcpp_conf_factor, rcpp_conf_factor_long, rcpp_min_len, rcpp_window_size, hrccp_enabled, urcpp_enabled, vr_enabled),
+            rcpp_model: RcppModel::new(524288, rcpp_conf_factor, rcpp_conf_factor_long, rcpp_min_len, hrccp_enabled, urcpp_enabled, vr_enabled, is_2way),
+            history: CircularHistory::new(rcpp_window_size),
         }
+    }
+
+    #[inline(always)]
+    pub fn on_byte_start(&mut self, b4: u8, b3: u8, b2: u8, b1: u8) {
+        self.match_model.on_byte_start(&self.history, b4, b3, b2, b1);
+        self.rcpp_model.on_byte_start(&self.history);
+    }
+
+    #[inline(always)]
+    pub fn on_byte_end(&mut self, byte: u8) {
+        self.history.push_byte(byte);
+        self.bracket_model.on_byte(byte);
+        self.rcpp_model.on_byte_end(&self.history);
     }
 
     #[inline(always)]
@@ -1240,6 +1681,14 @@ impl ArmModel {
 pub struct ContextMixingEngine;
 
 impl ContextMixingEngine {
+    pub fn compress_slice(data: &[u8]) -> Vec<u8> {
+        Self::compress_with_config(data, &MixerConfig::default())
+    }
+
+    pub fn decompress_slice(stream: &[u8]) -> Result<Vec<u8>, &'static str> {
+        Self::decompress_with_config(stream, &MixerConfig::default())
+    }
+
     pub fn compress(data: &[u8]) -> Vec<u8> {
         Self::compress_with_config(data, &MixerConfig::default())
     }
@@ -1249,232 +1698,38 @@ impl ContextMixingEngine {
     }
 
     pub fn compress_with_config(data: &[u8], config: &MixerConfig) -> Vec<u8> {
-        let n = data.len();
-        if n == 0 {
-            let mut out = b"ZX".to_vec();
-            out.extend_from_slice(&0u32.to_le_bytes());
-            return out;
-        }
-
-        let mut rc = BitRangeCoder::new_encoder();
-        let mut ensemble = ModelEnsemble::new(
-            config.match_confidence_factor,
-            config.rcpp_confidence_factor,
-            config.rcpp_conf_factor_long,
-            config.rcpp_min_len,
-            config.rcpp_window_size,
-            config.hrccp_enabled,
-            config.urcpp_enabled,
-            config.rcpp_vr_enabled,
-        );
-        let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
-        let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
-        let mut apm = Apm::new(num_apm_ctx);
-        let mut arm = ArmModel::new(config.arm_bins, config.arm_threshold);
-
-        let mut b1 = 0u8;
-        let mut b2 = 0u8;
-        let mut b3 = 0u8;
-        let mut b4 = 0u8;
-        let mut b6_ctx = 0u64;
-        let mut word_hash = 0usize;
-
-        for &byte in data {
-            ensemble.match_model.on_byte_start(b4, b3, b2, b1);
-            ensemble.rcpp_model.on_byte_start();
-
-            let regime = if config.moe_regimes >= 8 {
-                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
-                if ensemble.bracket_model.in_tag {
-                    0
-                } else if max_match >= 12 {
-                    1
-                } else if max_match >= 4 {
-                    2
-                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
-                    3
-                } else if b1.is_ascii_alphabetic() {
-                    4
-                } else if b1.is_ascii_whitespace() {
-                    5
-                } else if b1.is_ascii_digit() {
-                    6
-                } else {
-                    7
-                }
-            } else if config.moe_regimes == 7 {
-                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
-                if ensemble.bracket_model.in_tag {
-                    0
-                } else if max_match >= 12 {
-                    1
-                } else if max_match >= 4 {
-                    2
-                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
-                    3
-                } else if b1.is_ascii_alphabetic() {
-                    4
-                } else if b1.is_ascii_whitespace() {
-                    5
-                } else {
-                    6
-                }
-            } else if config.moe_regimes == 6 {
-                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
-                if ensemble.bracket_model.in_tag {
-                    0
-                } else if max_match >= 12 {
-                    1
-                } else if max_match >= 4 {
-                    2
-                } else if b1.is_ascii_alphabetic() {
-                    3
-                } else if b1.is_ascii_whitespace() {
-                    4
-                } else {
-                    5
-                }
-            } else if config.moe_regimes == 4 {
-                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
-                if ensemble.bracket_model.in_tag {
-                    0
-                } else if max_match >= 12 {
-                    1
-                } else if max_match >= 4 {
-                    2
-                } else {
-                    3
-                }
-            } else {
-                if ensemble.bracket_model.in_tag {
-                    REGIME_TAG
-                } else if ensemble.match_model.match_len >= 8 || ensemble.rcpp_model.match_len >= 8 {
-                    REGIME_MATCH
-                } else {
-                    REGIME_PROSE
-                }
-            };
-
-            let mut curr_byte = 1usize;
-
-            for bit_pos in (0..8).rev() {
-                let bit = (byte >> bit_pos) & 1;
-
-                let c1 = (b1 as usize) << 8 | curr_byte;
-                let c2 = ((((b2 as usize) << 8 | (b1 as usize)).wrapping_mul(0x9E3779B9) ^ curr_byte))
-                    & (ensemble.order2.len() - 1);
-                let c3 = ((((b3 as usize) << 16 | (b2 as usize) << 8 | (b1 as usize))
-                    .wrapping_mul(0x85EBCA6B)
-                    ^ curr_byte))
-                    & (ensemble.order3.len() - 1);
-                let c4 = ((((b4 as usize) << 24
-                    | (b3 as usize) << 16
-                    | (b2 as usize) << 8
-                    | (b1 as usize))
-                    .wrapping_mul(0xC2B2AE35)
-                    ^ curr_byte))
-                    & (ensemble.order4.len() - 1);
-                let c6 = ((b6_ctx.wrapping_mul(0x27D4EB2F165667C5) ^ (curr_byte as u64)) as usize)
-                    & (ensemble.order6.len() - 1);
-                let cw = (word_hash ^ curr_byte) & (ensemble.word_model.len() - 1);
-
-                // 1. Multi-model ensemble predictions
-                let preds = ensemble.predict_all(curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
-
-                // 2. Online neural logistic mixing
-                let dot = if config.moe_enabled {
-                    mixer.dot_moe(curr_byte, regime, &preds)
-                } else {
-                    mixer.dot(curr_byte, &preds)
-                };
-                let raw_mixed = mixer.math.get_squish(dot);
-
-                let p_for_apm = if config.arm_enabled && !config.arm_post_apm {
-                    let delta = arm.predict_delta(curr_byte, regime);
-                    mixer.math.get_squish(dot + delta)
-                } else {
-                    raw_mixed
-                };
-
-                // 3. APM non-linear calibration
-                let apm_ctx = if config.moe_apm_per_regime {
-                    (regime * 256) | (curr_byte % 256)
-                } else {
-                    curr_byte
-                };
-                let apm_p0 = apm.predict(apm_ctx, p_for_apm);
-
-                let final_p0 = if config.arm_enabled && config.arm_post_apm {
-                    let delta = arm.predict_delta(curr_byte, regime);
-                    let apm_logit = mixer.math.get_stretch(apm_p0);
-                    mixer.math.get_squish(apm_logit + delta)
-                } else {
-                    apm_p0
-                };
-
-                // 4. Bit-level arithmetic coding
-                rc.encode_bit(bit, final_p0);
-
-                // 5. Online reinforcement / gradient updates
-                let target = if bit == 0 { SCALE as i32 } else { 0 };
-                let raw_err = target - (raw_mixed as i32);
-                let arm_err = target - (final_p0 as i32);
-
-                if config.moe_enabled {
-                    mixer.update_moe(curr_byte, regime, &preds, raw_mixed, bit, config.moe_base_lr, config.moe_delta_lr);
-                } else {
-                    mixer.update(curr_byte, &preds, raw_mixed, bit);
-                }
-                if config.arm_enabled {
-                    arm.update(curr_byte, regime, arm_err, raw_err, config.arm_rate);
-                }
-                apm.update(apm_ctx, p_for_apm, bit, config.apm_rate);
-                ensemble.update_all(bit, curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
-
-                curr_byte = (curr_byte << 1) | (bit as usize);
-            }
-
-            ensemble.match_model.push_byte(byte);
-            ensemble.bracket_model.on_byte(byte);
-            ensemble.rcpp_model.push_byte(byte);
-
-            b4 = b3;
-            b3 = b2;
-            b2 = b1;
-            b1 = byte;
-            b6_ctx = (b6_ctx << 8) | (byte as u64);
-            if byte.is_ascii_alphanumeric() {
-                word_hash = (word_hash * 37 + byte as usize) & 0xFFFF;
-            } else {
-                word_hash = 0;
-            }
-        }
-
-        rc.flush();
-
-        let mut out = Vec::with_capacity(rc.out.len() + 6);
-        out.extend_from_slice(b"ZX");
-        out.extend_from_slice(&(n as u32).to_le_bytes());
-        out.extend_from_slice(&rc.out);
+        let mut cursor = std::io::Cursor::new(data);
+        let mut out = Vec::new();
+        Self::compress_stream(&mut cursor, &mut out, Some(data.len() as u64), config)
+            .expect("In-memory compression failed");
         out
     }
 
     pub fn decompress_with_config(stream: &[u8], config: &MixerConfig) -> Result<Vec<u8>, &'static str> {
-        if stream.len() < 6 {
-            return Err("Stream too short for ZX header");
-        }
-        if &stream[0..2] != b"ZX" {
-            return Err("Invalid ZX magic");
+        let mut cursor = std::io::Cursor::new(stream);
+        let mut out = Vec::new();
+        Self::decompress_stream(&mut cursor, &mut out, config)
+            .map_err(|_| "Decompression failed")?;
+        Ok(out)
+    }
+
+    pub fn compress_stream<R: Read, W: Write>(
+        reader: &mut R,
+        writer: &mut W,
+        total_len: Option<u64>,
+        config: &MixerConfig,
+    ) -> io::Result<u64> {
+        let total = total_len.unwrap_or(0);
+
+        // Write 6-byte ZX header
+        writer.write_all(b"ZX")?;
+        writer.write_all(&(total as u32).to_le_bytes())?;
+
+        if total == 0 {
+            return Ok(6);
         }
 
-        let orig_len = u32::from_le_bytes([stream[2], stream[3], stream[4], stream[5]]) as usize;
-        if orig_len == 0 {
-            return Ok(Vec::new());
-        }
-
-        let payload = &stream[6..];
-        let mut rc = BitRangeDecoder::new(payload);
-
+        let mut rc = BitRangeCoderStream::new(writer);
         let mut ensemble = ModelEnsemble::new(
             config.match_confidence_factor,
             config.rcpp_confidence_factor,
@@ -1484,6 +1739,7 @@ impl ContextMixingEngine {
             config.hrccp_enabled,
             config.urcpp_enabled,
             config.rcpp_vr_enabled,
+            config.rcpp_2way_associative,
         );
         let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
         let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
@@ -1497,11 +1753,229 @@ impl ContextMixingEngine {
         let mut b6_ctx = 0u64;
         let mut word_hash = 0usize;
 
-        let mut out = Vec::with_capacity(orig_len);
+        let mut chunk_buf = vec![0u8; 64 * 1024];
+
+        loop {
+            let n = reader.read(&mut chunk_buf)?;
+            if n == 0 {
+                break;
+            }
+
+            for &byte in &chunk_buf[..n] {
+                ensemble.on_byte_start(b4, b3, b2, b1);
+
+                let regime = if config.moe_regimes >= 8 {
+                    let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                    if ensemble.bracket_model.in_tag {
+                        0
+                    } else if max_match >= 12 {
+                        1
+                    } else if max_match >= 4 {
+                        2
+                    } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                        3
+                    } else if b1.is_ascii_alphabetic() {
+                        4
+                    } else if b1.is_ascii_whitespace() {
+                        5
+                    } else if b1.is_ascii_digit() {
+                        6
+                    } else {
+                        7
+                    }
+                } else if config.moe_regimes == 7 {
+                    let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                    if ensemble.bracket_model.in_tag {
+                        0
+                    } else if max_match >= 12 {
+                        1
+                    } else if max_match >= 4 {
+                        2
+                    } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                        3
+                    } else if b1.is_ascii_alphabetic() {
+                        4
+                    } else if b1.is_ascii_whitespace() {
+                        5
+                    } else {
+                        6
+                    }
+                } else if config.moe_regimes == 6 {
+                    let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                    if ensemble.bracket_model.in_tag {
+                        0
+                    } else if max_match >= 12 {
+                        1
+                    } else if max_match >= 4 {
+                        2
+                    } else if b1.is_ascii_alphabetic() {
+                        3
+                    } else if b1.is_ascii_whitespace() {
+                        4
+                    } else {
+                        5
+                    }
+                } else if config.moe_regimes == 4 {
+                    let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                    if ensemble.bracket_model.in_tag {
+                        0
+                    } else if max_match >= 12 {
+                        1
+                    } else if max_match >= 4 {
+                        2
+                    } else {
+                        3
+                    }
+                } else {
+                    if ensemble.bracket_model.in_tag {
+                        REGIME_TAG
+                    } else if ensemble.match_model.match_len >= 8 || ensemble.rcpp_model.match_len >= 8 {
+                        REGIME_MATCH
+                    } else {
+                        REGIME_PROSE
+                    }
+                };
+
+                let mut curr_byte = 1usize;
+
+                for bit_pos in (0..8).rev() {
+                    let bit = (byte >> bit_pos) & 1;
+
+                    let c1 = (b1 as usize) << 8 | curr_byte;
+                    let c2 = ((((b2 as usize) << 8 | (b1 as usize)).wrapping_mul(0x9E3779B9) ^ curr_byte))
+                        & (ensemble.order2.len() - 1);
+                    let c3 = ((((b3 as usize) << 16 | (b2 as usize) << 8 | (b1 as usize))
+                        .wrapping_mul(0x85EBCA6B)
+                        ^ curr_byte))
+                        & (ensemble.order3.len() - 1);
+                    let c4 = ((((b4 as usize) << 24
+                        | (b3 as usize) << 16
+                        | (b2 as usize) << 8
+                        | (b1 as usize))
+                        .wrapping_mul(0xC2B2AE35)
+                        ^ curr_byte))
+                        & (ensemble.order4.len() - 1);
+                    let c6 = ((b6_ctx.wrapping_mul(0x27D4EB2F165667C5) ^ (curr_byte as u64)) as usize)
+                        & (ensemble.order6.len() - 1);
+                    let cw = (word_hash ^ curr_byte) & (ensemble.word_model.len() - 1);
+
+                    let preds = ensemble.predict_all(curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
+
+                    let dot = if config.moe_enabled {
+                        mixer.dot_moe(curr_byte, regime, &preds)
+                    } else {
+                        mixer.dot(curr_byte, &preds)
+                    };
+                    let raw_mixed = mixer.math.get_squish(dot);
+
+                    let p_for_apm = if config.arm_enabled && !config.arm_post_apm {
+                        let delta = arm.predict_delta(curr_byte, regime);
+                        mixer.math.get_squish(dot + delta)
+                    } else {
+                        raw_mixed
+                    };
+
+                    let apm_ctx = if config.moe_apm_per_regime {
+                        (regime * 256) | (curr_byte % 256)
+                    } else {
+                        curr_byte
+                    };
+                    let apm_p0 = apm.predict(apm_ctx, p_for_apm);
+
+                    let final_p0 = if config.arm_enabled && config.arm_post_apm {
+                        let delta = arm.predict_delta(curr_byte, regime);
+                        let apm_logit = mixer.math.get_stretch(apm_p0);
+                        mixer.math.get_squish(apm_logit + delta)
+                    } else {
+                        apm_p0
+                    };
+
+                    rc.encode_bit(bit, final_p0)?;
+
+                    let target = if bit == 0 { SCALE as i32 } else { 0 };
+                    let raw_err = target - (raw_mixed as i32);
+                    let arm_err = target - (final_p0 as i32);
+
+                    if config.moe_enabled {
+                        mixer.update_moe(curr_byte, regime, &preds, raw_mixed, bit, config.moe_base_lr, config.moe_delta_lr);
+                    } else {
+                        mixer.update(curr_byte, &preds, raw_mixed, bit);
+                    }
+                    if config.arm_enabled {
+                        arm.update(curr_byte, regime, arm_err, raw_err, config.arm_rate);
+                    }
+                    apm.update(apm_ctx, p_for_apm, bit, config.apm_rate);
+                    ensemble.update_all(bit, curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
+
+                    curr_byte = (curr_byte << 1) | (bit as usize);
+                }
+
+                ensemble.on_byte_end(byte);
+
+                b4 = b3;
+                b3 = b2;
+                b2 = b1;
+                b1 = byte;
+                b6_ctx = (b6_ctx << 8) | (byte as u64);
+                if byte.is_ascii_alphanumeric() {
+                    word_hash = (word_hash * 37 + byte as usize) & 0xFFFF;
+                } else {
+                    word_hash = 0;
+                }
+            }
+        }
+
+        let payload_len = rc.flush()?;
+        Ok(6 + payload_len)
+    }
+
+    pub fn decompress_stream<R: Read, W: Write>(
+        reader: &mut R,
+        writer: &mut W,
+        config: &MixerConfig,
+    ) -> io::Result<u64> {
+        let mut hdr = [0u8; 6];
+        reader.read_exact(&mut hdr)?;
+
+        if &hdr[0..2] != b"ZX" {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid ZX magic"));
+        }
+
+        let orig_len = u32::from_le_bytes([hdr[2], hdr[3], hdr[4], hdr[5]]) as usize;
+        if orig_len == 0 {
+            return Ok(0);
+        }
+
+        let mut rc = BitRangeDecoderStream::new(reader)?;
+
+        let mut ensemble = ModelEnsemble::new(
+            config.match_confidence_factor,
+            config.rcpp_confidence_factor,
+            config.rcpp_conf_factor_long,
+            config.rcpp_min_len,
+            config.rcpp_window_size,
+            config.hrccp_enabled,
+            config.urcpp_enabled,
+            config.rcpp_vr_enabled,
+            config.rcpp_2way_associative,
+        );
+        let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
+        let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
+        let mut apm = Apm::new(num_apm_ctx);
+        let mut arm = ArmModel::new(config.arm_bins, config.arm_threshold);
+
+        let mut b1 = 0u8;
+        let mut b2 = 0u8;
+        let mut b3 = 0u8;
+        let mut b4 = 0u8;
+        let mut b6_ctx = 0u64;
+        let mut word_hash = 0usize;
+
+        let mut out_chunk = Vec::with_capacity(64 * 1024);
+        let mut bytes_decompressed = 0usize;
 
         for _ in 0..orig_len {
-            ensemble.match_model.on_byte_start(b4, b3, b2, b1);
-            ensemble.rcpp_model.on_byte_start();
+            ensemble.on_byte_start(b4, b3, b2, b1);
 
             let regime = if config.moe_regimes >= 8 {
                 let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
@@ -1612,7 +2086,6 @@ impl ContextMixingEngine {
                     raw_mixed
                 };
 
-                // 3. APM non-linear calibration
                 let apm_ctx = if config.moe_apm_per_regime {
                     (regime * 256) | (curr_byte % 256)
                 } else {
@@ -1628,7 +2101,7 @@ impl ContextMixingEngine {
                     apm_p0
                 };
 
-                let bit = rc.decode_bit(final_p0);
+                let bit = rc.decode_bit(final_p0)?;
                 byte_val |= bit << bit_pos;
 
                 let target = if bit == 0 { SCALE as i32 } else { 0 };
@@ -1649,10 +2122,13 @@ impl ContextMixingEngine {
                 curr_byte = (curr_byte << 1) | (bit as usize);
             }
 
-            out.push(byte_val);
-            ensemble.match_model.push_byte(byte_val);
-            ensemble.bracket_model.on_byte(byte_val);
-            ensemble.rcpp_model.push_byte(byte_val);
+            out_chunk.push(byte_val);
+            if out_chunk.len() >= 64 * 1024 {
+                writer.write_all(&out_chunk)?;
+                out_chunk.clear();
+            }
+
+            ensemble.on_byte_end(byte_val);
 
             b4 = b3;
             b3 = b2;
@@ -1664,9 +2140,16 @@ impl ContextMixingEngine {
             } else {
                 word_hash = 0;
             }
+
+            bytes_decompressed += 1;
         }
 
-        Ok(out)
+        if !out_chunk.is_empty() {
+            writer.write_all(&out_chunk)?;
+        }
+        writer.flush()?;
+
+        Ok(bytes_decompressed as u64)
     }
 }
 
@@ -1836,5 +2319,21 @@ mod tests {
         let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
             .expect("U-RCPP decompression failed");
         assert_eq!(text.to_vec(), decomp, "U-RCPP failed bit-exact invertibility!");
+    }
+
+    #[test]
+    fn test_context_mixer_with_2way_associative_invertible() {
+        let text = b"Two-Way Associative Multi-Timescale Retrieval (INV-033). \
+                     Partitioning 1,048,576 slots into 262,144 sets of 4 ways (2 Long ways, 2 Short ways) \
+                     preserves strict 4.00 MiB memory parity and provides multi-timescale anchor retention.".repeat(15);
+        let mut cfg = MixerConfig::default();
+        cfg.rcpp_min_len = 6;
+        cfg.urcpp_enabled = true;
+        cfg.rcpp_vr_enabled = true;
+        cfg.rcpp_2way_associative = true;
+        let comp = ContextMixingEngine::compress_with_config(&text, &cfg);
+        let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
+            .expect("2-Way Associative U-RCPP decompression failed");
+        assert_eq!(text.to_vec(), decomp, "2-Way Associative U-RCPP failed bit-exact invertibility!");
     }
 }

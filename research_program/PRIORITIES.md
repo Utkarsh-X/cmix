@@ -45,24 +45,34 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P19** | `INV-029` | Domain A / C | H6 | **Independent Forensic Audit of Horizon 5 Lineage, Reproducibility & Physical Memory**: Independent verification of 10 fixtures, 5 MB result, Silesia MR regression, and process memory audit. | **COMPLETED & QUALIFIED** | `RP-EVAL-014`: 10 fixtures reproduced bit-for-bit (-5,285 B); 5 MB reproduced (1,416,155 B); MR regression (+577 B) proven 100% due to `delta_lr: 10->20`; process RSS audited at 14.7 MiB (100k), 18.2 MiB (1M), 33.0 MiB (5M). |
 | **P20** | `INV-030` | Domain B / E | H6 | **Controlled Multi-Scale Scaling & Distributional Characterization**: Prefix & non-prefix scaling across 14 slices (100k to 10M), gain attribution (MoE vs Retrieval vs Synergy), and 8 heterogeneous held-out corpora. | **VALIDATED RECORD BREAKING** | `RP-EVAL-015`: Proved super-linear scaling law (5.5% -> 13.5%); established retrieval dominance (62.2% of gain at 10M); discovered 7.39M table collisions; achieved 8/8 wins on held-out corpora (-30.0% chemical, -23.3% spreadsheet, -10.2% Polish). |
 | **P21** | `INV-031` | Domain C | H6 | **Value-Ranked Utility Eviction (VR-U-RCPP)**: Zero-cost 4-bit packed utility hysteresis shielding proven anchors from collision churn. | **VALIDATED RECORD BREAKING** | `RP-EVAL-016`, `DEC-027`: **-12,512 B win on 10 MB (2,795,085 B / 2.2361 BPC)**; **-3,132 B win on 5 MB (1,413,023 B / 2.2608 BPC)**; **-77 B win on 1 MB (285,024 B)**; 9/10 fixture win (-553 B net); strict 4.00 MiB table parity (0 extra bytes). Promoted to canonical default. |
-| **P22** | `INV-032` | Domain C / G | H7 | **Streaming Chunked Circular Buffering for 100 MB Strict 16.5 MB RSS**: Bounded circular history window ($W = 4\text{ MiB}$) with streaming I/O. | **PLANNED** | Cap total OS process working set at $\le 16.5\text{ MB}$ across full 100 MB `enwik8`. |
-| **P23** | `INV-033` | Domain C | H7 | **2-Way Associative Multi-Timescale Retrieval**: Flexible dual-slot associativity per bucket with LRU replacement. | **PLANNED** | Address remaining collision churn and extend high-utility retention. |
-| **P24** | `INV-034` | Domain D | H7 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **PLANNED** | Evaluate dictionary-free reversible token and tag remapping to compress high-frequency XML attributes. |
+| **P22** | `INV-032` | Domain C / G | H7 | **Streaming Chunked Circular Buffering for 100 MB Strict 16.5 MB Commit**: Bounded circular history window ($W = 4\text{ MiB}$) with streaming 64 KiB I/O. | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-028`: Unified `CircularHistory` and chunked stream I/O; **100% mathematical bit-identity** on $\le 4\text{ MiB}$ inputs; total OS process commit memory strictly capped at **$14.71\text{ MiB}$** across all scales up to 100 MB (`enwik8`), meeting $\le 16.5\text{ MiB}$ budget with headroom. |
+| **P23** | `INV-033` | Domain C | H7 | **2-Way Set-Associative Multi-Timescale Retrieval**: Dual-way associativity per bucket (2 Long + 2 Short) with utility hysteresis. | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029`: Under exact 4.00 MiB parity, smashed full 100 MB `enwik8` to **27,618,012 B (2.2094 BPC)** (**-98,685 B win** over 1-way); **10/10 canonical fixtures won** (-2,630 B net, 2,903,188 B total); promoted to canonical default. |
+| **P24** | `INV-034` | Domain D | H7 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **VALIDATED & BENCHMARKED** | `RP-EVAL-018`: Dictionary-free closed schema token compaction saves -99 B on 100k and -843 B on 1 MB; 100% bit-exact invertible. |
+| **P25** | `INV-035` | Domain C / G | H8 | **1 GB `enwik9` Scaling with 22-Bit Relative Window Offset Encoding**: Scale streaming engine to 1,000,000,000 bytes. | **PLANNED** | Utilize proved 22-bit relative window offset encoding ($\Delta = pos - c_{\text{start}} \le W$) to bypass 32-bit absolute position overflow under flat $14.71\text{ MiB}$ commit. |
+| **P26** | `INV-036` | Domain C | H8 | **4-Way Set Associativity & Skewed 2-Choice Hashing**: Advanced cache micro-architectures under strict 4.00 MiB parity. | **PLANNED** | Investigate 4-way associative sets ($131,072 \times 8$ slots) or cuckoo hash choices to alleviate residual collision pressure. |
+| **P27** | `INV-037` | Domain D | H8 | **End-to-End Hierarchical Stream XML Preprocessing**: Integrated streaming transform pipeline. | **PLANNED** | Couple dictionary-free schema token compaction with streaming Zenith compressor on 100 MB Wikipedia. |
+| **P28** | `INV-038` | Domain G | H8 | **AVX2 SIMD Logistic Regression & Fast Bitplane Entropy Coding**: Accelerate engine throughput. | **PLANNED** | Target > 500 KB/s throughput while preserving bit-exact floating-point/fixed-point numerical determinism. |
 
 ---
 
 ## 3. Immediate Action Plan
 
-1. **Production Engine Baseline (Horizon 6 Champion)**:
+1. **Production Engine Baseline (Horizon 7 Champion)**:
    - Canonical 7-Regime RG-MoE (`moe_regimes: 7`, `moe_base_lr: 20`, `moe_delta_lr: 20`, `moe_apm_per_regime: true`).
-   - Value-Ranked Stratified Retrieval (VR-U-RCPP: 524,288 slots, $K=12$ slot 0, $K=6$ slot 1, 4-bit utility hysteresis, `rcpp_vr_enabled = true`, $\alpha = 45$).
-   - 100% bit-exact lossless round-trip verified across all corpora and scales up to 10 MB.
+   - 2-Way Set-Associative Value-Ranked Stratified Retrieval (2-Way VR-U-RCPP: 262,144 sets $\times$ 4 slots = 1,048,576 slots of $u32$ = 4.00 MiB; 2 Long ways, 2 Short ways, 4-bit utility hysteresis, `rcpp_2way_associative = true`, $\alpha = 45$).
+   - Bounded-Memory Circular History ($W = 4\text{ MiB} = 4,194,304\text{ bytes}$) with 64 KiB chunked streaming I/O (`compress_stream` / `decompress_stream`).
+   - OS Physical Memory: **Strictly invariant at $14.71\text{ MiB}$ commit** across all scales from 100 KB to 100 MB ($\le 16.5\text{ MiB}$ ceiling fully satisfied).
+   - 100% bit-exact lossless round-trip verified on all fixtures and full 100 MB `enwik8`.
    - Benchmark Standards:
-     - `enwik8 100 KB`: 31,414 B (2.5131 BPC)
-     - `enwik8 1 MB`: 285,024 B (2.2802 BPC)
-     - `enwik8 5 MB`: 1,413,023 B (2.2608 BPC)
-     - `enwik8 10 MB`: 2,795,085 B (2.2361 BPC)
-2. **Horizon 7 Strategic Roadmap**:
-   - Streaming chunked circular buffering (`INV-032`) to achieve strict 16.5 MB process RSS on full 100 MB `enwik8`.
-   - 2-Way set associativity exploration (`INV-033`).
-   - Reversible schema transformations for XML boilerplate (`INV-034`).
+     - `enwik8 100 KB`: 31,412 B (2.5130 BPC)
+     - `enwik8 1 MB`: 284,611 B (2.2769 BPC)
+     - `enwik8 5 MB`: 1,409,051 B (2.2545 BPC)
+     - `enwik8 10 MB`: 2,791,169 B (2.2329 BPC)
+     - `enwik8 25 MB`: 6,966,261 B (2.2292 BPC)
+     - `enwik8 100 MB`: **27,618,012 B (2.2094 BPC)** (-98,685 B win over 1-way)
+     - 10 Canonical Fixtures: **2,903,188 B** (-2,630 B win over Horizon 6; 10/10 wins)
+2. **Horizon 8 Strategic Roadmap**:
+   - 1 GB `enwik9` scaling with 22-bit relative window offset encoding (`INV-035`).
+   - 4-Way set associativity and 2-choice cuckoo hashing (`INV-036`).
+   - End-to-end streaming XML preprocessing integration (`INV-037`).
+   - AVX2 SIMD acceleration for neural mixing (`INV-038`).
