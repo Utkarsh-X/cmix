@@ -28,6 +28,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-23 | `ENG-015` | B/A | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | **COMPLETED** | **2,919 B (T1) / 19,233 B (T2) / 171,058 B (T3)** | **-9 B (T3 WR) / -94 B vs Base** | **100% Lossless** | **+70.2%** |
 | 2026-11-23 | `ENG-016` | A/B | Bit-Granular Real-Time Match Regime for SSE Stage 2 | **COMPLETED** | **2,920 B (T1) / 19,232 B (T2 WR) / 171,055 B (T3 WR)** | **-1 B (T2 WR) / -3 B (T3 WR)** | **100% Lossless** | **+32.6% (T2)** |
 | 2026-11-23 | `ENG-017` | B/A | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1) | **COMPLETED** | **2,920 B (T1) / 19,225 B (T2 WR) / 171,049 B (T3 WR)** | **-7 B (T2 WR) / -6 B (T3 WR)** | **100% Lossless** | **+3.5x Speedup (T3)** |
+| 2026-11-23 | `ENG-007` | C | Token-Safe XML Whitespace & Attribute Normalizer Hardening | **COMPLETED** | **2,922 B (T1) / 19,229 B (T2) / 170,980 B (T3 WR)** | **-69 B (T3 WR) / -172 B vs Base** | **100% Lossless** | **All-Time T3 Record (< 171k)** |
 
 ---
 
@@ -468,6 +469,45 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-017` as the new reigning Canonical Engineering Champion across Tier 2 and Tier 3.
 - **Report**: [`ENG017_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG017_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 2 & TIER 3 ALL-TIME WORLD RECORD: 19,225 B / 171,049 B)**
+
+---
+
+### ENG-007: Token-Safe XML Whitespace & Attribute Normalizer Hardening
+- **Investigation ID**: `ENG-007`
+- **Domain**: Domain C (Preprocessing & Structural Transformation)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-007-xml-norm` (Branch `engineering/007-xml-norm`, commit `cf823a7`)
+- **Base Architecture**: `ENG-017` (commit `f4d0401`)
+- **Implementation**:
+  - Implemented reversible token-safe XML schema compaction in `src/preprocess/metadata.cpp`:
+    1. Inter-page transition: `</text>\n    </revision>\n  </page>\n  <page>\n    <title>` $\longrightarrow$ `\n<page><title>` (saving 27 bytes per page).
+    2. Contributor schema closing: `</id>\n      </contributor>` $\longrightarrow$ `</uid>` (saving 17 bytes per registered user); `</ip>\n      </contributor>` $\longrightarrow$ `</uip>` (saving 17 bytes per anonymous IP contributor).
+    3. Timestamp token compaction: `<timestamp>20YY-MM-DDTHH:MM:SSZ</timestamp>` $\longrightarrow$ `<ts>YYMMDDHHMMSS` (saving 27 bytes per timestamp by removing redundant closing tag).
+  - Extended `StreamingDecoder::Fill()` with 48-byte lookahead pattern matchers and byte-exact string restoration rules for streaming lossless decompression.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,922 bytes** (0 B vs baseline EXP-167 2,922 B, +2 B vs ENG-017 2,920 B)
+  - Archive SHA-256: `1E009059C37C95F436DC50FAB25CF470F7912798D3355B506F146052898048B3`
+  - Compression Runtime: 187.65 s / Decompression Runtime: 172.17 s
+  - Cross-Entropy: **1.558 bpc**
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,229 bytes** (-18 B vs baseline EXP-167 19,247 B, -3 B vs ENG-016 19,232 B, +4 B vs ENG-017 19,225 B)
+  - Archive SHA-256: `CC0591FC9F98C907ADFEA891554B6BFCF4FB4CC80A6B50DF8AAE4AE3EE50E2A3`
+  - Compression Runtime: 240.51 s / Decompression Runtime: 223.78 s
+  - Cross-Entropy: **1.538 bpc**
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **170,980 bytes** (**-69 B NEW ALL-TIME WORLD RECORD** vs reigning champion ENG-017 171,049 B, **-75 B** vs ENG-016 171,055 B, **-172 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `7E46445EA35EF6454D4452880AB49488DC623C5C087C9B2C788AA95A1A6FB43F`
+  - Compression Runtime: **1,207.56 s** (~20.1 min)
+  - Decompression Runtime: **1,195.70 s** (~19.9 min)
+  - Cross-Entropy: **1.368 bpc**
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Shatters the historic 171,000-byte barrier for the first time in project history (**170,980 bytes**), delivering a monumental **-69 byte gain** on Tier 3 and **-172 bytes** vs baseline EXP-167.
+  - Promoted `ENG-007` to **Reigning Canonical Champion for Tier 3**.
+- **Report**: [`ENG007_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG007_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 170,980 BYTES, -69 B)**
+
 
 
 

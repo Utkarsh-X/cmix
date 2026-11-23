@@ -29,7 +29,10 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **14** | `ENG-015` | **B/A** | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | Tier 1/2/3 | -9 B Tier 3 WR (171,058 B), 0 B T1/T2 | Low | **COMPLETED & PROMOTED** |
 | **15** | `ENG-016` | **A/B** | Bit-Granular Real-Time Match Regime for SSE Stage 2 | Tier 1/2/3 | -1 B T2 WR (19,232 B), -3 B T3 WR (171,055 B) | Low | **COMPLETED & PROMOTED** |
 | **16** | `ENG-017` | **B/A** | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist) | Tier 1/2/3 | -7 B T2 WR (19,225 B), -6 B T3 WR (171,049 B) | Med | **COMPLETED & PROMOTED** |
-| **17** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | **ACTIVE INVESTIGATION** |
+| **17** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | -69 B T3 WR (170,980 B), -172 B vs Base | High | **COMPLETED & PROMOTED** |
+| **18** | `ENG-018` | **A** | W3 BigTab DirectStateMaps Capacity Expansion (29/30/25/28/27) | Tier 2/3 | 10–30 B Improvement | Med | **QUEUED (NEXT)** |
+| **19** | `ENG-019` | **C** | Piped Wikilink Redundancy Normalizer Hardening | Tier 2/3 | 20–40 B Improvement | High | **QUEUED** |
+| **20** | `ENG-020` | **B** | Layer-1 MoE Residual Specialist Learning Rate Annealing | Tier 1/2/3 | 2–8 B Improvement | Low | **QUEUED** |
 
 ---
 
@@ -276,5 +279,37 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Tier 3 (`enwik8_1mb`): **171,049 bytes** (**-6 B New All-Time World Record** vs prior record 171,055 B, -103 B vs baseline EXP-167).
   - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
   - Report: [`ENG017_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG017_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-007: Token-Safe XML Whitespace & Attribute Normalizer Hardening
+- **Domain**: Domain C (Preprocessing & Structural Transformation)
+- **Status**: **COMPLETED & PROMOTED TO TIER 3 CANONICAL CHAMPION**
+- **Outcome**:
+  - Implemented token-safe XML schema compaction in `src/preprocess/metadata.cpp`:
+    - Inter-page transition: `</text>\n    </revision>\n  </page>\n  <page>\n    <title>` $\longrightarrow$ `\n<page><title>` (saving 27 bytes per page).
+    - Contributor schema closing: `</id>\n      </contributor>` $\longrightarrow$ `</uid>` (17 bytes/contributor); `</ip>\n      </contributor>` $\longrightarrow$ `</uip>` (17 bytes/IP contributor).
+    - Timestamp token compaction: `<timestamp>20YY-MM-DDTHH:MM:SSZ</timestamp>` $\longrightarrow$ `<ts>YYMMDDHHMMSS` (27 bytes/timestamp).
+  - Hardened streaming decoder in `StreamingDecoder::Fill()` with 48-byte lookahead window guaranteeing 100% bit-exact lossless roundtrip.
+  - Tier 1 (`test_15k.dat`): **2,922 bytes** (0 B delta vs baseline EXP-167).
+  - Tier 2 (`enwik8_100kb`): **19,229 bytes** (-18 B vs baseline EXP-167, -3 B vs ENG-016).
+  - Tier 3 (`enwik8_1mb`): **170,980 bytes** (**-69 B NEW ALL-TIME WORLD RECORD** vs reigning champion ENG-017 171,049 B; **-172 B** vs baseline EXP-167 171,152 B; **first time breaking the 171,000-byte barrier**).
+  - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG007_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG007_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-018: W3 BigTab DirectStateMaps Capacity Expansion (29/30/25/28/27)
+- **Domain**: Domain A (Predictor Improvement) & Domain D (Memory & Scaling)
+- **Status**: **QUEUED (NEXT INVESTIGATION)**
+- **Problem Statement**:
+  The DirectStateMaps in W3 BigTab allocate state table hash buckets using bit sizes (27, 28, 23, 26, 25). On large benchmarks (Tier 3: 1 MB and Tier 4: 100 MB), hash collisions in low-order n-gram and word state buckets degrade predictive accuracy as the context history expands.
+- **Hypothesis**:
+  Scaling DirectStateMaps hash capacities to (29, 30, 25, 28, 27) will reduce state map collisions, improving prediction precision on 1 MB+ benchmarks by 10–30 bytes while keeping physical resident memory (RSS) comfortably under 8.5 GB (well below the 10 GB Hutter limit).
+- **Acceptance Criteria**:
+  1. Archive size reduction on Tier 3 (`enwik8_1mb`) below 170,980 bytes.
+  2. Physical working set (RSS) remains strictly $\le 10\text{ GB}$.
+  3. 100% bit-exact lossless roundtrip verified across all benchmark tiers (`fc.exe /b` 0 differences).
+
 
 

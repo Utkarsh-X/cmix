@@ -17,8 +17,9 @@
 | **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-017** (FW Confidence MoE) | `f4d0401` | **19,225 bytes** | `c8c3fcd3193632d66fd57dc30b338ffb67385361b3d353a1846aacff4a579e25` | Exact (100%) |
 | *Tier 2 (Prev)* | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-016** (Bit-Granular SSE Match) | `c52acaa` | **19,232 bytes** | `241a21be...` | Exact (100%) |
 | *Tier 2 (Prev2)* | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-009 / ENG-013 / ENG-015** | `ab5e592` / `101a4c5` / `5f3c737` | **19,233 bytes** | `9a4e4b5e...` / `4a0f4ae6...` | Exact (100%) |
-| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-017** (FW Confidence MoE) | `f4d0401` | **171,049 bytes** | `642185098e6985dc44578f18a7a04eef75734744c40a297edbf2b59c6b1e2633` | Exact (100%) |
-| *Tier 3 (Prev)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-016** (Bit-Granular SSE Match) | `c52acaa` | **171,055 bytes** | `63c80483...` | Exact (100%) |
+| **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-007** (Token-Safe XML Normalizer) | `cf823a7` | **170,980 bytes** | `7e46445ea35ef6454d4452880ab49488dc623c5c087c9b2c788aa95a1a6fb43f` | Exact (100%) |
+| *Tier 3 (Prev)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-017** (FW Confidence MoE) | `f4d0401` | **171,049 bytes** | `642185098e6985dc44578f18a7a04eef75734744c40a297edbf2b59c6b1e2633` | Exact (100%) |
+| *Tier 3 (Prev2)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-016** (Bit-Granular SSE Match) | `c52acaa` | **171,055 bytes** | `63c80483...` | Exact (100%) |
 | *Tier 3 (Prev2)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-015** (Dual Bilinear MoE PPMd+Match) | `5f3c737` | **171,058 bytes** | `87d431f4...` | Exact (100%) |
 | *Tier 3 (Prev3)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **171,067 bytes** | `5063f9d0...` | Exact (100%) |
 | *Tier 3 (Hist)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | *171,137 bytes* | Verified | Exact (100%) |
@@ -52,6 +53,21 @@
 - **Tier 2 Size**: **19,242 bytes** (-5 bytes vs EXP-167)
 - **Bitstream SHA-256**: `5dbcc37a8b7cd57cd8c8bcac2ccb80bc8c92b19f6af182dbe4195156b8640efe`
 - **Status**: SUPERSEDED BY ENG-005
+
+### ENG-007 Champion Reference (Token-Safe XML Whitespace & Attribute Normalizer Hardening)
+- **Branch**: `engineering/007-xml-norm`
+- **Commit**: `cf823a7`
+- **Purpose**: Reversible token-safe XML schema compaction (`\n<page><title>`, `</uid>`, `</uip>`, `<ts>YYMMDDHHMMSS`) with streaming invertible decoder.
+- **Tier 3 Size**: **170,980 bytes** (**-69 B New All-Time World Record vs ENG-017 171,049 B, -172 B vs EXP-167 171,152 B**)
+- **Tier 3 Bitstream SHA-256**: `7e46445ea35ef6454d4452880ab49488dc623c5c087c9b2c788aa95a1a6fb43f`
+- **Tier 3 Restored SHA-256**: `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` (100% match, `fc.exe /b` 0 diff)
+- **Tier 2 Size**: **19,229 bytes** (-18 B vs EXP-167 19,247 B, -3 B vs ENG-016 19,232 B, +4 B vs ENG-017 19,225 B)
+- **Tier 2 Bitstream SHA-256**: `cc0591fc9f98c907adfea891554b6bfcf4fb4cc80a6b50df8aae4ae3ee50e2a3`
+- **Tier 2 Restored SHA-256**: `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` (100% match)
+- **Tier 1 Size**: **2,922 bytes** (0 B vs EXP-167)
+- **Tier 1 Bitstream SHA-256**: `1e009059c37c95f436dc50fab25cf470f7912798d3355b506f146052898048b3`
+- **Tier 1 Restored SHA-256**: `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` (100% match)
+- **Status**: PASSED / CURRENT REIGNING CANONICAL CHAMPION FOR TIER 3 (< 171,000 BYTES)
 
 ### ENG-017 Champion Reference (Fast-Weights Confidence-Gated MoE Residual Mixer)
 - **Branch**: `engineering/017-fw-moe`
