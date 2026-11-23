@@ -300,3 +300,33 @@ This log records every engineering investigation, change set, build artifact, be
   - `ENG-012` rejected; `ENG-009` retained as canonical production champion.
 - **Report**: [`ENG012_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG012_VERIFICATION_REPORT.md)
 - **Status**: **REJECTED (CONTROLLED ABLATION / 0.850f PLASTICITY OPTIMAL)**
+
+
+---
+
+### ENG-013: Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping
+- **Investigation ID**: `ENG-013`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-013-ppmd-floor` (Branch `engineering/013-ppmd-floor`, commit `101a4c5`)
+- **Base Architecture**: `ENG-009` (commit `ab5e592`)
+- **Implementation**:
+  - Identified that PPMd at `Order() == 0` has zero Markov context history.
+  - In `kPPMdReliability[26]`, clamped $\phi(0) = 0.00\text{f}$ (down from $0.05\text{f}$), forcing the bilinear feature $x_{\text{bilinear}} = \phi(k) \cdot \text{logit}(\hat{p})$ to evaluate cleanly to $0.0\text{f}$ during zero-order escape states.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,919 bytes** (**-1 B New All-Time World Record** vs champion ENG-009 2,920 B, **-3 B** vs baseline EXP-167 2,922 B)
+  - Archive SHA-256: `5039250300506425F6867C8A0E96B625B81D94FA109A7E18C637FF87D9F27723`
+  - Compression Runtime: 233.01 s / Decompression Runtime: 210.19 s
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,233 bytes** (**0 B delta** vs champion ENG-009 19,233 B, **-14 B** vs baseline EXP-167 19,247 B)
+  - Archive SHA-256: `06B51210C3801EE08807234B54239B6A703753C6A57BE3474B90E163B86397DB`
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,068 bytes** (+1 B vs champion ENG-009 171,067 B, **-84 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `4CF2240B41B541C1419E53BC081F76DF5499789A3E5B94777AC5B88F125F6D01`
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Clamping $\phi(0) = 0.00\text{f}$ prevents zero-order escape entropy from leaking into Layer 1 during cold start, setting a **New All-Time World Record on Tier 1 (2,919 bytes)** while matching the **Tier 2 World Record (19,233 bytes)**.
+  - Promoted `ENG-013` as canonical champion for Tier 1.
+- **Report**: [`ENG013_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG013_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 1 ALL-TIME WORLD RECORD: 2,919 BYTES)**

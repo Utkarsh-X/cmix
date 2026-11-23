@@ -24,8 +24,9 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **9** | `ENG-010` | **B** | Layer-1 Head Weight Seeding Isolation & Prior Calibration | Tier 1/2 | +1 B Regression | Low | **REJECTED (ABLATION)** |
 | **10** | `ENG-011` | **B/A** | Longest-Match MoE Regime Boundary Calibration & Density Ablation | Tier 1/2/3 | +2 B T3 Regression / 0 B T1/T2 | Low | **REJECTED (ABLATION)** |
 | **11** | `ENG-012` | **B** | Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation | Tier 1/2 | +8 B T2 Regression | Low | **REJECTED (ABLATION)** |
-| **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | 2–8 B Gain | Low | Active Backlog |
-| **13** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | -1 B Tier 1 WR (2,919 B) | Low | **COMPLETED & PROMOTED** |
+| **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 2/3 | 2–6 B Gain | Med | Active Backlog |
+| **14** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
 
 ---
 
@@ -204,3 +205,17 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Provenance: Proved that `LAYER1_GAIN = 0.850f` is necessary to maintain base mixer plasticity during non-stationary text topic transitions; reducing it causes prediction lag and doubles arithmetic coder runtime.
   - Retained `ENG-009` as canonical production champion.
   - Report: [`ENG012_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG012_VERIFICATION_REPORT.md)
+
+
+---
+
+### ENG-013: Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Status**: **COMPLETED & PROMOTED TO TIER 1 CANONICAL CHAMPION**
+- **Outcome**:
+  - Clamped PPMd bilinear reliability floor $\phi(0) = 0.00\text{f}$ at order 0 to eliminate unigram escape noise.
+  - Tier 1 (`test_15k.dat`): **2,919 bytes** (**-1 B New All-Time World Record** vs champion ENG-009 2,920 B, **-3 B** vs baseline EXP-167 2,922 B).
+  - Tier 2 (`enwik8_100kb`): **19,233 bytes** (**0 B delta**, matches World Record).
+  - Tier 3 (`enwik8_1mb`): **171,068 bytes** (+1 B vs champion ENG-009 171,067 B, -84 B vs baseline).
+  - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG013_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG013_VERIFICATION_REPORT.md)

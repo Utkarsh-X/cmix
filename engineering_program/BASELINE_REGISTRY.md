@@ -11,9 +11,10 @@
 
 | Tier | Corpus / Fixture | Uncompressed Size | Fixture SHA-256 | Champion Experiment | Commit SHA | Compressed Size | Bitstream SHA-256 | Restored Match |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **2,920 bytes** | `29a5e22bee4bbf2d5799ab0c8e4ecfa14b46d3b0023bdbde4080df27c62fa88f` | Exact (100%) |
+| **Tier 1 (Gen)** | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-013** (Zero-Floor Bilinear PPMd) | `101a4c5` | **2,919 bytes** | `5039250300506425f6867c8a0e96b625b81d94fa109a7e18c637ff87d9f27723` | Exact (100%) |
+| *Tier 1 (Prev)* | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **2,920 bytes** | `29a5e22bee4bbf2d5799ab0c8e4ecfa14b46d3b0023bdbde4080df27c62fa88f` | Exact (100%) |
 | *Tier 1 (Hist)* | `test_15k.dat` | 15,000 bytes | `a7c22eff48842ce33da9193b0dbff2b5eda5bd694bd7d515c11e288779706dd0` | **EXP-184** (Overfit XML Prototype)* | `256ea12` | *2,918 bytes* | Verified | Exact (100%) |
-| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **19,233 bytes** | `9a4e4b5eaef272d58be76f2223544b656168066bcfa633ff3f0a117f42b6aa75` | Exact (100%) |
+| **Tier 2** | `enwik8_100kb` | 100,000 bytes | `581bee9758c531de3795885a1adb331b9c51bfdeefd9a63407815479e22a9072` | **ENG-009 / ENG-013** (Bilinear PPMd) | `ab5e592` / `101a4c5` | **19,233 bytes** | `9a4e4b5eaef272d5...` / `06b51210c3801ee0...` | Exact (100%) |
 | **Tier 3** | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **ENG-009** (Bilinear PPMd + FW-DUAL) | `ab5e592` | **171,067 bytes** | `5063f9d09a37c81a5214926b47a2b513c69537382c3e9ceab76c8d81a9c10590` | Exact (100%) |
 | *Tier 3 (Hist)* | `enwik8_1mb` | 1,000,000 bytes | `369b688978f649681136198fb96db14c1616756260c55fb4b65e9bc049552cad` | **EXP-177** (Layer0 Expansion) | `cd6e35f` | *171,137 bytes* | Verified | Exact (100%) |
 | **Tier 4** | `enwik8` | 104,857,600 bytes | Hutter Prize Standard | Reference Baseline | — | TBD | TBD | Pending |
