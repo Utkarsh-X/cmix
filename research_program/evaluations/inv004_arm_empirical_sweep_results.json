@@ -1,0 +1,260 @@
+{
+  "Tier 1 (test_15k.dat)": {
+    "Baseline (ARM Disabled)": {
+      "compressed_bytes": 5379,
+      "bpc": 2.8688,
+      "speed_kbs": 963.9,
+      "elapsed_s": 0.38274097442626953,
+      "lossless_pass": true
+    },
+    "Pre-APM (bins=3, rate=8, th=300)": {
+      "compressed_bytes": 5542,
+      "bpc": 2.9557,
+      "speed_kbs": 795.6,
+      "elapsed_s": 0.06197237968444824,
+      "lossless_pass": true,
+      "delta_bytes": 163
+    },
+    "Pre-APM (bins=3, rate=16, th=300)": {
+      "compressed_bytes": 5542,
+      "bpc": 2.9557,
+      "speed_kbs": 760.6,
+      "elapsed_s": 0.06143808364868164,
+      "lossless_pass": true,
+      "delta_bytes": 163
+    },
+    "Pre-APM (bins=3, rate=24, th=300)": {
+      "compressed_bytes": 5580,
+      "bpc": 2.976,
+      "speed_kbs": 880.9,
+      "elapsed_s": 0.05170416831970215,
+      "lossless_pass": true,
+      "delta_bytes": 201
+    },
+    "Pre-APM (bins=3, rate=32, th=300)": {
+      "compressed_bytes": 5623,
+      "bpc": 2.9989,
+      "speed_kbs": 933.1,
+      "elapsed_s": 0.04879331588745117,
+      "lossless_pass": true,
+      "delta_bytes": 244
+    },
+    "Pre-APM (bins=3, rate=48, th=300)": {
+      "compressed_bytes": 5737,
+      "bpc": 3.0597,
+      "speed_kbs": 861.8,
+      "elapsed_s": 0.05519461631774902,
+      "lossless_pass": true,
+      "delta_bytes": 358
+    },
+    "Pre-APM (bins=3, rate=64, th=300)": {
+      "compressed_bytes": 5839,
+      "bpc": 3.1141,
+      "speed_kbs": 845.9,
+      "elapsed_s": 0.0512235164642334,
+      "lossless_pass": true,
+      "delta_bytes": 460
+    },
+    "Pre-APM (bins=3, rate=24, th=150)": {
+      "compressed_bytes": 5579,
+      "bpc": 2.9755,
+      "speed_kbs": 854.3,
+      "elapsed_s": 0.06666827201843262,
+      "lossless_pass": true,
+      "delta_bytes": 200
+    },
+    "Pre-APM (bins=3, rate=24, th=250)": {
+      "compressed_bytes": 5584,
+      "bpc": 2.9781,
+      "speed_kbs": 782.1,
+      "elapsed_s": 0.05614447593688965,
+      "lossless_pass": true,
+      "delta_bytes": 205
+    },
+    "Pre-APM (bins=3, rate=24, th=400)": {
+      "compressed_bytes": 5576,
+      "bpc": 2.9739,
+      "speed_kbs": 721.0,
+      "elapsed_s": 0.05770254135131836,
+      "lossless_pass": true,
+      "delta_bytes": 197
+    },
+    "Pre-APM (bins=5, rate=16, th=250)": {
+      "compressed_bytes": 5541,
+      "bpc": 2.9552,
+      "speed_kbs": 752.1,
+      "elapsed_s": 0.05512285232543945,
+      "lossless_pass": true,
+      "delta_bytes": 162
+    },
+    "Pre-APM (bins=5, rate=24, th=250)": {
+      "compressed_bytes": 5573,
+      "bpc": 2.9723,
+      "speed_kbs": 896.9,
+      "elapsed_s": 0.05486726760864258,
+      "lossless_pass": true,
+      "delta_bytes": 194
+    },
+    "Pre-APM (bins=5, rate=32, th=250)": {
+      "compressed_bytes": 5621,
+      "bpc": 2.9979,
+      "speed_kbs": 875.9,
+      "elapsed_s": 0.05323004722595215,
+      "lossless_pass": true,
+      "delta_bytes": 242
+    },
+    "Post-APM (bins=3, rate=16, th=300)": {
+      "compressed_bytes": 5425,
+      "bpc": 2.8933,
+      "speed_kbs": 838.1,
+      "elapsed_s": 0.058544158935546875,
+      "lossless_pass": true,
+      "delta_bytes": 46
+    },
+    "Post-APM (bins=3, rate=24, th=300)": {
+      "compressed_bytes": 5460,
+      "bpc": 2.912,
+      "speed_kbs": 773.7,
+      "elapsed_s": 0.06235384941101074,
+      "lossless_pass": true,
+      "delta_bytes": 81
+    },
+    "Post-APM (bins=3, rate=32, th=300)": {
+      "compressed_bytes": 5504,
+      "bpc": 2.9355,
+      "speed_kbs": 839.8,
+      "elapsed_s": 0.05478978157043457,
+      "lossless_pass": true,
+      "delta_bytes": 125
+    }
+  },
+  "Tier 2 (enwik8_100kb)": {
+    "Baseline (ARM Disabled)": {
+      "compressed_bytes": 32792,
+      "bpc": 2.6234,
+      "speed_kbs": 1171.9,
+      "elapsed_s": 0.18512868881225586,
+      "lossless_pass": true
+    },
+    "Pre-APM (bins=3, rate=8, th=300)": {
+      "compressed_bytes": 35118,
+      "bpc": 2.8094,
+      "speed_kbs": 1041.4,
+      "elapsed_s": 0.1959226131439209,
+      "lossless_pass": true,
+      "delta_bytes": 2326
+    },
+    "Pre-APM (bins=3, rate=16, th=300)": {
+      "compressed_bytes": 34971,
+      "bpc": 2.7977,
+      "speed_kbs": 1076.9,
+      "elapsed_s": 0.19729876518249512,
+      "lossless_pass": true,
+      "delta_bytes": 2179
+    },
+    "Pre-APM (bins=3, rate=24, th=300)": {
+      "compressed_bytes": 35054,
+      "bpc": 2.8043,
+      "speed_kbs": 995.0,
+      "elapsed_s": 0.2031259536743164,
+      "lossless_pass": true,
+      "delta_bytes": 2262
+    },
+    "Pre-APM (bins=3, rate=32, th=300)": {
+      "compressed_bytes": 35205,
+      "bpc": 2.8164,
+      "speed_kbs": 1121.3,
+      "elapsed_s": 0.1876842975616455,
+      "lossless_pass": true,
+      "delta_bytes": 2413
+    },
+    "Pre-APM (bins=3, rate=48, th=300)": {
+      "compressed_bytes": 35668,
+      "bpc": 2.8534,
+      "speed_kbs": 1077.8,
+      "elapsed_s": 0.1920325756072998,
+      "lossless_pass": true,
+      "delta_bytes": 2876
+    },
+    "Pre-APM (bins=3, rate=64, th=300)": {
+      "compressed_bytes": 36186,
+      "bpc": 2.8949,
+      "speed_kbs": 1065.4,
+      "elapsed_s": 0.19210195541381836,
+      "lossless_pass": true,
+      "delta_bytes": 3394
+    },
+    "Pre-APM (bins=3, rate=24, th=150)": {
+      "compressed_bytes": 35044,
+      "bpc": 2.8035,
+      "speed_kbs": 1124.3,
+      "elapsed_s": 0.19803071022033691,
+      "lossless_pass": true,
+      "delta_bytes": 2252
+    },
+    "Pre-APM (bins=3, rate=24, th=250)": {
+      "compressed_bytes": 35054,
+      "bpc": 2.8043,
+      "speed_kbs": 1106.2,
+      "elapsed_s": 0.2010796070098877,
+      "lossless_pass": true,
+      "delta_bytes": 2262
+    },
+    "Pre-APM (bins=3, rate=24, th=400)": {
+      "compressed_bytes": 35045,
+      "bpc": 2.8036,
+      "speed_kbs": 1067.7,
+      "elapsed_s": 0.20132184028625488,
+      "lossless_pass": true,
+      "delta_bytes": 2253
+    },
+    "Pre-APM (bins=5, rate=16, th=250)": {
+      "compressed_bytes": 34931,
+      "bpc": 2.7945,
+      "speed_kbs": 1048.5,
+      "elapsed_s": 0.20156311988830566,
+      "lossless_pass": true,
+      "delta_bytes": 2139
+    },
+    "Pre-APM (bins=5, rate=24, th=250)": {
+      "compressed_bytes": 35010,
+      "bpc": 2.8008,
+      "speed_kbs": 1012.6,
+      "elapsed_s": 0.2182164192199707,
+      "lossless_pass": true,
+      "delta_bytes": 2218
+    },
+    "Pre-APM (bins=5, rate=32, th=250)": {
+      "compressed_bytes": 35183,
+      "bpc": 2.8146,
+      "speed_kbs": 1164.9,
+      "elapsed_s": 0.19320893287658691,
+      "lossless_pass": true,
+      "delta_bytes": 2391
+    },
+    "Post-APM (bins=3, rate=16, th=300)": {
+      "compressed_bytes": 33226,
+      "bpc": 2.6581,
+      "speed_kbs": 927.3,
+      "elapsed_s": 0.22445964813232422,
+      "lossless_pass": true,
+      "delta_bytes": 434
+    },
+    "Post-APM (bins=3, rate=24, th=300)": {
+      "compressed_bytes": 33459,
+      "bpc": 2.6767,
+      "speed_kbs": 979.7,
+      "elapsed_s": 0.21656012535095215,
+      "lossless_pass": true,
+      "delta_bytes": 667
+    },
+    "Post-APM (bins=3, rate=32, th=300)": {
+      "compressed_bytes": 33756,
+      "bpc": 2.7005,
+      "speed_kbs": 937.8,
+      "elapsed_s": 0.2228391170501709,
+      "lossless_pass": true,
+      "delta_bytes": 964
+    }
+  }
+}

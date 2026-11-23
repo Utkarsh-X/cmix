@@ -1,0 +1,219 @@
+{
+  "analysis_timestamp": "2026-11-22 20:00:58",
+  "corpus_total_bytes": 100000000,
+  "slice_size_bytes": 100000,
+  "slices": {
+    "offset_0": {
+      "name": "Slice 0 [0 - 100 KB] (Canonical Tier 2 Fixture)",
+      "offset": 0,
+      "entropies": {
+        "H0_bits_per_byte": 4.8766,
+        "H1_bits_per_byte": 3.6989,
+        "H2_bits_per_byte": 2.5918,
+        "H3_bits_per_byte": 1.643,
+        "H4_bits_per_byte": 1.0509
+      },
+      "composition": {
+        "xml_pct": 4.78,
+        "wiki_markup_pct": 17.11,
+        "prose_alpha_pct": 59.47,
+        "whitespace_pct": 13.37,
+        "numeric_pct": 1.06,
+        "other_pct": 4.21
+      },
+      "vocabulary": {
+        "total_words": 13689,
+        "unique_words": 3566,
+        "top_5_words": [
+          [
+            "the",
+            553
+          ],
+          [
+            "of",
+            471
+          ],
+          [
+            "and",
+            350
+          ],
+          [
+            "to",
+            283
+          ],
+          [
+            "in",
+            270
+          ]
+        ],
+        "hapax_legomena_ratio": 0.5864
+      },
+      "repetition_32b": {
+        "total_32b_probes": 6248,
+        "local_repeat_rate_pct": 0.94,
+        "global_long_range_hit_rate_pct": 0.0,
+        "combined_exact_repeat_rate_pct": 0.94
+      },
+      "profiling_time_seconds": 0.3
+    },
+    "offset_25000000": {
+      "name": "Slice 1 [25.0 MB - 25.1 MB] (Mid-Corpus Early)",
+      "offset": 25000000,
+      "entropies": {
+        "H0_bits_per_byte": 4.9891,
+        "H1_bits_per_byte": 3.6624,
+        "H2_bits_per_byte": 2.6475,
+        "H3_bits_per_byte": 1.6975,
+        "H4_bits_per_byte": 1.0621
+      },
+      "composition": {
+        "xml_pct": 1.28,
+        "wiki_markup_pct": 22.95,
+        "prose_alpha_pct": 55.96,
+        "whitespace_pct": 13.61,
+        "numeric_pct": 1.28,
+        "other_pct": 4.92
+      },
+      "vocabulary": {
+        "total_words": 14803,
+        "unique_words": 3671,
+        "top_5_words": [
+          [
+            "the",
+            965
+          ],
+          [
+            "of",
+            413
+          ],
+          [
+            "and",
+            332
+          ],
+          [
+            "to",
+            323
+          ],
+          [
+            "in",
+            321
+          ]
+        ],
+        "hapax_legomena_ratio": 0.5821
+      },
+      "repetition_32b": {
+        "total_32b_probes": 6248,
+        "local_repeat_rate_pct": 0.56,
+        "global_long_range_hit_rate_pct": 2.16,
+        "combined_exact_repeat_rate_pct": 2.72
+      },
+      "profiling_time_seconds": 46.21
+    },
+    "offset_50000000": {
+      "name": "Slice 2 [50.0 MB - 50.1 MB] (Mid-Corpus Median)",
+      "offset": 50000000,
+      "entropies": {
+        "H0_bits_per_byte": 4.9831,
+        "H1_bits_per_byte": 3.7229,
+        "H2_bits_per_byte": 2.679,
+        "H3_bits_per_byte": 1.6965,
+        "H4_bits_per_byte": 1.0515
+      },
+      "composition": {
+        "xml_pct": 2.49,
+        "wiki_markup_pct": 24.21,
+        "prose_alpha_pct": 54.79,
+        "whitespace_pct": 12.92,
+        "numeric_pct": 0.9,
+        "other_pct": 4.69
+      },
+      "vocabulary": {
+        "total_words": 13610,
+        "unique_words": 3941,
+        "top_5_words": [
+          [
+            "the",
+            581
+          ],
+          [
+            "of",
+            482
+          ],
+          [
+            "and",
+            341
+          ],
+          [
+            "in",
+            239
+          ],
+          [
+            "to",
+            230
+          ]
+        ],
+        "hapax_legomena_ratio": 0.6075
+      },
+      "repetition_32b": {
+        "total_32b_probes": 6248,
+        "local_repeat_rate_pct": 0.58,
+        "global_long_range_hit_rate_pct": 4.35,
+        "combined_exact_repeat_rate_pct": 4.93
+      },
+      "profiling_time_seconds": 102.67
+    },
+    "offset_75000000": {
+      "name": "Slice 3 [75.0 MB - 75.1 MB] (Held-Out Scale Slice)",
+      "offset": 75000000,
+      "entropies": {
+        "H0_bits_per_byte": 5.2661,
+        "H1_bits_per_byte": 3.6986,
+        "H2_bits_per_byte": 2.561,
+        "H3_bits_per_byte": 1.5905,
+        "H4_bits_per_byte": 0.9855
+      },
+      "composition": {
+        "xml_pct": 1.01,
+        "wiki_markup_pct": 26.9,
+        "prose_alpha_pct": 50.95,
+        "whitespace_pct": 12.01,
+        "numeric_pct": 0.87,
+        "other_pct": 8.25
+      },
+      "vocabulary": {
+        "total_words": 13647,
+        "unique_words": 3520,
+        "top_5_words": [
+          [
+            "the",
+            634
+          ],
+          [
+            "quot",
+            552
+          ],
+          [
+            "of",
+            383
+          ],
+          [
+            "and",
+            353
+          ],
+          [
+            "IPA",
+            325
+          ]
+        ],
+        "hapax_legomena_ratio": 0.6182
+      },
+      "repetition_32b": {
+        "total_32b_probes": 6248,
+        "local_repeat_rate_pct": 0.26,
+        "global_long_range_hit_rate_pct": 3.2,
+        "combined_exact_repeat_rate_pct": 3.46
+      },
+      "profiling_time_seconds": 155.09
+    }
+  }
+}

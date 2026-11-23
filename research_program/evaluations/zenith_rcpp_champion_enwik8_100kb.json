@@ -1,0 +1,29 @@
+{
+  "learning_rates": [
+    7,
+    32,
+    32,
+    39,
+    46,
+    42,
+    44,
+    161,
+    48,
+    262
+  ],
+  "initial_weights": [
+    82,
+    86,
+    175,
+    250,
+    319,
+    257,
+    188,
+    450,
+    188,
+    236
+  ],
+  "apm_rate": 18,
+  "match_confidence_factor": 65,
+  "rcpp_confidence_factor": 31
+}

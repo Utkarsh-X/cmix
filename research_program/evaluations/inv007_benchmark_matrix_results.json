@@ -1,0 +1,117 @@
+{
+  "Tier 1 Fixture (15 KB)": {
+    "Baseline (9 Models, RCPP Disabled)": {
+      "compressed_bytes": 5447,
+      "bpc": 2.9051,
+      "speed_kbs": 843.7,
+      "time_s": 0.02,
+      "lossless_pass": true
+    },
+    "Live RCPP Default (10 Models)": {
+      "compressed_bytes": 5425,
+      "bpc": 2.8933,
+      "speed_kbs": 738.0,
+      "time_s": 0.02,
+      "lossless_pass": true
+    },
+    "Live RCPP Calibrated Champion (10 Models)": {
+      "compressed_bytes": 5379,
+      "bpc": 2.8688,
+      "speed_kbs": 877.2,
+      "time_s": 0.02,
+      "lossless_pass": true
+    }
+  },
+  "enwik8 Partition 1 (Offset 0, 100 KB)": {
+    "Baseline (9 Models, RCPP Disabled)": {
+      "compressed_bytes": 33460,
+      "bpc": 2.6768,
+      "speed_kbs": 877.5,
+      "time_s": 0.11,
+      "lossless_pass": true
+    },
+    "Live RCPP Default (10 Models)": {
+      "compressed_bytes": 33338,
+      "bpc": 2.667,
+      "speed_kbs": 976.9,
+      "time_s": 0.1,
+      "lossless_pass": true
+    },
+    "Live RCPP Calibrated Champion (10 Models)": {
+      "compressed_bytes": 32792,
+      "bpc": 2.6234,
+      "speed_kbs": 1005.0,
+      "time_s": 0.1,
+      "lossless_pass": true
+    }
+  },
+  "enwik8 Partition 2 (Offset 25 MB, 100 KB)": {
+    "Baseline (9 Models, RCPP Disabled)": {
+      "compressed_bytes": 34603,
+      "bpc": 2.7682,
+      "speed_kbs": 981.2,
+      "time_s": 0.1,
+      "lossless_pass": true
+    },
+    "Live RCPP Default (10 Models)": {
+      "compressed_bytes": 34475,
+      "bpc": 2.758,
+      "speed_kbs": 927.4,
+      "time_s": 0.11,
+      "lossless_pass": true
+    },
+    "Live RCPP Calibrated Champion (10 Models)": {
+      "compressed_bytes": 33874,
+      "bpc": 2.7099,
+      "speed_kbs": 1049.5,
+      "time_s": 0.09,
+      "lossless_pass": true
+    }
+  },
+  "enwik8 Partition 3 (Offset 50 MB, 100 KB)": {
+    "Baseline (9 Models, RCPP Disabled)": {
+      "compressed_bytes": 34622,
+      "bpc": 2.7698,
+      "speed_kbs": 1264.0,
+      "time_s": 0.08,
+      "lossless_pass": true
+    },
+    "Live RCPP Default (10 Models)": {
+      "compressed_bytes": 34567,
+      "bpc": 2.7654,
+      "speed_kbs": 1082.8,
+      "time_s": 0.09,
+      "lossless_pass": true
+    },
+    "Live RCPP Calibrated Champion (10 Models)": {
+      "compressed_bytes": 33975,
+      "bpc": 2.718,
+      "speed_kbs": 1114.5,
+      "time_s": 0.09,
+      "lossless_pass": true
+    }
+  },
+  "enwik8 Partition 4 (Offset 75 MB, 100 KB)": {
+    "Baseline (9 Models, RCPP Disabled)": {
+      "compressed_bytes": 34583,
+      "bpc": 2.7666,
+      "speed_kbs": 1237.4,
+      "time_s": 0.08,
+      "lossless_pass": true
+    },
+    "Live RCPP Default (10 Models)": {
+      "compressed_bytes": 34520,
+      "bpc": 2.7616,
+      "speed_kbs": 1163.9,
+      "time_s": 0.08,
+      "lossless_pass": true
+    },
+    "Live RCPP Calibrated Champion (10 Models)": {
+      "compressed_bytes": 33917,
+      "bpc": 2.7134,
+      "speed_kbs": 1162.7,
+      "time_s": 0.08,
+      "lossless_pass": true
+    }
+  }
+}

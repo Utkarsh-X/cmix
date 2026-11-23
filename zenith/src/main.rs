@@ -87,6 +87,9 @@ enum Commands {
         /// Optional maximum bytes to evaluate (e.g. 100000 for 100 KB quick check)
         #[arg(short, long)]
         limit: Option<usize>,
+        /// Optional path to JSON MixerConfig file
+        #[arg(short, long)]
+        config: Option<PathBuf>,
     },
     /// Automated Evolutionary / RL hyperparameter search on context mixing architecture
     Evolve {
@@ -317,20 +320,31 @@ fn main() {
             println!("Decompressed in {:.2} s ({:.1} KB/s)", elapsed.as_secs_f64(), speed_kb);
         }
 
-        Commands::MixEval { input, limit } => {
+        Commands::MixEval { input, limit, config } => {
             let raw_data = fs::read(&input).expect("Failed to read input file");
             let data = match limit {
                 Some(lim) if lim < raw_data.len() => &raw_data[..lim],
                 _ => &raw_data[..],
             };
 
+            let mixer_cfg = if let Some(ref cfg_path) = config {
+                let s = fs::read_to_string(cfg_path).expect("Failed to read config JSON");
+                serde_json::from_str::<context_mixer::MixerConfig>(&s)
+                    .expect("Failed to parse config JSON")
+            } else {
+                context_mixer::MixerConfig::default()
+            };
+
             println!("============================================================");
             println!("EVALUATING CONTEXT MIXER ON: '{}'", input.display());
+            if let Some(ref p) = config {
+                println!("Loaded Custom Mixer Config: '{}'", p.display());
+            }
             println!("Evaluation Slice: {} bytes", data.len());
             println!("============================================================");
 
             let t0 = Instant::now();
-            let compressed = context_mixer::ContextMixingEngine::compress(data);
+            let compressed = context_mixer::ContextMixingEngine::compress_with_config(data, &mixer_cfg);
             let enc_time = t0.elapsed();
 
             let ratio = data.len() as f64 / compressed.len() as f64;
@@ -344,7 +358,7 @@ fn main() {
             // Immediate Invertibility Check
             print!("Verifying lossless bit-exact invertibility... ");
             let t1 = Instant::now();
-            let decompressed = context_mixer::ContextMixingEngine::decompress(&compressed)
+            let decompressed = context_mixer::ContextMixingEngine::decompress_with_config(&compressed, &mixer_cfg)
                 .expect("Decompression failed!");
             let dec_time = t1.elapsed();
 

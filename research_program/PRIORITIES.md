@@ -1,0 +1,54 @@
+# Research Programme — Strategic Priorities & Roadmap
+
+**Document ID**: `RP-PRIORITIES-001`  
+**Classification**: Active Strategic Guidance  
+**Last Updated**: 2026-11-22  
+
+---
+
+## 1. Strategic Context & Current State
+
+The CMIX compression programme has achieved world-record performance on several standardized screening tiers:
+- **Tier 1 (15 KB)**: EXP-184 (2,918 B / 1.5563 bpc) — specialized dictionary frequency calibration + bilinear mixer.
+- **Tier 2 (100 KB)**: EXP-167 (19,247 B / 1.5398 bpc) — FW-DUAL multi-scale associative fast weights + Layer-1 un-muffled mixer seeding.
+- **Tier 3 (1 MB)**: EXP-177 (171,137 B / 1.3691 bpc) — Layer-0 structural context expansion.
+
+Recent engineering efforts attempted to graft the `cmSen` SentenceContext model (historical EXP-195) onto EXP-167 under Phase III Mode Alpha (`32cfd2f`). However, rigorous forensic audits (Tasks 2E, 2F, and 2G) proved that single-buffer marker designs (`obs_table_captured`) fail fundamentally due to the **Fundamental Impossibility Theorem for Single-Buffer Markers**: because baseline `worcxt` cannot be cleared at wikitable closures (`|}`) without altering baseline EXP-167 predictions, any shared-buffer observer either corrupts sentence history with hybrid tokens or suppresses legitimate trailing prose. The audit established that the only mathematically sound solution is an **Observer-Private Word Context (`obs_worcxt`)**.
+
+Simultaneously, the programme recognizes that merely tuning context hashes in CMIX hits diminishing returns and bounded scaling. Achieving breakthroughs on 100 MB (`enwik8`) and 1 GB (`enwik9`) requires exploring orthogonal, non-incremental paradigms: retrieval augmentation, dynamic expert routing, error residual modeling, and efficient neural-statistical hybridization.
+
+---
+
+## 2. Priority Matrix & Status Ledger
+
+| Priority | ID | Domain | Horizon | Research Focus | Status | Validated Outcome |
+| :---: | :---: | :---: | :---: | :--- | :---: | :--- |
+| **P0** | `INV-001` | Domain C / F | H1 | **Observer-Private Word Context (`obs_worcxt`)**: Implement isolated prototype in dedicated worktree. | **VALIDATED** | **T1: 2,921 B (-1 B WR win)**<br>**T2: 19,242 B (-5 B WR win)** |
+| **P1** | `INV-007` | Domain C1 | H2 | **Multi-Scale RCPP (M-RCPP, $K_{\min}=4$)**: Variable-length retrieval conditioning in Zenith. | **VALIDATED** | **-1,682 B on T2 (31,778 B)**<br>**-139 B on T1 (5,308 B)**<br>100% bit-exact decode, >1.0 MB/s |
+| **P2** | `INV-002` | Domain B | All | **Multi-Region Corpus Profiling**: Quantify long-range mutual information across deep `enwik8` slices. | **COMPLETED** | `RP-CORPUS-001`: Proved 80-92% of matches are non-local (4.35% density at 50 MB) |
+| **P3** | `INV-004` | Domain C3 | H2 | **Adaptive Residual Modeling (ARM) & APM Invariant**: Evaluate residual autocorrelation. | **COMPLETED** | `RP-EVAL-003`, `DEC-011`: Proved APM absorbs intra-byte static error structure |
+| **P4** | `INV-005` | Domain A | All | **Competitive Architecture Survey (Ex-Girlfriend 1.0)**: Forensic deconstruction of 91.7 MB enwik9 WR. | **COMPLETED** | `RP-INTEL-001`: Mapped Quad-Block FW, AVX2 SIMD, E1 RevID, E3b timestamp |
+| **P5** | `INV-006` | Domain G | H2 | **Evolutionary Mixer Optimizer**: Multi-generation genetic hyperparameter search. | **OPERATIONAL**| Integrated into `zenith/src/evolution.rs` |
+| **P6** | `INV-008` & `009` | Domain E | H2 | **Residual Gated Mixture-of-Experts (RG-MoE) & Stratified APM**: Structural regime adaptation. | **VALIDATED** | **-18,807 B on 1 MB (300,487 B, 2.4039 BPC)**<br>**Canterbury 11/11 wins (+3,848 B)**<br>99.4% additive efficiency |
+| **P7** | `INV-012` | Domain G | H2 | **Multi-Megabyte Architecture Scaling (100 KB to 5 MB)**: Long-range history and scaling trajectory. | **VALIDATED** | `RP-EVAL-006`: Monotonic gain expansion from 2.99% (100k) to **7.57% (5 MB, -123,147 B saved)** |
+| **P8** | `INV-015` | Domain C | H3 | **Bounded-Memory Rolling Circular Window for RCPP**: Constant memory retrieval scaling. | **VALIDATED** | `RP-EVAL-007`, `DEC-017`: **99.87% compression retained** with 2 MB window; RAM capped at **11.62 MB** |
+| **P9** | `INV-016` / `019` | Domain I | H3 | **Continuous Fast Weights (EC-FWM)**: Online delta-rule recurrent memory & collinearity audit. | **AUDITED & QUARANTINED** | `RP-EVAL-009`, `DEC-020`: Delta rule verified, but linear mixer coupling regresses (-414 B) via collinearity with Order-1. Quarantined from linear mixer. |
+| **P10** | `INV-017` / `018` | Domain C | H3 | **Retrieval Audit & Dedicated Single K=6 Champion**: Full real-engine cross-corpus benchmark. | **COMPLETED** | `RP-EVAL-009`, `DEC-019`: Debunked toy 18.5k claim; Single K=6 established as general-text standard (-5,485 B over K=8). |
+| **P11** | `INV-021` | Domain C | H4 | **Unified Stratified Retrieval (U-RCPP)**: 524k slots, slot 0 = Long K=12, slot 1 = Short K=6 under Query-Before-Update invariant. | **VALIDATED RECORD BREAKING** | `RP-EVAL-010`, `DEC-021`: **Unanimous 10/10 win** (-8,297 B over Single K=6, -34,570 B over Single K=8); crushed XML to **109,648 B (0.8772 BPC)** and Wikipedia to **293,617 B (2.3489 BPC)** at CF=45. Promoted to canonical default. |
+| **P12** | `INV-022` | Domain C / I | H4 | **Regime-Conditioned Residual Modeling (RC-ARM) & Martingale Invariant**: Adjacent-bit error feedback audit. | **COMPLETED & REJECTED** | `DEC-022`: Disproved intra-byte error feedback; adjacent-bit residuals are orthogonal martingale differences. Confined residual modeling strictly to inter-byte lags. |
+| **P13** | `INV-023` | Domain E / C | H4 | **Scale-Stratified Retrieval Confidence & Gradient Invariant**: Independent confidence scaling for long vs short retrieval. | **COMPLETED & PRESERVED** | `RP-EVAL-011`, `DEC-023`: Over-stretching long retrieval logits causes gradient destabilization on terminating mismatch bytes. Preserved uniform $\alpha=45$ as Pareto-optimal. |
+| **P14** | `INV-024` | Domain E / I | H5 | **Structural 6-Regime RG-MoE**: Semantic regime decomposition (TAG, LONG, SHORT, ALPHA, SPACE, OTHER). | **VALIDATED RECORD BREAKING** | `RP-EVAL-011`, `DEC-024`: **Unanimous 10/10 win** saving **-49,845 bytes (-1.68%)** across all 10 fixtures. Crushed enwik8 to **285,965 B (2.2877 BPC)** and XML to **105,675 B (0.8454 BPC)**. Promoted to canonical default. |
+| **P15** | `INV-025` | Domain C | H5 | **Word-Aligned Retrieval-Conditioned Prediction (W-RCPP)**: Token/word boundary aligned retrieval hashing for semantic multi-word recurrence. | **PLANNED** | Bridge character n-gram retrieval and phrase semantic modeling across 10-50 MB slices. |
+| **P16** | `INV-026` | Domain E | H5 | **Multi-Scale Context Gating for Neural Mixers**: Dynamic feature gating of high-order Markov states. | **PLANNED** | Condition mixer gating on character class transition rhythm without dense cartesian sparsity. |
+
+---
+
+## 3. Immediate Action Plan
+
+1. **Deploy Horizon 4 Canonical Engine Defaults in Zenith**:
+   - Structural 6-Regime RG-MoE (`moe_regimes: 6`, `moe_base_lr: 25`, `moe_delta_lr: 10`, `moe_apm_per_regime: true`).
+   - Unified Stratified Retrieval (U-RCPP: 524,288 unified slots, $K=12$ slot 0, $K=6$ slot 1, $\alpha = 45$).
+   - 100% bit-exact lossless round-trip verified across all 10 standard corpora.
+2. **Horizon 5 Architectural Discovery**:
+   - Word-Aligned Retrieval-Conditioned Prediction (`INV-025`).
+   - Dynamic Multi-Scale Context Gating (`INV-026`).

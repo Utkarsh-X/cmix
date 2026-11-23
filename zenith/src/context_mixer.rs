@@ -360,26 +360,472 @@ impl BracketModel {
     }
 }
 
+/// Non-Local Retrieval-Conditioned Prediction Model (RCPP).
+/// Tracks long-range historical occurrences (K >= 16 bytes) across decoded history.
+pub struct RcppModel {
+    pub history: Vec<u8>,
+    pub head: Vec<[u32; 2]>,   // Short/single head mapping K-mer hash -> [previous_prior, last_seen] (1-based offsets)
+    pub head_long: Vec<[u32; 2]>, // Long head mapping K_long hash -> [previous_prior, last_seen] for H-RCPP
+    pub match_pos: usize,      // Current historical position
+    pub match_len: usize,      // Current exact match length
+    pub expected_byte: u8,     // Continuation byte predicted at match_pos + match_len
+    pub conf_factor: u32,      // Scaling factor for confidence (or short head confidence)
+    pub conf_factor_long: u32, // Scaling factor for long matches (match_len >= 12)
+    pub min_match_len: usize,  // Minimum length K for retrieval (default 16, or 8, 10, 12)
+    pub window_size: usize,    // 0 = unbounded linear buffer, >0 = power-of-two rolling circular window
+    pub pos: usize,            // Total stream bytes processed
+    pub hrccp_enabled: bool,   // Hierarchical dual-head mode (equal total memory)
+    pub urcpp_enabled: bool,   // Unified stratified retrieval mode (slot 0 = Long K=12, slot 1 = Short K=6)
+}
+
+impl RcppModel {
+    pub fn new(table_size: usize, conf_factor: u32, conf_factor_long: u32, min_match_len: usize, window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool) -> Self {
+        let k = if min_match_len < 4 { 16 } else { min_match_len };
+        let w = if window_size > 0 { window_size.next_power_of_two() } else { 0 };
+        let cap = if w > 0 { w } else { 1024 * 1024 * 4 };
+        let (s_size, l_size) = if hrccp_enabled && !urcpp_enabled {
+            (table_size / 2, table_size / 2)
+        } else {
+            (table_size, 0)
+        };
+        let c_long = if conf_factor_long == 0 { conf_factor } else { conf_factor_long };
+        Self {
+            history: Vec::with_capacity(cap),
+            head: vec![[0u32; 2]; s_size],
+            head_long: if l_size > 0 { vec![[0u32; 2]; l_size] } else { Vec::new() },
+            match_pos: 0,
+            match_len: 0,
+            expected_byte: 0,
+            conf_factor,
+            conf_factor_long: c_long,
+            min_match_len: k,
+            window_size: w,
+            pos: 0,
+            hrccp_enabled: hrccp_enabled && !urcpp_enabled,
+            urcpp_enabled,
+        }
+    }
+
+    #[inline(always)]
+    fn get_hist(&self, p: usize) -> u8 {
+        if self.window_size == 0 {
+            self.history[p]
+        } else {
+            self.history[p & (self.window_size - 1)]
+        }
+    }
+
+    #[inline(always)]
+    pub fn on_byte_start(&mut self) {
+        let pos = self.pos;
+        let k = self.min_match_len;
+        // 1. Advance existing active match
+        if self.match_len >= k {
+            self.match_pos += 1;
+            let within_window = self.window_size == 0 || (pos - self.match_pos) < self.window_size;
+            if within_window && self.match_pos < pos {
+                self.expected_byte = self.get_hist(self.match_pos);
+                self.match_len += 1;
+            } else {
+                self.match_len = 0;
+            }
+        }
+
+        // 2. If no active match and history has >= k bytes, query hash table
+        if self.match_len < k {
+            if self.urcpp_enabled {
+                let mut found = false;
+                // Priority 1: Check long-range head (K=12) via slot [0] in 524k table
+                if pos >= 12 {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..12 {
+                        h ^= self.get_hist(pos - 12 + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head.len() - 1);
+                    let c = self.head[idx][0];
+                    if c != 0 {
+                        let c_start = (c as usize) - 1;
+                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
+                        if within_window && (c_start + 12) < pos {
+                            let mut matched = true;
+                            for i in 0..12 {
+                                if self.get_hist(c_start + i) != self.get_hist(pos - 12 + i) {
+                                    matched = false;
+                                    break;
+                                }
+                            }
+                            if matched {
+                                self.match_pos = c_start + 12;
+                                self.expected_byte = self.get_hist(self.match_pos);
+                                self.match_len = 12;
+                                found = true;
+                            }
+                        }
+                    }
+                }
+
+                // Priority 2: Check short-range head (K=k, e.g. 6) via slot [1] in 524k table
+                if !found && pos >= k {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..k {
+                        h ^= self.get_hist(pos - k + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head.len() - 1);
+                    let c = self.head[idx][1];
+                    if c != 0 {
+                        let c_start = (c as usize) - 1;
+                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
+                        if within_window && (c_start + k) < pos {
+                            let mut matched = true;
+                            for i in 0..k {
+                                if self.get_hist(c_start + i) != self.get_hist(pos - k + i) {
+                                    matched = false;
+                                    break;
+                                }
+                            }
+                            if matched {
+                                self.match_pos = c_start + k;
+                                self.expected_byte = self.get_hist(self.match_pos);
+                                self.match_len = k;
+                            }
+                        }
+                    }
+                }
+            } else if self.hrccp_enabled {
+                let mut found = false;
+                // Check long-range head (K=12) first
+                if pos >= 12 && !self.head_long.is_empty() {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..12 {
+                        h ^= self.get_hist(pos - 12 + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head_long.len() - 1);
+                    let entry = self.head_long[idx];
+                    let mut cand = 0;
+                    for &c in &[entry[1], entry[0]] {
+                        if c != 0 {
+                            let c_start = (c as usize) - 1;
+                            let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
+                            if within_window && (c_start + 12) < pos {
+                                cand = c;
+                                break;
+                            }
+                        }
+                    }
+                    if cand != 0 {
+                        let prev = (cand as usize) - 1;
+                        let mut matched = true;
+                        for i in 0..12 {
+                            if self.get_hist(prev + i) != self.get_hist(pos - 12 + i) {
+                                matched = false;
+                                break;
+                            }
+                        }
+                        if matched {
+                            self.match_pos = prev + 12;
+                            self.expected_byte = self.get_hist(self.match_pos);
+                            self.match_len = 12;
+                            found = true;
+                        }
+                    }
+                }
+
+                // Check short-range head (K=k, e.g. 6)
+                if !found && pos >= k {
+                    let mut h: u64 = 0xCBF29CE484222325;
+                    for i in 0..k {
+                        h ^= self.get_hist(pos - k + i) as u64;
+                        h = h.wrapping_mul(0x100000001B3);
+                    }
+                    let idx = (h as usize) & (self.head.len() - 1);
+                    let entry = self.head[idx];
+                    let mut cand = 0;
+                    for &c in &[entry[1], entry[0]] {
+                        if c != 0 {
+                            let c_start = (c as usize) - 1;
+                            let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
+                            if within_window && (c_start + k) < pos {
+                                cand = c;
+                                break;
+                            }
+                        }
+                    }
+                    if cand != 0 {
+                        let prev = (cand as usize) - 1;
+                        let mut matched = true;
+                        for i in 0..k {
+                            if self.get_hist(prev + i) != self.get_hist(pos - k + i) {
+                                matched = false;
+                                break;
+                            }
+                        }
+                        if matched {
+                            self.match_pos = prev + k;
+                            self.expected_byte = self.get_hist(self.match_pos);
+                            self.match_len = k;
+                        }
+                    }
+                }
+            } else if pos >= k {
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..k {
+                    h ^= self.get_hist(pos - k + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head.len() - 1);
+                let entry = self.head[idx];
+
+                // Candidate is entry[1] then entry[0]
+                let mut cand = 0;
+                for &c in &[entry[1], entry[0]] {
+                    if c != 0 {
+                        let c_start = (c as usize) - 1;
+                        let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
+                        if within_window && (c_start + k) < pos {
+                            cand = c;
+                            break;
+                        }
+                    }
+                }
+
+                if cand != 0 {
+                    let prev = (cand as usize) - 1;
+                    let mut matched = true;
+                    for i in 0..k {
+                        if self.get_hist(prev + i) != self.get_hist(pos - k + i) {
+                            matched = false;
+                            break;
+                        }
+                    }
+                    if matched {
+                        self.match_pos = prev + k;
+                        self.expected_byte = self.get_hist(self.match_pos);
+                        self.match_len = k;
+                    }
+                }
+            }
+        }
+
+        if self.urcpp_enabled {
+            if pos >= 12 {
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..12 {
+                    h ^= self.get_hist(pos - 12 + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head.len() - 1);
+                self.head[idx][0] = (pos - 12 + 1) as u32;
+            }
+            if pos >= k {
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..k {
+                    h ^= self.get_hist(pos - k + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head.len() - 1);
+                self.head[idx][1] = (pos - k + 1) as u32;
+            }
+        }
+    }
+
+    #[inline(always)]
+    pub fn predict_bit(&self, bit_pos: usize) -> u32 {
+        let k = self.min_match_len;
+        if self.match_len < k {
+            return 2048; // Neutral: stretch(2048) = 0, zero effect on mixer
+        }
+        let expected_bit = (self.expected_byte >> bit_pos) & 1;
+        let factor = if self.match_len >= 12 {
+            self.conf_factor_long
+        } else {
+            self.conf_factor
+        };
+        let bonus = (self.match_len.min(64) as u32) * factor;
+        let conf = (2048 + bonus).clamp(2048, 4050);
+        if expected_bit == 0 {
+            conf
+        } else {
+            SCALE - conf
+        }
+    }
+
+    #[inline(always)]
+    pub fn update_bit(&mut self, bit: u8, bit_pos: usize) {
+        let k = self.min_match_len;
+        if self.match_len >= k {
+            let expected_bit = (self.expected_byte >> bit_pos) & 1;
+            if bit != expected_bit {
+                self.match_len = 0;
+            }
+        }
+    }
+
+    #[inline(always)]
+    pub fn push_byte(&mut self, byte: u8) {
+        let pos = self.pos;
+        if self.window_size == 0 {
+            self.history.push(byte);
+        } else {
+            if self.history.len() < self.window_size {
+                self.history.push(byte);
+            } else {
+                let idx = pos & (self.window_size - 1);
+                self.history[idx] = byte;
+            }
+        }
+        self.pos += 1;
+        let new_pos = self.pos;
+        let k = self.min_match_len;
+
+        if self.urcpp_enabled {
+            return;
+        }
+
+        if self.hrccp_enabled {
+            if new_pos >= 12 && !self.head_long.is_empty() {
+                let start = new_pos - 12;
+                let mut h: u64 = 0xCBF29CE484222325;
+                for i in 0..12 {
+                    h ^= self.get_hist(start + i) as u64;
+                    h = h.wrapping_mul(0x100000001B3);
+                }
+                let idx = (h as usize) & (self.head_long.len() - 1);
+                let old = self.head_long[idx];
+                self.head_long[idx] = [old[1], (start + 1) as u32];
+            }
+        }
+
+        if new_pos >= k {
+            let start = new_pos - k;
+            let mut h: u64 = 0xCBF29CE484222325;
+            for i in 0..k {
+                h ^= self.get_hist(start + i) as u64;
+                h = h.wrapping_mul(0x100000001B3);
+            }
+            let idx = (h as usize) & (self.head.len() - 1);
+            let old = self.head[idx];
+            self.head[idx] = [old[1], (start + 1) as u32];
+        }
+    }
+}
+
 use serde::{Deserialize, Serialize};
 
-/// Ensemble of 9 specialized statistical and structural context predictors.
-pub const NUM_MODELS: usize = 9;
+fn default_false() -> bool {
+    false
+}
+
+fn default_arm_rate() -> u32 {
+    32
+}
+
+fn default_arm_bins() -> usize {
+    3
+}
+
+fn default_arm_threshold() -> i32 {
+    300
+}
+
+fn default_zero() -> usize {
+    0
+}
+
+fn default_zero_u32() -> u32 {
+    0
+}
+
+fn default_rcpp_min_len() -> usize {
+    16
+}
+
+fn default_moe_regimes() -> usize {
+    6
+}
+
+fn default_moe_base_lr() -> i32 {
+    25
+}
+
+fn default_moe_delta_lr() -> i32 {
+    10
+}
+
+pub const MAX_REGIMES: usize = 6;
+pub const NUM_REGIMES: usize = 6;
+pub const REGIME_TAG: usize = 0;
+pub const REGIME_MATCH: usize = 1;
+pub const REGIME_PROSE: usize = 2;
+
+/// Ensemble of 10 specialized statistical, structural, and non-local retrieval predictors.
+pub const NUM_MODELS: usize = 10;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(default)]
 pub struct MixerConfig {
     pub learning_rates: [i32; NUM_MODELS],
     pub initial_weights: [i16; NUM_MODELS],
     pub apm_rate: u32,
     pub match_confidence_factor: u32,
+    pub rcpp_confidence_factor: u32,
+    #[serde(default = "default_zero_u32")]
+    pub rcpp_conf_factor_long: u32,
+    #[serde(default = "default_rcpp_min_len")]
+    pub rcpp_min_len: usize,
+    #[serde(default = "default_zero")]
+    pub rcpp_window_size: usize,
+    #[serde(default = "default_false")]
+    pub hrccp_enabled: bool,
+    #[serde(default = "default_false")]
+    pub urcpp_enabled: bool,
+    #[serde(default = "default_false")]
+    pub arm_enabled: bool,
+    #[serde(default = "default_arm_rate")]
+    pub arm_rate: u32,
+    #[serde(default = "default_arm_bins")]
+    pub arm_bins: usize,
+    #[serde(default = "default_arm_threshold")]
+    pub arm_threshold: i32,
+    #[serde(default = "default_false")]
+    pub arm_post_apm: bool,
+    #[serde(default = "default_false")]
+    pub moe_enabled: bool,
+    #[serde(default = "default_moe_regimes")]
+    pub moe_regimes: usize,
+    #[serde(default = "default_moe_base_lr")]
+    pub moe_base_lr: i32,
+    #[serde(default = "default_moe_delta_lr")]
+    pub moe_delta_lr: i32,
+    #[serde(default = "default_false")]
+    pub moe_apm_per_regime: bool,
 }
 
 impl Default for MixerConfig {
     fn default() -> Self {
         Self {
-            learning_rates: [16, 32, 48, 64, 80, 96, 64, 128, 48],
-            initial_weights: [100, 150, 200, 250, 300, 300, 200, 350, 150],
+            learning_rates: [16, 32, 48, 64, 80, 96, 64, 128, 48, 160],
+            initial_weights: [100, 150, 200, 250, 300, 300, 200, 350, 150, 400],
             apm_rate: 32,
             match_confidence_factor: 60,
+            rcpp_confidence_factor: 45,
+            rcpp_conf_factor_long: 0,
+            rcpp_min_len: 6,
+            rcpp_window_size: 0,
+            hrccp_enabled: false,
+            urcpp_enabled: true,
+            arm_enabled: false,
+            arm_rate: 32,
+            arm_bins: 3,
+            arm_threshold: 300,
+            arm_post_apm: false,
+            moe_enabled: true,
+            moe_regimes: 6,
+            moe_base_lr: 25,
+            moe_delta_lr: 10,
+            moe_apm_per_regime: true,
         }
     }
 }
@@ -394,10 +840,11 @@ pub struct ModelEnsemble {
     pub word_model: Vec<[u16; 2]>,
     pub match_model: MatchModel,
     pub bracket_model: BracketModel,
+    pub rcpp_model: RcppModel,
 }
 
 impl ModelEnsemble {
-    pub fn new(conf_factor: u32) -> Self {
+    pub fn new(conf_factor: u32, rcpp_conf_factor: u32, rcpp_conf_factor_long: u32, rcpp_min_len: usize, rcpp_window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool) -> Self {
         Self {
             order0: [1, 1],
             order1: vec![[1, 1]; 256 * 256],
@@ -408,6 +855,7 @@ impl ModelEnsemble {
             word_model: vec![[1, 1]; 65536],
             match_model: MatchModel::new(conf_factor),
             bracket_model: BracketModel::new(),
+            rcpp_model: RcppModel::new(524288, rcpp_conf_factor, rcpp_conf_factor_long, rcpp_min_len, rcpp_window_size, hrccp_enabled, urcpp_enabled),
         }
     }
 
@@ -445,6 +893,7 @@ impl ModelEnsemble {
 
         let p_match = self.match_model.predict_bit(bit_pos);
         let p_bracket = self.bracket_model.predict(c0);
+        let p_rcpp = self.rcpp_model.predict_bit(bit_pos);
 
         [
             p0.clamp(1, SCALE - 1),
@@ -456,6 +905,7 @@ impl ModelEnsemble {
             pw.clamp(1, SCALE - 1),
             p_match.clamp(1, SCALE - 1),
             p_bracket.clamp(1, SCALE - 1),
+            p_rcpp.clamp(1, SCALE - 1),
         ]
     }
 
@@ -534,12 +984,16 @@ impl ModelEnsemble {
 
         // Bracket model update
         self.bracket_model.update(c0, bit);
+
+        // RCPP model update
+        self.rcpp_model.update_bit(bit, bit_pos);
     }
 }
 
-/// Neural Logistic Weight Mixer with Online SGD.
+/// Neural Logistic Weight Mixer with Online SGD and Residual Gated Mixture-of-Experts (RG-MoE).
 pub struct NeuralMixer {
     pub weights: [[i16; NUM_MODELS]; 256],
+    pub delta_weights: [[[i16; NUM_MODELS]; 256]; NUM_REGIMES],
     pub learning_rates: [i32; NUM_MODELS],
     pub math: MathTables,
 }
@@ -548,13 +1002,14 @@ impl NeuralMixer {
     pub fn new(learning_rates: [i32; NUM_MODELS], initial_weights: [i16; NUM_MODELS]) -> Self {
         Self {
             weights: [initial_weights; 256],
+            delta_weights: [[[0i16; NUM_MODELS]; 256]; NUM_REGIMES],
             learning_rates,
             math: MathTables::init(),
         }
     }
 
     #[inline(always)]
-    pub fn mix(&self, ctx: usize, preds: &[u32; NUM_MODELS]) -> u32 {
+    pub fn dot(&self, ctx: usize, preds: &[u32; NUM_MODELS]) -> i32 {
         let w = &self.weights[ctx % 256];
         let mut dot: i32 = 0;
 
@@ -563,7 +1018,32 @@ impl NeuralMixer {
             dot += (w[i] as i32 * stretch_val) >> 10;
         }
 
-        self.math.get_squish(dot)
+        dot
+    }
+
+    #[inline(always)]
+    pub fn dot_moe(&self, ctx: usize, regime: usize, preds: &[u32; NUM_MODELS]) -> i32 {
+        let w_base = &self.weights[ctx % 256];
+        let w_delta = &self.delta_weights[regime % NUM_REGIMES][ctx % 256];
+        let mut dot: i32 = 0;
+
+        for i in 0..NUM_MODELS {
+            let w = (w_base[i] as i32) + (w_delta[i] as i32);
+            let stretch_val = self.math.get_stretch(preds[i]);
+            dot += (w * stretch_val) >> 10;
+        }
+
+        dot
+    }
+
+    #[inline(always)]
+    pub fn mix(&self, ctx: usize, preds: &[u32; NUM_MODELS]) -> u32 {
+        self.math.get_squish(self.dot(ctx, preds))
+    }
+
+    #[inline(always)]
+    pub fn mix_moe(&self, ctx: usize, regime: usize, preds: &[u32; NUM_MODELS]) -> u32 {
+        self.math.get_squish(self.dot_moe(ctx, regime, preds))
     }
 
     #[inline(always)]
@@ -578,6 +1058,106 @@ impl NeuralMixer {
             let delta = (grad * self.learning_rates[i]) >> 8;
             w[i] = (w[i] as i32 + delta).clamp(-4096, 4096) as i16;
         }
+    }
+
+    #[inline(always)]
+    pub fn update_moe(
+        &mut self,
+        ctx: usize,
+        regime: usize,
+        preds: &[u32; NUM_MODELS],
+        mixed_p: u32,
+        bit: u8,
+        base_lr_scale: i32,
+        delta_lr_scale: i32,
+    ) {
+        let target = if bit == 0 { SCALE as i32 } else { 0 };
+        let err = target - (mixed_p as i32);
+
+        let w_base = &mut self.weights[ctx % 256];
+        for i in 0..NUM_MODELS {
+            let stretch_val = self.math.get_stretch(preds[i]);
+            let grad = (err * stretch_val) >> 12;
+            let delta = (((grad * self.learning_rates[i]) >> 8) * base_lr_scale) / 100;
+            w_base[i] = (w_base[i] as i32 + delta).clamp(-4096, 4096) as i16;
+        }
+
+        let w_delta = &mut self.delta_weights[regime % NUM_REGIMES][ctx % 256];
+        for i in 0..NUM_MODELS {
+            let stretch_val = self.math.get_stretch(preds[i]);
+            let grad = (err * stretch_val) >> 12;
+            let delta = (((grad * self.learning_rates[i]) >> 8) * delta_lr_scale) / 100;
+            w_delta[i] = (w_delta[i] as i32 + delta).clamp(-1024, 1024) as i16;
+        }
+    }
+}
+
+/// Adaptive Residual Model (ARM) for non-martingale residual modeling and error autocorrelation compensation.
+///
+/// Tracks conditional residual expectations conditioned on:
+///   - Partially decoded byte-prefix context `curr_byte` in 1..255 (which implicitly encodes `bit_pos` 0..7).
+///   - Quantized error category of previous residual `e_prev`.
+pub struct ArmModel {
+    pub table: Vec<i16>,
+    pub num_bins: usize,
+    pub threshold: i32,
+    pub prev_err: i32,
+}
+
+impl ArmModel {
+    pub fn new(num_bins: usize, threshold: i32) -> Self {
+        Self {
+            table: vec![0i16; MAX_REGIMES * 256 * num_bins],
+            num_bins,
+            threshold,
+            prev_err: 0,
+        }
+    }
+
+    #[inline(always)]
+    pub fn get_bin(&self, err: i32) -> usize {
+        if self.num_bins == 3 {
+            if err > self.threshold {
+                2
+            } else if err < -self.threshold {
+                0
+            } else {
+                1
+            }
+        } else if self.num_bins == 5 {
+            let th_high = self.threshold * 3;
+            if err > th_high {
+                4
+            } else if err > self.threshold {
+                3
+            } else if err < -th_high {
+                0
+            } else if err < -self.threshold {
+                1
+            } else {
+                2
+            }
+        } else {
+            if err > self.threshold { 2 } else if err < -self.threshold { 0 } else { 1 }
+        }
+    }
+
+    #[inline(always)]
+    pub fn predict_delta(&self, curr_byte: usize, regime: usize) -> i32 {
+        let bin = self.get_bin(self.prev_err);
+        let ctx = (regime.min(MAX_REGIMES - 1) * 256 + (curr_byte % 256)) * self.num_bins + bin;
+        self.table[ctx] as i32
+    }
+
+    #[inline(always)]
+    pub fn update(&mut self, curr_byte: usize, regime: usize, arm_err: i32, raw_err: i32, rate: u32) {
+        let bin = self.get_bin(self.prev_err);
+        let ctx = (regime.min(MAX_REGIMES - 1) * 256 + (curr_byte % 256)) * self.num_bins + bin;
+
+        let delta = (arm_err * rate as i32) >> 10;
+        self.table[ctx] = (self.table[ctx] as i32 + delta).clamp(-1024, 1024) as i16;
+
+        self.prev_err = raw_err;
     }
 }
 
@@ -602,9 +1182,19 @@ impl ContextMixingEngine {
         }
 
         let mut rc = BitRangeCoder::new_encoder();
-        let mut ensemble = ModelEnsemble::new(config.match_confidence_factor);
+        let mut ensemble = ModelEnsemble::new(
+            config.match_confidence_factor,
+            config.rcpp_confidence_factor,
+            config.rcpp_conf_factor_long,
+            config.rcpp_min_len,
+            config.rcpp_window_size,
+            config.hrccp_enabled,
+            config.urcpp_enabled,
+        );
         let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
-        let mut apm = Apm::new(256);
+        let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
+        let mut apm = Apm::new(num_apm_ctx);
+        let mut arm = ArmModel::new(config.arm_bins, config.arm_threshold);
 
         let mut b1 = 0u8;
         let mut b2 = 0u8;
@@ -615,6 +1205,44 @@ impl ContextMixingEngine {
 
         for &byte in data {
             ensemble.match_model.on_byte_start(b4, b3, b2, b1);
+            ensemble.rcpp_model.on_byte_start();
+
+            let regime = if config.moe_regimes >= 6 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() {
+                    3
+                } else if b1.is_ascii_whitespace() {
+                    4
+                } else {
+                    5
+                }
+            } else if config.moe_regimes == 4 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else {
+                    3
+                }
+            } else {
+                if ensemble.bracket_model.in_tag {
+                    REGIME_TAG
+                } else if ensemble.match_model.match_len >= 8 || ensemble.rcpp_model.match_len >= 8 {
+                    REGIME_MATCH
+                } else {
+                    REGIME_PROSE
+                }
+            };
+
             let mut curr_byte = 1usize;
 
             for bit_pos in (0..8).rev() {
@@ -642,17 +1270,53 @@ impl ContextMixingEngine {
                 let preds = ensemble.predict_all(curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
 
                 // 2. Online neural logistic mixing
-                let raw_mixed = mixer.mix(curr_byte, &preds);
+                let dot = if config.moe_enabled {
+                    mixer.dot_moe(curr_byte, regime, &preds)
+                } else {
+                    mixer.dot(curr_byte, &preds)
+                };
+                let raw_mixed = mixer.math.get_squish(dot);
+
+                let p_for_apm = if config.arm_enabled && !config.arm_post_apm {
+                    let delta = arm.predict_delta(curr_byte, regime);
+                    mixer.math.get_squish(dot + delta)
+                } else {
+                    raw_mixed
+                };
 
                 // 3. APM non-linear calibration
-                let final_p0 = apm.predict(curr_byte, raw_mixed);
+                let apm_ctx = if config.moe_apm_per_regime {
+                    (regime * 256) | (curr_byte % 256)
+                } else {
+                    curr_byte
+                };
+                let apm_p0 = apm.predict(apm_ctx, p_for_apm);
+
+                let final_p0 = if config.arm_enabled && config.arm_post_apm {
+                    let delta = arm.predict_delta(curr_byte, regime);
+                    let apm_logit = mixer.math.get_stretch(apm_p0);
+                    mixer.math.get_squish(apm_logit + delta)
+                } else {
+                    apm_p0
+                };
 
                 // 4. Bit-level arithmetic coding
                 rc.encode_bit(bit, final_p0);
 
                 // 5. Online reinforcement / gradient updates
-                mixer.update(curr_byte, &preds, raw_mixed, bit);
-                apm.update(curr_byte, raw_mixed, bit, config.apm_rate);
+                let target = if bit == 0 { SCALE as i32 } else { 0 };
+                let raw_err = target - (raw_mixed as i32);
+                let arm_err = target - (final_p0 as i32);
+
+                if config.moe_enabled {
+                    mixer.update_moe(curr_byte, regime, &preds, raw_mixed, bit, config.moe_base_lr, config.moe_delta_lr);
+                } else {
+                    mixer.update(curr_byte, &preds, raw_mixed, bit);
+                }
+                if config.arm_enabled {
+                    arm.update(curr_byte, regime, arm_err, raw_err, config.arm_rate);
+                }
+                apm.update(apm_ctx, p_for_apm, bit, config.apm_rate);
                 ensemble.update_all(bit, curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
 
                 curr_byte = (curr_byte << 1) | (bit as usize);
@@ -660,6 +1324,7 @@ impl ContextMixingEngine {
 
             ensemble.match_model.push_byte(byte);
             ensemble.bracket_model.on_byte(byte);
+            ensemble.rcpp_model.push_byte(byte);
 
             b4 = b3;
             b3 = b2;
@@ -698,9 +1363,19 @@ impl ContextMixingEngine {
         let payload = &stream[6..];
         let mut rc = BitRangeDecoder::new(payload);
 
-        let mut ensemble = ModelEnsemble::new(config.match_confidence_factor);
+        let mut ensemble = ModelEnsemble::new(
+            config.match_confidence_factor,
+            config.rcpp_confidence_factor,
+            config.rcpp_conf_factor_long,
+            config.rcpp_min_len,
+            config.rcpp_window_size,
+            config.hrccp_enabled,
+            config.urcpp_enabled,
+        );
         let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
-        let mut apm = Apm::new(256);
+        let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
+        let mut apm = Apm::new(num_apm_ctx);
+        let mut arm = ArmModel::new(config.arm_bins, config.arm_threshold);
 
         let mut b1 = 0u8;
         let mut b2 = 0u8;
@@ -713,6 +1388,44 @@ impl ContextMixingEngine {
 
         for _ in 0..orig_len {
             ensemble.match_model.on_byte_start(b4, b3, b2, b1);
+            ensemble.rcpp_model.on_byte_start();
+
+            let regime = if config.moe_regimes >= 6 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() {
+                    3
+                } else if b1.is_ascii_whitespace() {
+                    4
+                } else {
+                    5
+                }
+            } else if config.moe_regimes == 4 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else {
+                    3
+                }
+            } else {
+                if ensemble.bracket_model.in_tag {
+                    REGIME_TAG
+                } else if ensemble.match_model.match_len >= 8 || ensemble.rcpp_model.match_len >= 8 {
+                    REGIME_MATCH
+                } else {
+                    REGIME_PROSE
+                }
+            };
+
             let mut curr_byte = 1usize;
             let mut byte_val = 0u8;
 
@@ -736,14 +1449,52 @@ impl ContextMixingEngine {
                 let cw = (word_hash ^ curr_byte) & (ensemble.word_model.len() - 1);
 
                 let preds = ensemble.predict_all(curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
-                let raw_mixed = mixer.mix(curr_byte, &preds);
-                let final_p0 = apm.predict(curr_byte, raw_mixed);
+                let dot = if config.moe_enabled {
+                    mixer.dot_moe(curr_byte, regime, &preds)
+                } else {
+                    mixer.dot(curr_byte, &preds)
+                };
+                let raw_mixed = mixer.math.get_squish(dot);
+
+                let p_for_apm = if config.arm_enabled && !config.arm_post_apm {
+                    let delta = arm.predict_delta(curr_byte, regime);
+                    mixer.math.get_squish(dot + delta)
+                } else {
+                    raw_mixed
+                };
+
+                // 3. APM non-linear calibration
+                let apm_ctx = if config.moe_apm_per_regime {
+                    (regime * 256) | (curr_byte % 256)
+                } else {
+                    curr_byte
+                };
+                let apm_p0 = apm.predict(apm_ctx, p_for_apm);
+
+                let final_p0 = if config.arm_enabled && config.arm_post_apm {
+                    let delta = arm.predict_delta(curr_byte, regime);
+                    let apm_logit = mixer.math.get_stretch(apm_p0);
+                    mixer.math.get_squish(apm_logit + delta)
+                } else {
+                    apm_p0
+                };
 
                 let bit = rc.decode_bit(final_p0);
                 byte_val |= bit << bit_pos;
 
-                mixer.update(curr_byte, &preds, raw_mixed, bit);
-                apm.update(curr_byte, raw_mixed, bit, config.apm_rate);
+                let target = if bit == 0 { SCALE as i32 } else { 0 };
+                let raw_err = target - (raw_mixed as i32);
+                let arm_err = target - (final_p0 as i32);
+
+                if config.moe_enabled {
+                    mixer.update_moe(curr_byte, regime, &preds, raw_mixed, bit, config.moe_base_lr, config.moe_delta_lr);
+                } else {
+                    mixer.update(curr_byte, &preds, raw_mixed, bit);
+                }
+                if config.arm_enabled {
+                    arm.update(curr_byte, regime, arm_err, raw_err, config.arm_rate);
+                }
+                apm.update(apm_ctx, p_for_apm, bit, config.apm_rate);
                 ensemble.update_all(bit, curr_byte, c1 % 65536, c2, c3, c4, c6, cw, bit_pos);
 
                 curr_byte = (curr_byte << 1) | (bit as usize);
@@ -752,6 +1503,7 @@ impl ContextMixingEngine {
             out.push(byte_val);
             ensemble.match_model.push_byte(byte_val);
             ensemble.bracket_model.on_byte(byte_val);
+            ensemble.rcpp_model.push_byte(byte_val);
 
             b4 = b3;
             b3 = b2;
@@ -792,5 +1544,148 @@ mod tests {
         assert!(ratio > 4.0, "Context mixing should easily achieve > 4.0x on repetitive markup");
         let decomp = ContextMixingEngine::decompress(&comp).expect("Decompression failed");
         assert_eq!(text.to_vec(), decomp);
+    }
+
+    #[test]
+    fn test_context_mixer_with_arm_invertible() {
+        let text = b"Adaptive Residual Modeling (ARM) tracks conditional residual expectations. \
+                     Non-martingale error autocorrelation creates predictable bursts across bit strides. \
+                     By conditioning an online secondary map on prefix and error sign, entropy is extracted.".repeat(10);
+        
+        // 1. Test Pre-APM ARM
+        let mut cfg_pre = MixerConfig::default();
+        cfg_pre.arm_enabled = true;
+        cfg_pre.arm_post_apm = false;
+        let comp_pre = ContextMixingEngine::compress_with_config(&text, &cfg_pre);
+        let decomp_pre = ContextMixingEngine::decompress_with_config(&comp_pre, &cfg_pre).expect("Pre-APM ARM decompression failed");
+        assert_eq!(text.to_vec(), decomp_pre, "Pre-APM ARM round-trip failed bit-exact verification!");
+
+        // 2. Test Post-APM ARM
+        let mut cfg_post = MixerConfig::default();
+        cfg_post.arm_enabled = true;
+        cfg_post.arm_post_apm = true;
+        let comp_post = ContextMixingEngine::compress_with_config(&text, &cfg_post);
+        let decomp_post = ContextMixingEngine::decompress_with_config(&comp_post, &cfg_post).expect("Post-APM ARM decompression failed");
+        assert_eq!(text.to_vec(), decomp_post, "Post-APM ARM round-trip failed bit-exact verification!");
+    }
+
+    #[test]
+    fn test_context_mixer_with_mrcpp_invertible() {
+        let text = b"Multi-Scale Retrieval-Conditioned Prediction Model (M-RCPP) scales K_min to 8 and 12 bytes. \
+                     Shorter exact prefixes capture frequent idiomatic phrases while preserving bit-exact invertibility.".repeat(10);
+        
+        for k in [8, 10, 12, 16] {
+            let mut cfg = MixerConfig::default();
+            cfg.rcpp_min_len = k;
+            let comp = ContextMixingEngine::compress_with_config(&text, &cfg);
+            let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
+                .unwrap_or_else(|e| panic!("M-RCPP (k={}) decompression failed with: {}", k, e));
+            assert_eq!(text.to_vec(), decomp, "M-RCPP (k={}) failed bit-exact invertibility!", k);
+        }
+    }
+
+    #[test]
+    fn test_context_mixer_with_rg_moe_invertible() {
+        let text = b"<article><id>48291</id><title>Information Theory and Data Compression</title>\
+                     <text>Lossless compression algorithms reduce the statistical redundancy of digital text. \
+                     By maintaining online adaptive models and neural mixture weights, probabilities converge toward true entropy. \
+                     Lossless compression algorithms reduce the statistical redundancy of digital text. \
+                     Residual Gated Mixture of Experts (RG-MoE) dynamically adapts weight vectors to structural regimes.</text></article>".repeat(5);
+
+        // 1. Test Pure RG-MoE
+        let mut cfg_moe = MixerConfig::default();
+        cfg_moe.moe_enabled = true;
+        let comp_moe = ContextMixingEngine::compress_with_config(&text, &cfg_moe);
+        let decomp_moe = ContextMixingEngine::decompress_with_config(&comp_moe, &cfg_moe)
+            .expect("RG-MoE decompression failed");
+        assert_eq!(text.to_vec(), decomp_moe, "RG-MoE failed bit-exact invertibility!");
+
+        // 2. Test Combined RG-MoE + M-RCPP (k=8)
+        let mut cfg_combo = MixerConfig::default();
+        cfg_combo.moe_enabled = true;
+        cfg_combo.rcpp_min_len = 8;
+        let comp_combo = ContextMixingEngine::compress_with_config(&text, &cfg_combo);
+        let decomp_combo = ContextMixingEngine::decompress_with_config(&comp_combo, &cfg_combo)
+            .expect("RG-MoE + M-RCPP decompression failed");
+        assert_eq!(text.to_vec(), decomp_combo, "RG-MoE + M-RCPP failed bit-exact invertibility!");
+
+        // 3. Test RG-MoE with Per-Regime APM (3 Regimes)
+        let mut cfg_apm = MixerConfig::default();
+        cfg_apm.moe_enabled = true;
+        cfg_apm.moe_apm_per_regime = true;
+        let comp_apm = ContextMixingEngine::compress_with_config(&text, &cfg_apm);
+        let decomp_apm = ContextMixingEngine::decompress_with_config(&comp_apm, &cfg_apm)
+            .expect("RG-MoE with Per-Regime APM decompression failed");
+        assert_eq!(text.to_vec(), decomp_apm, "RG-MoE with Per-Regime APM failed bit-exact invertibility!");
+
+        // 4. Test Multi-Scale RG-MoE (4 Regimes: TAG, LONG_MATCH, SHORT_MATCH, PROSE)
+        let mut cfg_4reg = MixerConfig::default();
+        cfg_4reg.moe_enabled = true;
+        cfg_4reg.moe_regimes = 4;
+        cfg_4reg.moe_apm_per_regime = true;
+        cfg_4reg.moe_base_lr = 70;
+        cfg_4reg.moe_delta_lr = 30;
+        cfg_4reg.rcpp_min_len = 8;
+        let comp_4reg = ContextMixingEngine::compress_with_config(&text, &cfg_4reg);
+        let decomp_4reg = ContextMixingEngine::decompress_with_config(&comp_4reg, &cfg_4reg)
+            .expect("4-Regime Multi-Scale RG-MoE decompression failed");
+        assert_eq!(text.to_vec(), decomp_4reg, "4-Regime Multi-Scale RG-MoE failed bit-exact invertibility!");
+
+        // 5. Test 6-Regime RG-MoE (TAG, LONG_MATCH, SHORT_MATCH, ALPHA, SPACE, OTHER)
+        let mut cfg_6reg = MixerConfig::default();
+        cfg_6reg.moe_enabled = true;
+        cfg_6reg.moe_regimes = 6;
+        cfg_6reg.moe_apm_per_regime = true;
+        cfg_6reg.moe_base_lr = 70;
+        cfg_6reg.moe_delta_lr = 30;
+        let comp_6reg = ContextMixingEngine::compress_with_config(&text, &cfg_6reg);
+        let decomp_6reg = ContextMixingEngine::decompress_with_config(&comp_6reg, &cfg_6reg)
+            .expect("6-Regime RG-MoE decompression failed");
+        assert_eq!(text.to_vec(), decomp_6reg, "6-Regime RG-MoE failed bit-exact invertibility!");
+    }
+
+    #[test]
+    fn test_context_mixer_with_rcpp_window_invertible() {
+        let text = b"Bounded-Memory Rolling History Window for Retrieval-Conditioned Prediction. \
+                     Circular buffers cap linear history allocations to constant physical RAM bounds. \
+                     Modulo power-of-two indexing enables deterministic bit-exact decompression across stream cycles.".repeat(15);
+
+        for window_size in [256, 1024, 4096, 16384] {
+            let mut cfg = MixerConfig::default();
+            cfg.rcpp_min_len = 8;
+            cfg.rcpp_window_size = window_size;
+            let comp = ContextMixingEngine::compress_with_config(&text, &cfg);
+            let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
+                .unwrap_or_else(|e| panic!("RCPP window_size={} decompression failed with: {}", window_size, e));
+            assert_eq!(text.to_vec(), decomp, "RCPP window_size={} failed bit-exact invertibility!", window_size);
+        }
+    }
+
+    #[test]
+    fn test_context_mixer_with_hrccp_invertible() {
+        let text = b"Hierarchical Cascading Retrieval-Conditioned Prediction Model (H-RCPP). \
+                     Dual-head retrieval with K=12 long head and K=6 short head under strictly partitioned \
+                     equal memory budgets verifies bit-exact lossless round-trip decompression.".repeat(15);
+        let mut cfg = MixerConfig::default();
+        cfg.rcpp_min_len = 6;
+        cfg.hrccp_enabled = true;
+        let comp = ContextMixingEngine::compress_with_config(&text, &cfg);
+        let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
+            .expect("H-RCPP decompression failed");
+        assert_eq!(text.to_vec(), decomp, "H-RCPP failed bit-exact invertibility!");
+    }
+
+    #[test]
+    fn test_context_mixer_with_urcpp_invertible() {
+        let text = b"Unified Stratified Retrieval (U-RCPP). \
+                     Unified hash table sharing K=12 long head in slot [0] and K=6 short head in slot [1] \
+                     under strict 524,288 slot memory parity verifies bit-exact lossless round-trip decompression.".repeat(15);
+        let mut cfg = MixerConfig::default();
+        cfg.rcpp_min_len = 6;
+        cfg.urcpp_enabled = true;
+        let comp = ContextMixingEngine::compress_with_config(&text, &cfg);
+        let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg)
+            .expect("U-RCPP decompression failed");
+        assert_eq!(text.to_vec(), decomp, "U-RCPP failed bit-exact invertibility!");
     }
 }

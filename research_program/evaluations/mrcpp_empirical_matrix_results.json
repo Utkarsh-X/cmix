@@ -1,0 +1,207 @@
+{
+  "Tier 1 (test_15k.dat)": {
+    "Baseline (K_min=16)": {
+      "compressed_bytes": 5379,
+      "bpc": 2.8688,
+      "speed_kbs": 814.1,
+      "elapsed_s": 0.29376769065856934,
+      "lossless_pass": true
+    },
+    "M-RCPP (K_min=14)": {
+      "compressed_bytes": 5374,
+      "bpc": 2.8661,
+      "speed_kbs": 821.1,
+      "elapsed_s": 0.053689002990722656,
+      "lossless_pass": true,
+      "delta_vs_k16": -5
+    },
+    "M-RCPP (K_min=12)": {
+      "compressed_bytes": 5369,
+      "bpc": 2.8635,
+      "speed_kbs": 856.1,
+      "elapsed_s": 0.053404808044433594,
+      "lossless_pass": true,
+      "delta_vs_k16": -10
+    },
+    "M-RCPP (K_min=10)": {
+      "compressed_bytes": 5367,
+      "bpc": 2.8624,
+      "speed_kbs": 950.9,
+      "elapsed_s": 0.052217960357666016,
+      "lossless_pass": true,
+      "delta_vs_k16": -12
+    },
+    "M-RCPP (K_min=8)": {
+      "compressed_bytes": 5356,
+      "bpc": 2.8565,
+      "speed_kbs": 921.7,
+      "elapsed_s": 0.05429267883300781,
+      "lossless_pass": true,
+      "delta_vs_k16": -23
+    }
+  },
+  "enwik8 Partition 1 (0 MB, 100 KB)": {
+    "Baseline (K_min=16)": {
+      "compressed_bytes": 32792,
+      "bpc": 2.6234,
+      "speed_kbs": 971.8,
+      "elapsed_s": 0.22725653648376465,
+      "lossless_pass": true
+    },
+    "M-RCPP (K_min=14)": {
+      "compressed_bytes": 32749,
+      "bpc": 2.6199,
+      "speed_kbs": 955.5,
+      "elapsed_s": 0.2130732536315918,
+      "lossless_pass": true,
+      "delta_vs_k16": -43
+    },
+    "M-RCPP (K_min=12)": {
+      "compressed_bytes": 32693,
+      "bpc": 2.6154,
+      "speed_kbs": 1097.4,
+      "elapsed_s": 0.19031739234924316,
+      "lossless_pass": true,
+      "delta_vs_k16": -99
+    },
+    "M-RCPP (K_min=10)": {
+      "compressed_bytes": 32613,
+      "bpc": 2.609,
+      "speed_kbs": 1085.5,
+      "elapsed_s": 0.1897437572479248,
+      "lossless_pass": true,
+      "delta_vs_k16": -179
+    },
+    "M-RCPP (K_min=8)": {
+      "compressed_bytes": 32417,
+      "bpc": 2.5934,
+      "speed_kbs": 1173.0,
+      "elapsed_s": 0.18076252937316895,
+      "lossless_pass": true,
+      "delta_vs_k16": -375
+    }
+  },
+  "enwik8 Partition 2 (25 MB, 100 KB)": {
+    "Baseline (K_min=16)": {
+      "compressed_bytes": 33874,
+      "bpc": 2.7099,
+      "speed_kbs": 1084.7,
+      "elapsed_s": 0.1955101490020752,
+      "lossless_pass": true
+    },
+    "M-RCPP (K_min=14)": {
+      "compressed_bytes": 33839,
+      "bpc": 2.7071,
+      "speed_kbs": 1095.9,
+      "elapsed_s": 0.18901634216308594,
+      "lossless_pass": true,
+      "delta_vs_k16": -35
+    },
+    "M-RCPP (K_min=12)": {
+      "compressed_bytes": 33789,
+      "bpc": 2.7031,
+      "speed_kbs": 1114.4,
+      "elapsed_s": 0.18913936614990234,
+      "lossless_pass": true,
+      "delta_vs_k16": -85
+    },
+    "M-RCPP (K_min=10)": {
+      "compressed_bytes": 33705,
+      "bpc": 2.6964,
+      "speed_kbs": 1006.9,
+      "elapsed_s": 0.20554614067077637,
+      "lossless_pass": true,
+      "delta_vs_k16": -169
+    },
+    "M-RCPP (K_min=8)": {
+      "compressed_bytes": 33534,
+      "bpc": 2.6827,
+      "speed_kbs": 1079.3,
+      "elapsed_s": 0.19163823127746582,
+      "lossless_pass": true,
+      "delta_vs_k16": -340
+    }
+  },
+  "enwik8 Partition 3 (50 MB, 100 KB)": {
+    "Baseline (K_min=16)": {
+      "compressed_bytes": 33975,
+      "bpc": 2.718,
+      "speed_kbs": 971.0,
+      "elapsed_s": 0.2109696865081787,
+      "lossless_pass": true
+    },
+    "M-RCPP (K_min=14)": {
+      "compressed_bytes": 33942,
+      "bpc": 2.7154,
+      "speed_kbs": 1050.1,
+      "elapsed_s": 0.1949150562286377,
+      "lossless_pass": true,
+      "delta_vs_k16": -33
+    },
+    "M-RCPP (K_min=12)": {
+      "compressed_bytes": 33903,
+      "bpc": 2.7122,
+      "speed_kbs": 1101.8,
+      "elapsed_s": 0.20098233222961426,
+      "lossless_pass": true,
+      "delta_vs_k16": -72
+    },
+    "M-RCPP (K_min=10)": {
+      "compressed_bytes": 33850,
+      "bpc": 2.708,
+      "speed_kbs": 908.0,
+      "elapsed_s": 0.21337652206420898,
+      "lossless_pass": true,
+      "delta_vs_k16": -125
+    },
+    "M-RCPP (K_min=8)": {
+      "compressed_bytes": 33705,
+      "bpc": 2.6964,
+      "speed_kbs": 1131.0,
+      "elapsed_s": 0.1922290325164795,
+      "lossless_pass": true,
+      "delta_vs_k16": -270
+    }
+  },
+  "enwik8 Partition 4 (75 MB, 100 KB)": {
+    "Baseline (K_min=16)": {
+      "compressed_bytes": 33917,
+      "bpc": 2.7134,
+      "speed_kbs": 1022.7,
+      "elapsed_s": 0.20252776145935059,
+      "lossless_pass": true
+    },
+    "M-RCPP (K_min=14)": {
+      "compressed_bytes": 33893,
+      "bpc": 2.7114,
+      "speed_kbs": 932.8,
+      "elapsed_s": 0.21930241584777832,
+      "lossless_pass": true,
+      "delta_vs_k16": -24
+    },
+    "M-RCPP (K_min=12)": {
+      "compressed_bytes": 33862,
+      "bpc": 2.709,
+      "speed_kbs": 970.9,
+      "elapsed_s": 0.21003341674804688,
+      "lossless_pass": true,
+      "delta_vs_k16": -55
+    },
+    "M-RCPP (K_min=10)": {
+      "compressed_bytes": 33795,
+      "bpc": 2.7036,
+      "speed_kbs": 1153.1,
+      "elapsed_s": 0.18085432052612305,
+      "lossless_pass": true,
+      "delta_vs_k16": -122
+    },
+    "M-RCPP (K_min=8)": {
+      "compressed_bytes": 33633,
+      "bpc": 2.6906,
+      "speed_kbs": 1171.8,
+      "elapsed_s": 0.18307757377624512,
+      "lossless_pass": true,
+      "delta_vs_k16": -284
+    }
+  }
+}

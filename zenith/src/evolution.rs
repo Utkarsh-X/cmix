@@ -60,6 +60,24 @@ impl EvolutionLab {
             child.match_confidence_factor = new_conf.clamp(20, 100);
         }
 
+        if rand_unit() < mutation_rate {
+            let jitter = (rand_unit() * 2.0 - 1.0) * 0.25;
+            let new_conf = (child.rcpp_confidence_factor as f64 * (1.0 + jitter)).round() as u32;
+            child.rcpp_confidence_factor = new_conf.clamp(10, 60);
+        }
+
+        if rand_unit() < mutation_rate {
+            let jitter = (rand_unit() * 2.0 - 1.0) * 0.25;
+            let new_base = (child.moe_base_lr as f64 * (1.0 + jitter)).round() as i32;
+            child.moe_base_lr = new_base.clamp(30, 100);
+        }
+
+        if rand_unit() < mutation_rate {
+            let jitter = (rand_unit() * 2.0 - 1.0) * 0.25;
+            let new_delta = (child.moe_delta_lr as f64 * (1.0 + jitter)).round() as i32;
+            child.moe_delta_lr = new_delta.clamp(10, 80);
+        }
+
         *rng_seed = next_seed;
         child
     }
@@ -72,13 +90,10 @@ impl EvolutionLab {
             ((next_seed >> 33) as f64) / ((1u64 << 31) as f64)
         };
 
-        let mut child = MixerConfig::default();
+        let mut child = p1.clone();
 
         for i in 0..NUM_MODELS {
             if rand_unit() < 0.5 {
-                child.learning_rates[i] = p1.learning_rates[i];
-                child.initial_weights[i] = p1.initial_weights[i];
-            } else {
                 child.learning_rates[i] = p2.learning_rates[i];
                 child.initial_weights[i] = p2.initial_weights[i];
             }
@@ -86,6 +101,7 @@ impl EvolutionLab {
 
         child.apm_rate = if rand_unit() < 0.5 { p1.apm_rate } else { p2.apm_rate };
         child.match_confidence_factor = if rand_unit() < 0.5 { p1.match_confidence_factor } else { p2.match_confidence_factor };
+        child.rcpp_confidence_factor = if rand_unit() < 0.5 { p1.rcpp_confidence_factor } else { p2.rcpp_confidence_factor };
 
         *rng_seed = next_seed;
         child
