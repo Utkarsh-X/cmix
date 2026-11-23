@@ -26,7 +26,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **11** | `ENG-012` | **B** | Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation | Tier 1/2 | +8 B T2 Regression | Low | **REJECTED (ABLATION)** |
 | **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | -1 B Tier 1 WR (2,919 B) | Low | **COMPLETED & PROMOTED** |
 | **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 1/2/3 | +1 B T1 Regression / 0 B T2 | Low | **REJECTED (ABLATION)** |
-| **14** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
+| **14** | `ENG-015` | **B/A** | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | Tier 1/2/3 | -9 B Tier 3 WR (171,058 B), 0 B T1/T2 | Low | **COMPLETED & PROMOTED** |
+| **15** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
 
 ---
 

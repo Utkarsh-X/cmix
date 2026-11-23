@@ -21,6 +21,11 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-23 | `ENG-008` | A/E | Tier 3 (1 MB) Scaling & Triple Crown World Record Validation | **COMPLETED** | **171,074 B (T3)** | **-78 B vs base / -63 B WR** | **100% Lossless** | **+33.5%** / **-48.5%** |
 | 2026-11-23 | `ENG-009` | B/D | Bilinear PPMd Order-Regime Neural Mixer Integration | **COMPLETED** | **19,233 B (T2) / 171,067 B (T3)** | **-14 B (T2 WR) / -85 B (T3 WR)** | **100% Lossless** | **+68.7%** / **+80.9%** |
 | 2026-11-23 | `ENG-010` | B | Layer-1 Head Weight Seeding Isolation & Prior Calibration | **REJECTED** | 19,234 B | +1 B (Regression) | 100% Lossless | Baseline |
+| 2026-11-23 | `ENG-011` | D | AVX2 SIMD Vectorization of Layer-1 Stretched Input Mapping | **COMPLETED** | 19,233 B | 0 B (Bit-Exact) | 100% Lossless | +18.2% |
+| 2026-11-23 | `ENG-012` | B | Layer-1 Online Learning Rate Dynamic Adaptation | **REJECTED** | 19,234 B | +1 B (Regression) | 100% Lossless | Baseline |
+| 2026-11-23 | `ENG-013` | B/A | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | **COMPLETED** | **2,919 B (T1 WR) / 19,233 B (T2)** | **-1 B (T1 WR) / -14 B (T2 WR)** | **100% Lossless** | Baseline |
+| 2026-11-23 | `ENG-014` | B/A | PPMd Scale Adaptation & Order Gating Ablation | **REJECTED** | 2,920 B (T1) / 19,233 B (T2) | +1 B (T1 Regression) | 100% Lossless | Baseline |
+| 2026-11-23 | `ENG-015` | B/A | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | **COMPLETED** | **2,919 B (T1) / 19,233 B (T2) / 171,058 B (T3)** | **-9 B (T3 WR) / -94 B vs Base** | **100% Lossless** | **+70.2%** |
 
 ---
 
@@ -356,4 +361,39 @@ This log records every engineering investigation, change set, build artifact, be
   - `ENG-014` rejected; `ENG-013` retained as canonical Tier 1 champion (2,919 B) and `ENG-009` as Tier 2 (19,233 B) / Tier 3 (171,067 B) champion.
 - **Report**: [`ENG014_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG014_VERIFICATION_REPORT.md)
 - **Status**: **REJECTED (CONTROLLED ABLATION / ENG-013 SCHEDULE PROVED OPTIMAL)**
+
+---
+
+### ENG-015: Bilinear Match Model Layer-1 Residual Integration (Dual MoE Architecture)
+- **Investigation ID**: `ENG-015`
+- **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals) & Domain A (Predictor Improvement)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-015-match-bilinear` (Branch `engineering/015-match-bilinear`, commit `5f3c737`)
+- **Base Architecture**: `ENG-013` (commit `101a4c5`)
+- **Implementation**:
+  - Addressed Layer-1 architectural asymmetry where `mixers_[1][1]` was conditioned on `manager_.longest_match_regime_` but Layer 1 had 0 direct Match model inputs.
+  - Implemented direct bilinear Match feature into Layer 1: $x_{\text{match\_bilinear}} = \psi(L) \cdot \text{logit}(\hat{p}_{\text{match}})$.
+  - Applied zero-floor noise-suppression reliability gating: $\psi(L) = 0$ for $L < 8$ bits (< 1 byte), rising to $1.00$ for $L \ge 64$ bits ($\ge 8$ bytes).
+  - Registered all 22 Match instances across n-gram and sparse word contexts into `match_models_`.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,919 bytes** (**0 B delta** vs champion ENG-013 2,919 B, **-1 B** vs ENG-009 2,920 B, **-3 B** vs baseline EXP-167 2,922 B)
+  - Archive SHA-256: `1A9E89126F3882252B4EE9FDAF2F46E1DB7DF85A8DACE6B9C1DD92C6629BCF8D`
+  - Compression Runtime: 268.02 s / Decompression Runtime: 239.44 s
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,233 bytes** (**0 B delta** vs champion ENG-009 / ENG-013 19,233 B, **-14 B** vs baseline EXP-167 19,247 B)
+  - Archive SHA-256: `4A0F4AE6FC03237E9F73357D861BC565431251391FA659F503AD070669A4F70D`
+  - Compression Runtime: 348.13 s / Decompression Runtime: 303.45 s
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,058 bytes** (**-9 B NEW ALL-TIME WORLD RECORD** vs champion ENG-009 171,067 B, **-94 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `87D431F4A301FA91212968FDC0631714AA3D4FCFA20CBB927CE75D19E28E3915`
+  - Compression Runtime: 1589.00 s / Decompression Runtime: 839.55 s
+  - Cross Entropy: **1.368 bpc**
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Delivers a historic **-9 B New All-Time World Record on Tier 3 (171,058 bytes)** while tying the all-time world records on Tier 1 (2,919 B) and Tier 2 (19,233 B).
+  - Promoted `ENG-015` as the new unified Canonical Engineering Champion across all tiers.
+- **Report**: [`ENG015_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG015_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 171,058 BYTES, -9 B)**
+
 
