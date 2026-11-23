@@ -302,3 +302,33 @@
      - Smashed `Canterbury alice29.txt` to **44,229 B (2.3265 BPC)** (-805 B win).
   3. **Verification**: 100% bit-exact lossless round-trip invertibility across all runs, memory capped at 16.5 MB RSS, encode throughput > 850 KB/s.
 - **Evidence**: `research_program/evaluations/INV024_STRUCTURAL_6REGIME_RG_MOE_REPORT.md` (`RP-EVAL-011`), `research_program/handoffs/RP-HANDOFF-005.md`, `scratch/eval_6regime_full_10_fixtures.py`, `scratch/moe6_10fixtures/moe6_head_to_head_results.json`.
+
+### DEC-025: Natural Language Branching Factor & Unverified Word Retrieval Invariant (`INV-025`)
+- **Date**: 2026-11-23
+- **Status**: `REJECTED EMPIRICAL HYPOTHESIS & INVARIANT ESTABLISHED`
+- **Context**: Investigated Word-Aligned Retrieval-Conditioned Prediction (**W-RCPP**), replacing character n-gram indexing with a 2-word pointer hash (`(w2, w1)`) at word boundaries to span variable-length prefixes.
+- **Empirical Findings & Invariant**:
+  1. **Debunked Oracle Lookahead Artifact**: Prior simulations reporting 81%--94% accuracy suffered from oracle filtering (`if data[c_w] == b:`) and delimiter artifacts (measuring accuracy at the space immediately following a word).
+  2. **The Natural Language Branching Factor Invariant**: Under true blind prediction, natural language text exhibits high branching entropy:
+     - On Dickens: **87.12%** of recurrent bigrams transition to a *different* third word (accuracy: **12.88%**).
+     - On Alice: **83.22%** transition to a different third word (accuracy: **16.78%**).
+     - On Wikipedia: **74.45%** transition to a different third word (accuracy: **25.55%**).
+  3. **Gradient Shock on Unverified Pointers**: Unlike character n-grams ($K=12$ and $K=6$) which verify 100% of the preceding historical bytes before predicting, unverified word-level pointers miss 75% to 87% of the time, causing severe log-loss penalties and gradient shocks in the neural logistic mixer.
+- **Policy**: Formally reject unverified word-level pointer retrieval. Preserve verified character n-gram retrieval (U-RCPP $K=12$ and $K=6$) as Pareto-optimal standard.
+- **Evidence**: `scratch/analyze_word_timing.py`, `scratch/audit_wrcpp_loss.py`, `scratch/inspect_word_bigrams.py`, `research_program/evaluations/INV026_STRUCTURAL_7REGIME_RG_MOE_REPORT.md` (`RP-EVAL-012`).
+
+### DEC-026: Promotion of Structural 7-Regime RG-MoE to Canonical Default Architecture (`INV-026`)
+- **Date**: 2026-11-23
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: Discovered that while word pointers fail for retrieval, linguistic word rhythm provides powerful, dense conditioning for neural mixer gating without cartesian sparsity. Decomposed `ALPHA` into word-initial (`ALPHA_INIT`) and word-interior (`ALPHA_MID`) regimes.
+- **Decisions**:
+  1. **Adopt Structural 7-Regime RG-MoE as Canonical Production Default (`DEC-026`)**:
+     - Decomposes stream into 7 regimes: `TAG` (0), `LONG_MATCH` (1), `SHORT_MATCH` (2), `ALPHA_INIT` (3: `b1.is_ascii_alphabetic() && b2.is_ascii_whitespace()`), `ALPHA_MID` (4: `b1.is_ascii_alphabetic()`), `SPACE` (5: `b1.is_ascii_whitespace()`), `OTHER` (6: non-alpha/non-space).
+     - Calibrated Pareto-optimal learning rates: `moe_base_lr = 20`, `moe_delta_lr = 20`.
+  2. **Decisive 9/10 Fixture Victory**:
+     - Across all 10 canonical fixtures, 7-Regime RG-MoE defeated the 6-regime champion on **9 out of 10 fixtures**, saving an additional **-5,285 bytes (-0.18%)**.
+     - Crushed `enwik8 [0-1 MB]` from 285,965 B to **285,101 B (-864 B win / 2.2808 BPC)**.
+     - Crushed `enwik8 100 KB` from 31,596 B to **31,415 B (-181 B win / 2.5132 BPC)**.
+     - Defeated `ooffice` by **-1,323 B**, `webster` by **-633 B**, `xml` by **-563 B**, `dickens` by **-378 B**, `alice29` by **-318 B**, and `mozilla` by **-202 B**.
+  3. **Verification**: 100% bit-exact lossless round-trip invertibility across all runs (20/20 passes), RSS capped at 16.5 MB, throughput > 950 KB/s.
+- **Evidence**: `research_program/evaluations/INV026_STRUCTURAL_7REGIME_RG_MOE_REPORT.md` (`RP-EVAL-012`), `scratch/eval_7regime_full_10_fixtures.py`, `scratch/tune_7regime_fine.py`, `zenith/src/context_mixer.rs`.

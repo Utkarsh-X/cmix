@@ -38,17 +38,19 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P12** | `INV-022` | Domain C / I | H4 | **Regime-Conditioned Residual Modeling (RC-ARM) & Martingale Invariant**: Adjacent-bit error feedback audit. | **COMPLETED & REJECTED** | `DEC-022`: Disproved intra-byte error feedback; adjacent-bit residuals are orthogonal martingale differences. Confined residual modeling strictly to inter-byte lags. |
 | **P13** | `INV-023` | Domain E / C | H4 | **Scale-Stratified Retrieval Confidence & Gradient Invariant**: Independent confidence scaling for long vs short retrieval. | **COMPLETED & PRESERVED** | `RP-EVAL-011`, `DEC-023`: Over-stretching long retrieval logits causes gradient destabilization on terminating mismatch bytes. Preserved uniform $\alpha=45$ as Pareto-optimal. |
 | **P14** | `INV-024` | Domain E / I | H5 | **Structural 6-Regime RG-MoE**: Semantic regime decomposition (TAG, LONG, SHORT, ALPHA, SPACE, OTHER). | **VALIDATED RECORD BREAKING** | `RP-EVAL-011`, `DEC-024`: **Unanimous 10/10 win** saving **-49,845 bytes (-1.68%)** across all 10 fixtures. Crushed enwik8 to **285,965 B (2.2877 BPC)** and XML to **105,675 B (0.8454 BPC)**. Promoted to canonical default. |
-| **P15** | `INV-025` | Domain C | H5 | **Word-Aligned Retrieval-Conditioned Prediction (W-RCPP)**: Token/word boundary aligned retrieval hashing for semantic multi-word recurrence. | **PLANNED** | Bridge character n-gram retrieval and phrase semantic modeling across 10-50 MB slices. |
-| **P16** | `INV-026` | Domain E | H5 | **Multi-Scale Context Gating for Neural Mixers**: Dynamic feature gating of high-order Markov states. | **PLANNED** | Condition mixer gating on character class transition rhythm without dense cartesian sparsity. |
+| **P15** | `INV-025` | Domain C | H5 | **Word-Aligned Retrieval-Conditioned Prediction (W-RCPP)**: Token/word boundary aligned retrieval hashing. | **COMPLETED & REJECTED** | `RP-EVAL-012`, `DEC-025`: Disproved unverified word pointers; branching entropy in prose causes 75% to 87% miss rate and gradient shock. Formally rejected. |
+| **P16** | `INV-026` | Domain E | H5 | **Structural 7-Regime RG-MoE with Word-Initial Gating**: Multi-scale context gating without cartesian sparsity. | **VALIDATED RECORD BREAKING** | `RP-EVAL-012`, `DEC-026`: **9/10 win** saving **-5,285 bytes (-0.18%)** across 10 fixtures. Crushed `enwik8 [0-1 MB]` to **285,101 B (2.2808 BPC)** and 100k to **31,415 B (2.5132 BPC)**. Promoted to production default. |
+| **P17** | `INV-027` | Domain D | H6 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **PLANNED** | Evaluate dictionary-free reversible token and tag remapping to compress high-frequency XML attributes. |
+| **P18** | `INV-028` | Domain C / E | H6 | **Long-Horizon Multi-Megabyte Benchmark (5 MB & 10 MB)**: Scaled validation of 7-Regime RG-MoE + U-RCPP. | **PLANNED** | Measure asymptotic compression trajectory and memory stability on multi-megabyte streams. |
 
 ---
 
 ## 3. Immediate Action Plan
 
-1. **Deploy Horizon 4 Canonical Engine Defaults in Zenith**:
-   - Structural 6-Regime RG-MoE (`moe_regimes: 6`, `moe_base_lr: 25`, `moe_delta_lr: 10`, `moe_apm_per_regime: true`).
-   - Unified Stratified Retrieval (U-RCPP: 524,288 unified slots, $K=12$ slot 0, $K=6$ slot 1, $\alpha = 45$).
-   - 100% bit-exact lossless round-trip verified across all 10 standard corpora.
-2. **Horizon 5 Architectural Discovery**:
-   - Word-Aligned Retrieval-Conditioned Prediction (`INV-025`).
-   - Dynamic Multi-Scale Context Gating (`INV-026`).
+1. **Production Engine Baseline**:
+   - Canonical 7-Regime RG-MoE (`moe_regimes: 7`, `moe_base_lr: 20`, `moe_delta_lr: 20`, `moe_apm_per_regime: true`).
+   - Unified Stratified Retrieval (U-RCPP: 524,288 slots, $K=12$ slot 0, $K=6$ slot 1, $\alpha = 45$).
+   - 100% bit-exact lossless round-trip verified on all corpora, memory capped at 16.5 MB.
+2. **Horizon 6 Architectural Discovery**:
+   - Reversible structural preprocessing (`INV-027`).
+   - Deep multi-megabyte scaling and asymptotic evaluation (`INV-028`).

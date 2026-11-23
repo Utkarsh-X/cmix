@@ -372,3 +372,38 @@
   5. Verified 100% bit-exact lossless round-trip invertibility across all 20 runs; memory overhead strictly bounded (+33 KB); encode throughput > 850 KB/s.
   6. Promoted to canonical default in `MixerConfig::default()` (`DEC-024`).
 - **Deliverables**: Published `INV024_STRUCTURAL_6REGIME_RG_MOE_REPORT.md` (`RP-EVAL-011`), `RP-HANDOFF-005`, `DEC-024`, `scratch/eval_6regime_full_10_fixtures.py`, `scratch/moe6_10fixtures/moe6_head_to_head_results.json`.
+
+---
+
+## 2026-11-23 — Entry 029: Word-Aligned Retrieval Forensic Audit & The Branching Factor Invariant
+- **Investigation**: `INV-025` (Word-Aligned Retrieval-Conditioned Prediction / W-RCPP)
+- **Work Performed**:
+  1. Audited the preliminary prototype of word bigram pointer retrieval (`scratch/analyze_word_aligned_retrieval.py` and `scratch/compare_wrcpp_vs_urcpp.py`).
+  2. Uncovered two critical methodological flaws in initial simulation: oracle lookahead filtering (`if data[c_w] == b:`) and delimiter artifact (measuring accuracy at the space immediately following a word).
+  3. Conducted unbiased blind prediction audit (`scratch/audit_wrcpp_loss.py` and `scratch/inspect_word_bigrams.py`):
+     - Proved that recurrent word bigrams exhibit massive branching entropy in natural language: on Dickens, **87.12%** of recurrent bigrams transition to a *different* third word (accuracy: **12.88%**); on Alice, **83.22%** branch (accuracy: **16.78%**); on Wikipedia, **74.45%** branch (accuracy: **25.55%**).
+     - Unlike verified character n-grams ($K=12$ and $K=6$), unverified word pointers miss 75% to 87% of the time, causing severe cross-entropy penalties and gradient shocks in the neural logistic mixer.
+  4. Established **The Natural Language Branching Factor & Unverified Word Retrieval Invariant (`DEC-025`)**: Formally rejected unverified word pointer retrieval; preserved character n-gram retrieval (U-RCPP) as Pareto-optimal.
+- **Deliverables**: Published `DEC-025`, `scratch/analyze_word_timing.py`, `scratch/audit_wrcpp_loss.py`, `scratch/inspect_word_bigrams.py`.
+
+---
+
+## 2026-11-23 — Entry 030: Structural 7-Regime RG-MoE Discovery and Validation
+- **Investigation**: `INV-026` (Multi-Scale Context Gating & Word-Initial Transition Specialization)
+- **Work Performed**:
+  1. Discovered that while word pointers fail for retrieval, linguistic word rhythm provides powerful, dense conditioning for neural mixer gating without cartesian sparsity.
+  2. Decomposed `ALPHA` into word-initial (`ALPHA_INIT`: `b1.is_ascii_alphabetic() && b2.is_ascii_whitespace()`, predicting 2nd letter of a word) and word-interior (`ALPHA_MID`: `b1.is_ascii_alphabetic()`, predicting 3rd+ letters).
+  3. Identified and eliminated binary NUL byte (`0x00`) sensitivity, restricting `ALPHA_INIT` strictly to `b2.is_ascii_whitespace()`.
+  4. Optimized hyperparameters: discovered shifted Pareto front at `moe_base_lr = 20` and `moe_delta_lr = 20` (faster delta adaptation for specialized experts).
+  5. Executed full 10-fixture head-to-head benchmark (`scratch/eval_7regime_full_10_fixtures.py`):
+     - **9 out of 10 Fixture Victory**: Saved **-5,285 bytes (-0.18%)** over the Horizon 4 champion.
+     - `enwik8 [0-1 MB]`: $285,965\text{ B} \to \mathbf{285,101\text{ B}}$ (-864 B win / 2.2808 BPC).
+     - `enwik8 100 KB`: $31,596\text{ B} \to \mathbf{31,415\text{ B}}$ (-181 B win / 2.5132 BPC).
+     - `Silesia Ooffice [1 MB]`: $491,010\text{ B} \to \mathbf{489,687\text{ B}}$ (-1,323 B win / 3.9175 BPC).
+     - `Silesia Webster [1 MB]`: $218,309\text{ B} \to \mathbf{217,676\text{ B}}$ (-633 B win / 1.7414 BPC).
+     - `Silesia XML [1 MB]`: $105,675\text{ B} \to \mathbf{105,112\text{ B}}$ (-563 B win / 0.8409 BPC).
+     - `Silesia Dickens [1 MB]`: $279,544\text{ B} \to \mathbf{279,166\text{ B}}$ (-378 B win / 2.2333 BPC).
+     - `Canterbury alice29.txt`: $44,229\text{ B} \to \mathbf{43,911\text{ B}}$ (-318 B win / 2.3098 BPC).
+  6. Verified 100% bit-exact lossless round-trip invertibility across all 20 runs (100.0%); peak RSS capped at 16.5 MB; throughput > 950 KB/s.
+  7. Promoted 7-Regime RG-MoE (`moe_regimes=7`, `moe_base_lr=20`, `moe_delta_lr=20`) to canonical default in `zenith/src/context_mixer.rs` (`DEC-026`).
+- **Deliverables**: Published `INV026_STRUCTURAL_7REGIME_RG_MOE_REPORT.md` (`RP-EVAL-012`), `RP-HANDOFF-006`, `DEC-026`, `scratch/eval_7regime_full_10_fixtures.py`, `scratch/tune_7regime_fine.py`.

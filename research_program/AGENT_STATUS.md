@@ -78,6 +78,21 @@
   - `INV-019` (`[ARCHITECTURAL AUDIT & POLICY]` / `RP-EVAL-009` & `DEC-020`):
     - Conducted factorial ablation of EC-FWM: confirmed causality, proved Widrow-Hoff delta rule is essential against Hebbian runaway (-2,177 B), and proved >75% of isolated gain is from categorical coordinate inductive bias.
     - Discovered **The Fast-Weight Collinearity Dilemma**: linear mixer integration causes severe collinearity with Order-1, diluting high-order n-gram weights and regressing text compression by -414 B. Quarantined EC-FWM from primary `NeuralMixer`.
+  - `INV-023` (`[ACCEPTED ARCHITECTURAL POLICY]` / `RP-EVAL-011` & `DEC-023`):
+    - Profiled Long Head ($K=12$) vs Short Head ($K=6$) dynamics. Established the **Gradient Destabilization & APM Saturation Invariant**: excessive input logits destabilize online SGD on match termination bytes. Preserved uniform scalar confidence $\alpha=45$ as Pareto-optimal.
+  - `INV-024` (`[VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-011` & `DEC-024`):
+    - Implemented 6-Regime RG-MoE in `zenith/src/context_mixer.rs` (TAG, LONG, SHORT, ALPHA, SPACE, OTHER).
+    - Achieved **unanimous 10/10 victory** saving **-49,845 bytes net (-1.68%)** across all fixtures.
+  - `INV-025` (`[REJECTED EMPIRICAL HYPOTHESIS & INVARIANT ESTABLISHED]` / `RP-EVAL-012` & `DEC-025`):
+    - Conducted forensic audit of Word-Aligned Retrieval (W-RCPP).
+    - Proved **The Natural Language Branching Factor Invariant**: recurrent word bigrams branch into different words 74% to 87% of the time. Unverified word pointers cause catastrophic 75-87% miss rates, gradient shock, and severe cross-entropy degradation. Formally rejected.
+  - `INV-026` (`[VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-012` & `DEC-026`):
+    - Discovered that linguistic word rhythm provides powerful, dense conditioning for mixer gating without cartesian sparsity.
+    - Decomposed prose into word-initial (`ALPHA_INIT`) and word-interior (`ALPHA_MID`) structural regimes.
+    - Eliminated binary NUL byte (`0x00`) sensitivity. Calibrated optimal learning rates: `moe_base_lr=20`, `moe_delta_lr=20`.
+    - **9 out of 10 Fixture Victory**: Saved an additional **-5,285 bytes (-0.18%)** over the 6-regime champion.
+    - Smashed `enwik8 [0-1 MB]` to **285,101 B (2.2808 BPC)** (-864 B win) and `enwik8 100 KB` to **31,415 B (2.5132 BPC)** (-181 B win).
+    - Promoted to production canonical default in `zenith/src/context_mixer.rs` with 100% bit-exact lossless invertibility.
 
 ---
 

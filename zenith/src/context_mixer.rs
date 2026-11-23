@@ -743,19 +743,19 @@ fn default_rcpp_min_len() -> usize {
 }
 
 fn default_moe_regimes() -> usize {
-    6
+    7
 }
 
 fn default_moe_base_lr() -> i32 {
-    25
+    20
 }
 
 fn default_moe_delta_lr() -> i32 {
-    10
+    20
 }
 
-pub const MAX_REGIMES: usize = 6;
-pub const NUM_REGIMES: usize = 6;
+pub const MAX_REGIMES: usize = 8;
+pub const NUM_REGIMES: usize = 8;
 pub const REGIME_TAG: usize = 0;
 pub const REGIME_MATCH: usize = 1;
 pub const REGIME_PROSE: usize = 2;
@@ -822,9 +822,9 @@ impl Default for MixerConfig {
             arm_threshold: 300,
             arm_post_apm: false,
             moe_enabled: true,
-            moe_regimes: 6,
-            moe_base_lr: 25,
-            moe_delta_lr: 10,
+            moe_regimes: 7,
+            moe_base_lr: 20,
+            moe_delta_lr: 20,
             moe_apm_per_regime: true,
         }
     }
@@ -1207,7 +1207,43 @@ impl ContextMixingEngine {
             ensemble.match_model.on_byte_start(b4, b3, b2, b1);
             ensemble.rcpp_model.on_byte_start();
 
-            let regime = if config.moe_regimes >= 6 {
+            let regime = if config.moe_regimes >= 8 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                    3
+                } else if b1.is_ascii_alphabetic() {
+                    4
+                } else if b1.is_ascii_whitespace() {
+                    5
+                } else if b1.is_ascii_digit() {
+                    6
+                } else {
+                    7
+                }
+            } else if config.moe_regimes == 7 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                    3
+                } else if b1.is_ascii_alphabetic() {
+                    4
+                } else if b1.is_ascii_whitespace() {
+                    5
+                } else {
+                    6
+                }
+            } else if config.moe_regimes == 6 {
                 let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
                 if ensemble.bracket_model.in_tag {
                     0
@@ -1390,7 +1426,43 @@ impl ContextMixingEngine {
             ensemble.match_model.on_byte_start(b4, b3, b2, b1);
             ensemble.rcpp_model.on_byte_start();
 
-            let regime = if config.moe_regimes >= 6 {
+            let regime = if config.moe_regimes >= 8 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                    3
+                } else if b1.is_ascii_alphabetic() {
+                    4
+                } else if b1.is_ascii_whitespace() {
+                    5
+                } else if b1.is_ascii_digit() {
+                    6
+                } else {
+                    7
+                }
+            } else if config.moe_regimes == 7 {
+                let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
+                if ensemble.bracket_model.in_tag {
+                    0
+                } else if max_match >= 12 {
+                    1
+                } else if max_match >= 4 {
+                    2
+                } else if b1.is_ascii_alphabetic() && b2.is_ascii_whitespace() {
+                    3
+                } else if b1.is_ascii_alphabetic() {
+                    4
+                } else if b1.is_ascii_whitespace() {
+                    5
+                } else {
+                    6
+                }
+            } else if config.moe_regimes == 6 {
                 let max_match = ensemble.match_model.match_len.max(ensemble.rcpp_model.match_len);
                 if ensemble.bracket_model.in_tag {
                     0
