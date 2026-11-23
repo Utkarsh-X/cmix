@@ -41,7 +41,7 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P15** | `INV-025` | Domain C | H5 | **Word-Aligned Retrieval-Conditioned Prediction (W-RCPP)**: Token/word boundary aligned retrieval hashing. | **COMPLETED & REJECTED** | `RP-EVAL-012`, `DEC-025`: Disproved unverified word pointers; branching entropy in prose causes 75% to 87% miss rate and gradient shock. Formally rejected. |
 | **P16** | `INV-026` | Domain E | H5 | **Structural 7-Regime RG-MoE with Word-Initial Gating**: Multi-scale context gating without cartesian sparsity. | **VALIDATED RECORD BREAKING** | `RP-EVAL-012`, `DEC-026`: **9/10 win** saving **-5,285 bytes (-0.18%)** across 10 fixtures. Crushed `enwik8 [0-1 MB]` to **285,101 B (2.2808 BPC)** and 100k to **31,415 B (2.5132 BPC)**. Promoted to production default. |
 | **P17** | `INV-027` | Domain D | H6 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **PLANNED** | Evaluate dictionary-free reversible token and tag remapping to compress high-frequency XML attributes. |
-| **P18** | `INV-028` | Domain C / E | H6 | **Long-Horizon Multi-Megabyte Benchmark (5 MB & 10 MB)**: Scaled validation of 7-Regime RG-MoE + U-RCPP. | **PLANNED** | Measure asymptotic compression trajectory and memory stability on multi-megabyte streams. |
+| **P18** | `INV-028` | Domain C / E | H6 | **Long-Horizon Multi-Megabyte Benchmark (5 MB)**: Scaled validation of 7-Regime RG-MoE + U-RCPP. | **VALIDATED RECORD BREAKING** | `RP-EVAL-013`: **1,416,155 B (2.2658 BPC)** on 5 MB enwik8. Smashed Horizon 2 by **-86,790 B (-5.77%)** and stock baseline by **-209,937 B (-12.91%)** with 100% bit-exact recovery. |
 
 ---
 

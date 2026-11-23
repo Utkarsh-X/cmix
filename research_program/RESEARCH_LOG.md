@@ -407,3 +407,16 @@
   6. Verified 100% bit-exact lossless round-trip invertibility across all 20 runs (100.0%); peak RSS capped at 16.5 MB; throughput > 950 KB/s.
   7. Promoted 7-Regime RG-MoE (`moe_regimes=7`, `moe_base_lr=20`, `moe_delta_lr=20`) to canonical default in `zenith/src/context_mixer.rs` (`DEC-026`).
 - **Deliverables**: Published `INV026_STRUCTURAL_7REGIME_RG_MOE_REPORT.md` (`RP-EVAL-012`), `RP-HANDOFF-006`, `DEC-026`, `scratch/eval_7regime_full_10_fixtures.py`, `scratch/tune_7regime_fine.py`.
+
+---
+
+## 2026-11-23 — Entry 031: Landmark 5 MB Multi-Megabyte Scaling Validation
+- **Investigation**: `INV-028` (Long-Horizon Multi-Megabyte Scaling on 5 MB enwik8)
+- **Work Performed**:
+  1. Evaluated native Horizon 5 release binary on `scratch/scaling_eval/slice_5_mb.dat` (5,000,000 bytes).
+  2. Smashed Horizon 2 champion (1,502,945 B) down to **1,416,155 bytes (2.2658 BPC)**, capturing a massive **-86,790 bytes net savings (-5.77% gain)**.
+  3. Cumulative savings over stock baseline reached **-209,937 bytes (-12.91% total compression gain)**.
+  4. Verified super-linear gain expansion: savings expanded monotonically from 6.11% at 100 KB to 10.09% at 1 MB, to **12.91% at 5 MB**.
+  5. Verified 100.0% bit-exact lossless round-trip recovery (encode 8.99 s, decode 12.04 s).
+  6. Memory remained strictly bounded at 16.5 MB RSS.
+- **Deliverables**: Published `INV028_HORIZON5_5MB_SCALING_REPORT.md` (`RP-EVAL-013`), `scratch/eval_5mb_horizon5.py`.
