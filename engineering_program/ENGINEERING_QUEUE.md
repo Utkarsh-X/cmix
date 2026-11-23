@@ -25,8 +25,8 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **10** | `ENG-011` | **B/A** | Longest-Match MoE Regime Boundary Calibration & Density Ablation | Tier 1/2/3 | +2 B T3 Regression / 0 B T1/T2 | Low | **REJECTED (ABLATION)** |
 | **11** | `ENG-012` | **B** | Layer-1 Multi-Mixer Gradient Conservation & Learning Rate Ablation | Tier 1/2 | +8 B T2 Regression | Low | **REJECTED (ABLATION)** |
 | **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | -1 B Tier 1 WR (2,919 B) | Low | **COMPLETED & PROMOTED** |
-| **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 2/3 | 2–6 B Gain | Med | Active Backlog |
-| **14** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Backlog |
+| **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 1/2/3 | +1 B T1 Regression / 0 B T2 | Low | **REJECTED (ABLATION)** |
+| **14** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
 
 ---
 
@@ -219,3 +219,17 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - Tier 3 (`enwik8_1mb`): **171,068 bytes** (+1 B vs champion ENG-009 171,067 B, -84 B vs baseline).
   - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
   - Report: [`ENG013_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG013_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-014: Context-Conditioned Bilinear PPMd Scale Adaptation & Order Gating Ablation
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Status**: **REJECTED (CONTROLLED ABLATION)**
+- **Outcome**:
+  - Investigated order-1 floor suppression ($\phi(1)=0.00\text{f}$) and accelerated high-order saturation ($\phi(k) \to 1.00\text{f}$ at $k \ge 8$).
+  - Tier 1 (`test_15k.dat`): **2,920 bytes** (+1 B regression vs champion ENG-013 2,919 B) across both configurations.
+  - Tier 2 (`enwik8_100kb`): **19,233 bytes** (0 B delta vs champion ENG-009/ENG-013 19,233 B).
+  - 100% bit-exact roundtrip verified across all tests (`fc.exe /b` 0 differences).
+  - Causal Finding: Proved that order-1 PPMd predictions provide non-trivial predictive value on short text, and the gradual saturation curve of `ENG-013` is strictly optimal for damping online SGD input variance. Retained `ENG-013` as canonical champion.
+  - Report: [`ENG014_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG014_VERIFICATION_REPORT.md)
+

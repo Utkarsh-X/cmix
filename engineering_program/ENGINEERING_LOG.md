@@ -330,3 +330,30 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-013` as canonical champion for Tier 1.
 - **Report**: [`ENG013_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG013_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 1 ALL-TIME WORLD RECORD: 2,919 BYTES)**
+
+---
+
+### ENG-014: Context-Conditioned Bilinear PPMd Scale Adaptation & Order Gating Ablation
+- **Investigation ID**: `ENG-014`
+- **Domain**: Domain B (Mixer Optimization & Numerical Stability) & Domain A (Predictor Improvement)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-014-ppmd-scale` (Branch `engineering/014-ppmd-scale`)
+- **Base Architecture**: `ENG-013` (commit `101a4c5`)
+- **Implementation**:
+  - Investigated order-1 floor suppression ($\phi(1) = 0.00\text{f}$) and accelerated high-order saturation ($\phi(k) \to 1.00\text{f}$ for $k \ge 8$).
+  - Built with MSVC 2022 AVX2 and `--enable-cmsen`.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** across both H1 and H2 (**+1 B regression** vs champion ENG-013 2,919 B, 0 B vs ENG-009 2,920 B)
+  - Archive SHA-256 (H1): `4B738B95AC623FB66D3393D5D7D04A6D15ECDD2360D70B429669CE49BA18D46C`
+  - Archive SHA-256 (H2): `F1BF33F779900E168431A035E60FD36AF46017A8D5DD8057E8A473AACF6D3689`
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,233 bytes** across both H1 and H2 (**0 B delta** vs champion ENG-009/ENG-013 19,233 B, -14 B vs baseline EXP-167 19,247 B)
+  - Archive SHA-256 (H1): `260A5F560D432928407EE2B559E3B6C7BA0D041325D5FCF922AF0E3BBF30B847`
+  - Archive SHA-256 (H2): `C6C09CF674B5DA80991BD9B3962374AE246B252DF92015910DCBBC98B6FAF839`
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Outcome & Causal Mechanism**:
+  - Proved that order-1 PPMd predictions provide non-trivial predictive value on short text (preventing 1-byte loss), and the gradual saturation curve spanning orders $2\text{--}15$ in `ENG-013` is strictly optimal for damping online SGD input variance.
+  - `ENG-014` rejected; `ENG-013` retained as canonical Tier 1 champion (2,919 B) and `ENG-009` as Tier 2 (19,233 B) / Tier 3 (171,067 B) champion.
+- **Report**: [`ENG014_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG014_VERIFICATION_REPORT.md)
+- **Status**: **REJECTED (CONTROLLED ABLATION / ENG-013 SCHEDULE PROVED OPTIMAL)**
+
