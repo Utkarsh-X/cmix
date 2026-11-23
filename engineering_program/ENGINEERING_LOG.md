@@ -549,6 +549,46 @@ This log records every engineering investigation, change set, build artifact, be
 - **Report**: [`ENG018_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG018_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 170,969 BYTES, -11 B)**
 
+---
+
+### ENG-019: Piped Wikilink Redundancy Normalizer Hardening
+- **Investigation ID**: `ENG-019`
+- **Domain**: Domain C (Preprocessing & Structural Transformation)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-019-piped-wikilinks` (Branch `engineering/019-piped-wikilinks`, commit `23edf8a`)
+- **Base Architecture**: `ENG-018` (commit `9d9df18`)
+- **Implementation**:
+  - Implemented token-safe piped wikilink prefix and redundancy compaction in `src/preprocess/metadata.cpp`:
+    1. Exact repetition: `[[Target|Target]]` $\longrightarrow$ `[[Target|+]]`
+    2. Prefix repetition: `[[Target|Target suffix]]` $\longrightarrow$ `[[Target|+suffix]]`
+    3. Last word match: `[[Philosophy of science|science]]` $\longrightarrow$ `[[Philosophy of science|~]]`
+    4. First word match: `[[Albert Einstein|Albert]]` $\longrightarrow$ `[[Albert Einstein|^]]`
+    5. Parenthetical disambiguation: `[[Georgia (country)|Georgia]]` $\longrightarrow$ `[[Georgia (country)|%]]`
+  - Hardened streaming decoder in `StreamingDecoder::Fill()` with `MAX_WIKILINK_LEN = 256` buffer deadlock protection and prefix escape collision prevention (`anchor[target.size()] != '+'`).
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,921 bytes** (-1 B vs base ENG-018 2,922 B, -1 B vs baseline EXP-167 2,922 B)
+  - Archive SHA-256: `E7F9B2564C3C5EF0D29EADADC1850B7A2D541C262211A7B21937EB3E6AD828BD`
+  - Compression Runtime: 229.99 s / Decompression Runtime: 217.65 s
+  - Cross-Entropy: **1.558 bpc**
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,238 bytes** (+9 B vs base ENG-018 19,229 B, -9 B vs baseline EXP-167 19,247 B)
+  - Archive SHA-256: `775FFBB08862D00F4E9A4E7B839BE7DDE9DDF6145B439A5DB6C6FEDBB8E2CE82`
+  - Compression Runtime: 304.21 s / Decompression Runtime: 288.82 s
+  - Cross-Entropy: **1.539 bpc**
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,072 bytes** (**+103 B REGRESSION** vs reigning champion ENG-018 170,969 B, **+92 B** vs ENG-007 170,980 B, -80 B vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `5F7884377CAC13B4D002AF7A43C72D168B0CD49A3D68E2B6B0065A915F54640E`
+  - Compression Runtime: 2,983.76 s (~49.7 min)
+  - Decompression Runtime: 3,670.10 s (~61.2 min)
+  - Cross-Entropy: **1.369 bpc** (+0.001 bpc)
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion Decision**:
+  - **REJECTED (DO NOT PROMOTE)**. While preprocessor achieved 100% bit-exact invertibility and reduced raw text by -4,062 B on Tier 3, compacting natural language word collocations created artificial syntactic boundaries (`|+`) that degraded downstream word model (W3 BigTab DirectStateMaps) prediction accuracy, expanding cross-entropy by +0.001 bpc and net archive size by +103 bytes.
+  - `ENG-018` remains the reigning Canonical Engineering Champion for Tier 3 at **170,969 bytes**.
+- **Report**: [`ENG019_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG019_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & REJECTED (REGRESSION ON TIER 2 & TIER 3; LINEAGE PRESERVED)**
+
 
 
 

@@ -316,26 +316,40 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 
 ### ENG-019: Piped Wikilink Redundancy Normalizer Hardening (Preprocessing Domain C)
 - **Domain**: Domain C (Preprocessing & Structural Transformation)
-- **Status**: **QUEUED (NEXT INVESTIGATION)**
-- **Problem Statement**:
-  Wikipedia markup features abundant piped wikilinks where the link anchor text redundantly duplicates the page target (e.g., `[[Philosophy|Philosophy and science]]` or `[[Anarchism|anarchism]]`). In standard text streams, this consumes redundant byte entropy and splits context continuity.
-- **Hypothesis**:
-  A deterministic, token-safe wikilink prefix and case-redundancy normalizer (compacting `[[Target|Target suffix]]` $\longrightarrow$ `[[Target|+suffix]]` and exact case shifts `[[Target|target]]` $\longrightarrow$ `[[Target|~]]`) will compress raw text by 4+ KB on 1 MB, translating to a 15–35 byte net gain in final compressed CMIX archive size, provided it remains token-safe and preserves dictionary stream invariants.
-- **Acceptance Criteria**:
-  1. 100% bit-exact lossless roundtrip verification (`fc.exe /b` 0 differences and SHA-256 match) on streaming decoder.
-  2. Invertibility verified across all golden test fixtures (`test_15k.dat`, `enwik8_100kb`, `enwik8_1mb`).
-  3. No disruption of downstream WRT dictionary word boundaries or escape sequences.
-  4. Compression improvement on Tier 3 (`enwik8_1mb`) beyond reigning champion ENG-018 (170,969 bytes).
+- **Status**: **COMPLETED & REJECTED (DO NOT PROMOTE)**
+- **Outcome**:
+  - Implemented token-safe piped wikilink prefix and redundancy compaction in `src/preprocess/metadata.cpp` (`[[Target|Target]]` $\to$ `[[Target|+]]`, `[[Target|Target suffix]]` $\to$ `[[Target|+suffix]]`, `[[Philosophy of science|science]]` $\to$ `[[Philosophy of science|~]]`, `[[Albert Einstein|Albert]]` $\to$ `[[Albert Einstein|^]]`, `[[Georgia (country)|Georgia]]` $\to$ `[[Georgia (country)|%]]`).
+  - Hardened streaming decoder with `MAX_WIKILINK_LEN = 256` buffer deadlock protection and prefix escape collision prevention (`anchor[target.size()] != '+'`).
+  - 100% bit-exact lossless roundtrip verified across all fixtures (`fc.exe /b` 0 differences).
+  - Tier 1 (`test_15k.dat`): **2,921 bytes** (-1 B vs base ENG-018 2,922 B, -1 B vs baseline EXP-167 2,922 B).
+  - Tier 2 (`enwik8_100kb`): **19,238 bytes** (+9 B vs base ENG-018 19,229 B, -9 B vs baseline EXP-167 19,247 B).
+  - Tier 3 (`enwik8_1mb`): **171,072 bytes** (+103 B vs reigning champion ENG-018 170,969 B, +92 B vs ENG-007 170,980 B, -80 B vs baseline EXP-167 171,152 B).
+  - Finding: Compacting natural language word collocations created artificial syntactic boundaries (`|+`) that degraded downstream word model (W3 BigTab DirectStateMaps) prediction accuracy, expanding cross-entropy by +0.001 bpc and net archive size by +103 bytes.
+  - Report: [`ENG019_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG019_VERIFICATION_REPORT.md)
 
 ---
 
 ### ENG-020: Layer-1 MoE Residual Specialist Learning Rate Annealing
 - **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals)
-- **Status**: **QUEUED**
+- **Status**: **QUEUED (NEXT INVESTIGATION)**
 - **Problem Statement**:
   The 4 Layer-1 MoE specialists introduced in ENG-017 share a uniform learning rate schedule across all training steps. Different context regimes (high confidence vs low confidence vs transition boundaries) have distinct gradient variance profiles.
 - **Hypothesis**:
   Regime-specific learning rate scaling and decay factors will accelerate specialist convergence and reduce prediction entropy across regime boundaries.
+- **Acceptance Criteria**:
+  1. Archive size reduction on Tier 3 (`enwik8_1mb`) below 170,969 bytes.
+  2. Zero regression across Tier 1 (15 KB) and Tier 2 (100 KB).
+  3. 100% bit-exact lossless roundtrip verification (`fc.exe /b` 0 differences and SHA-256 match).
+
+---
+
+### ENG-021: W3 BigTab High-Order Word Context State Interpolation (24-bit dcsm1 expansion)
+- **Domain**: Domain A (Predictor Improvement) & Domain D (Memory & Scaling)
+- **Status**: **QUEUED**
+- **Problem Statement**:
+  In ENG-018, expanding DirectStateMaps showed that higher capacity tables directly translate to fewer collisions on 1 MB+ benchmarks. However, `dcsm1` (the 1-word context state map) was only dimensioned at 25 bits (32 MiB virtual).
+- **Hypothesis**:
+  Expanding `dcsm1` to 26 or 27 bits will further resolve single-word context collisions in dense text while remaining well under the 10 GB physical RSS ceiling.
 
 
 
