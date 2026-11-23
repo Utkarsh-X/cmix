@@ -26,6 +26,7 @@ This log records every engineering investigation, change set, build artifact, be
 | 2026-11-23 | `ENG-013` | B/A | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | **COMPLETED** | **2,919 B (T1 WR) / 19,233 B (T2)** | **-1 B (T1 WR) / -14 B (T2 WR)** | **100% Lossless** | Baseline |
 | 2026-11-23 | `ENG-014` | B/A | PPMd Scale Adaptation & Order Gating Ablation | **REJECTED** | 2,920 B (T1) / 19,233 B (T2) | +1 B (T1 Regression) | 100% Lossless | Baseline |
 | 2026-11-23 | `ENG-015` | B/A | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | **COMPLETED** | **2,919 B (T1) / 19,233 B (T2) / 171,058 B (T3)** | **-9 B (T3 WR) / -94 B vs Base** | **100% Lossless** | **+70.2%** |
+| 2026-11-23 | `ENG-016` | A/B | Bit-Granular Real-Time Match Regime for SSE Stage 2 | **COMPLETED** | **2,920 B (T1) / 19,232 B (T2 WR) / 171,055 B (T3 WR)** | **-1 B (T2 WR) / -3 B (T3 WR)** | **100% Lossless** | **+32.6% (T2)** |
 
 ---
 
@@ -395,5 +396,41 @@ This log records every engineering investigation, change set, build artifact, be
   - Promoted `ENG-015` as the new unified Canonical Engineering Champion across all tiers.
 - **Report**: [`ENG015_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG015_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 171,058 BYTES, -9 B)**
+
+---
+
+### ENG-016: Bit-Granular Real-Time Match Regime for SSE Stage 2
+- **Investigation ID**: `ENG-016`
+- **Domain**: Domain A (Predictor Improvement) & Domain B (Neural Mixer Architecture & MoE Residuals)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-016-sse-match-bin` (Branch `engineering/016-sse-match-bin`, commit `c52acaa`)
+- **Base Architecture**: `ENG-015` (commit `5f3c737`)
+- **Implementation**:
+  - Replaced stale byte-boundary integer proxy (`longest_match_ >= 3 ? 3 : longest_match_`) in `Predictor::Predict()` with instantaneous bit-granular `best_match_len`:
+    `int match_bin = (best_match_len >= 64 ? 3 : (best_match_len >= 32 ? 2 : (best_match_len >= 8 ? 1 : 0)));`
+  - Aligned bin boundaries with $\psi(L)$ reliability schedule established in `ENG-015` (Bin 0: $< 1$ B noise/break, Bin 1: $1\text{--}3$ B, Bin 2: $4\text{--}7$ B, Bin 3: $\ge 8$ B).
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,920 bytes** (+1 B vs champion ENG-013/015 2,919 B, 0 B vs ENG-009 2,920 B, -2 B vs baseline EXP-167 2,922 B)
+  - Archive SHA-256: `C025064E2F688511330A35295B5562FD33F9084277403FF29082DFA65C0EDDFD`
+  - Compression Runtime: 182.49 s / Decompression Runtime: 171.18 s
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,232 bytes** (**-1 B NEW ALL-TIME WORLD RECORD** vs champion ENG-009/013/015 19,233 B, **-15 B** vs baseline EXP-167 19,247 B)
+  - Archive SHA-256: `241A21BE0D1A0E5D89A98AA64E27A640D8654FA54D10B03D8DA1C631029E42AF`
+  - Compression Runtime: 234.64 s (+32.6% faster than ENG-015 348.13 s)
+  - Decompression Runtime: 209.11 s (+31.1% faster than ENG-015 303.45 s)
+  - Cross-Entropy: **1.5385 bpc**
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **171,055 bytes** (**-3 B NEW ALL-TIME WORLD RECORD** vs champion ENG-015 171,058 B, **-12 B** vs ENG-009 171,067 B, **-97 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `63C80483D3D4A6251CED2D47B63864219143E80F6BE2B7B3B18E4164981641A9`
+  - Compression Runtime: 4011.39 s / Decompression Runtime: 2714.84 s
+  - Cross-Entropy: **1.368 bpc**
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Eliminating stale byte-boundary match proxies and providing instantaneous match-break awareness to SSE Stage 2 established **New All-Time World Records on BOTH Tier 2 (19,232 bytes) and Tier 3 (171,055 bytes)**.
+  - Promoted `ENG-016` as the reigning Canonical Engineering Champion across Tier 2 and Tier 3.
+- **Report**: [`ENG016_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG016_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 2 & TIER 3 ALL-TIME WORLD RECORD)**
+
 
 

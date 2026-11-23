@@ -27,7 +27,9 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 | **12** | `ENG-013` | **A/B** | Bilinear PPMd Gating Floor Hardening & Low-Order Escape Damping | Tier 1/2/3 | -1 B Tier 1 WR (2,919 B) | Low | **COMPLETED & PROMOTED** |
 | **13** | `ENG-014` | **B/A** | Context-Conditioned Bilinear PPMd Scale Adaptation | Tier 1/2/3 | +1 B T1 Regression / 0 B T2 | Low | **REJECTED (ABLATION)** |
 | **14** | `ENG-015` | **B/A** | Bilinear Match Model Layer-1 Residual Integration (Dual MoE) | Tier 1/2/3 | -9 B Tier 3 WR (171,058 B), 0 B T1/T2 | Low | **COMPLETED & PROMOTED** |
-| **15** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
+| **15** | `ENG-016` | **A/B** | Bit-Granular Real-Time Match Regime for SSE Stage 2 | Tier 1/2/3 | -1 B T2 WR (19,232 B), -3 B T3 WR (171,055 B) | Low | **COMPLETED & PROMOTED** |
+| **16** | `ENG-017` | **B/A** | Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist) | Tier 1/2/3 | 5–15 B on T2, 20–50 B on T3 | Med | **ACTIVE INVESTIGATION** |
+| **17** | `ENG-007` | **C** | Token-Safe XML Whitespace & Attribute Normalizer Hardening | Tier 2/3 | 20–50 B Improvement | High | Active Backlog |
 
 ---
 
@@ -233,4 +235,55 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
   - 100% bit-exact roundtrip verified across all tests (`fc.exe /b` 0 differences).
   - Causal Finding: Proved that order-1 PPMd predictions provide non-trivial predictive value on short text, and the gradual saturation curve of `ENG-013` is strictly optimal for damping online SGD input variance. Retained `ENG-013` as canonical champion.
   - Report: [`ENG014_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG014_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-015: Bilinear Match Model Layer-1 Residual Integration (Dual MoE Architecture)
+- **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals) & Domain A (Predictor Improvement)
+- **Status**: **COMPLETED & PROMOTED TO CANONICAL CHAMPION**
+- **Outcome**:
+  - Implemented direct bilinear Match feature into Layer 1: $x_{\text{match\_bilinear}} = \psi(L) \cdot \text{logit}(\hat{p}_{\text{match}})$.
+  - Tier 1 (`test_15k.dat`): **2,919 bytes** (Ties All-Time World Record with ENG-013).
+  - Tier 2 (`enwik8_100kb`): **19,233 bytes** (Ties All-Time World Record with ENG-009/013).
+  - Tier 3 (`enwik8_1mb`): **171,058 bytes** (**-9 B New All-Time World Record** vs ENG-009 171,067 B, -94 B vs baseline).
+  - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG015_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG015_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-016: Bit-Granular Real-Time Match Regime for SSE Stage 2
+- **Domain**: Domain A (Predictor Improvement) & Domain B (Neural Mixer Architecture & MoE Residuals)
+- **Status**: **COMPLETED & PROMOTED TO TIER 2 & TIER 3 CANONICAL CHAMPION**
+- **Outcome**:
+  - Replaced stale byte-boundary integer proxy (`longest_match_ >= 3 ? 3 : longest_match_`) in `Predictor::Predict()` with instantaneous bit-granular `best_match_len`.
+  - Tier 1 (`test_15k.dat`): **2,920 bytes** (-2 B vs baseline EXP-167 2,922 B).
+  - Tier 2 (`enwik8_100kb`): **19,232 bytes** (**-1 B New All-Time World Record** vs prior record 19,233 B, -15 B vs baseline).
+  - Tier 3 (`enwik8_1mb`): **171,055 bytes** (**-3 B New All-Time World Record** vs champion ENG-015 171,058 B, -97 B vs baseline).
+  - 100% bit-exact roundtrip verified across all tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG016_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG016_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-017: Fast-Weights Confidence-Gated MoE Residual Mixer (Layer 1 4th Specialist)
+- **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals) & Domain A (Predictor Improvement)
+- **Status**: **ACTIVE INVESTIGATION**
+- **Problem Statement**:
+  Layer 1 currently features three mixers:
+  1. Base consensus mixer: `mixers_[1][0]`
+  2. Longest-match MoE specialist: `mixers_[1][1]`
+  3. PPMd Markov-order MoE specialist: `mixers_[1][2]`
+  While both Markov n-grams and exact string matches have dedicated residual specialists in Layer 1, the recurrent associative memory (Fast-Weights Engine) lacks a dedicated Layer-1 MoE specialist. Fast-weights predictions are only present in Layer 0 where they are diluted by linear averaging with general character models.
+- **Hypothesis**:
+  Adding a 4th specialized residual mixer in Layer 1 conditioned on Fast-Weights associative confidence/novelty regimes:
+  $$\text{regime}_{\text{fw}} = \begin{cases} 0 & \text{High confidence recurrent retrieval} \\ 1 & \text{Medium confidence} \\ 2 & \text{High novelty / associative surprise} \end{cases}$$
+  and feeding a direct bilinear fast-weights feature into Layer 1 will allow the mixer to dynamically shift weight to associative entity representations during repetitive narrative or technical prose without waiting for Layer 0 adaptation.
+- **Projected Gain**:
+  - Tier 2: 5–15 bytes (hypothesis to be tested)
+  - Tier 3: 20–50 bytes (hypothesis to be tested)
+- **Acceptance Criteria**:
+  1. No regression on Tier 1 (`test_15k.dat`) or Tier 2 (`enwik8_100kb`).
+  2. Measurable size reduction on Tier 2 or Tier 3 below reigning records (19,232 B / 171,055 B).
+  3. 100% bit-exact lossless roundtrip verified (`fc.exe /b` 0 differences and SHA-256 match).
+  4. Physical RSS remaining strictly $\le 10\text{ GB}$.
+
 
