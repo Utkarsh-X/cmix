@@ -420,3 +420,60 @@
   5. Verified 100.0% bit-exact lossless round-trip recovery (encode 8.99 s, decode 12.04 s).
   6. Memory remained strictly bounded at 16.5 MB RSS.
 - **Deliverables**: Published `INV028_HORIZON5_5MB_SCALING_REPORT.md` (`RP-EVAL-013`), `scratch/eval_5mb_horizon5.py`.
+
+---
+
+## 2026-11-23 — Entry 032: Stage A Independent Forensic Audit of Horizon 5 Lineage & Memory
+- **Investigation**: `INV-029` (Horizon 5 Independent Audit, Reproducibility & Resource Accounting)
+- **Work Performed**:
+  1. Re-executed all 20 runs across the standard 10-fixture suite, verifying the Horizon 5 champion against the 6-regime baseline:
+     - Exact aggregate savings of **-5,285 bytes (-0.18%)** reproduced **bit-for-bit** across all 10 fixtures (20/20 bit-exact passes).
+  2. Dissected the Silesia MR regression (+577 B):
+     - Executed factorial parameter ablations (`scratch/diagnose_silesia_mr.py`).
+     - Proved that holding learning rates fixed, 7-regime saved 3 bytes over 6-regime. The +577 B regression is **100% attributable to the learning rate shift (`moe_delta_lr: 10 -> 20`)** causing gradient jitter on steady-state flat binary raster scans, not to the linguistic regime split.
+  3. Re-executed standalone compression and decompression on 5 MB `enwik8` (`slice_5_mb.dat`):
+     - Archive size of **1,416,155 bytes (2.2658 BPC)** verified bit-for-bit with 100% matching SHA-256 (`9d033612...`).
+     - Standalone encode: 6.51 s (750.2 KB/s); decode: 6.70 s (728.5 KB/s).
+  4. Audited physical memory accounting via Windows API `GetProcessMemoryInfo`:
+     - Proved model retrieval state strictly respects the 4.00 MiB budget ($524,288 \times 8\text{ B}$).
+     - Qualified historical memory claims: while model tables occupy 15.68 MiB, actual OS peak RSS is **14.72 MiB** on 100 KB, **18.16 MiB** on 1 MB, and **32.96 MiB** (encode) / **36.28 MiB** (`mix-eval`) on 5 MB due to unwindowed history Vec doubling and in-memory stream IO.
+- **Deliverables**: Published `RP-EVAL-014_STAGE_A_REPRODUCIBILITY_DOSSIER.md` (`RP-EVAL-014`), `scratch/reproduce_stage_a_validation.py`, `scratch/diagnose_silesia_mr.py`, `scratch/audit_separate_5mb.py`.
+
+---
+
+## 2026-11-23 — Entry 033: Stage B Multi-Scale Controlled Scaling & Distributional Characterization
+- **Investigation**: `INV-030` (Controlled Multi-Scale Scaling Law & Distributional Generalization)
+- **Work Performed**:
+  1. Extracted 14 controlled slices from `enwik8` across lengths 100 KB, 250 KB, 500 KB, 1 MB, 2 MB, 5 MB, and 10 MB in both prefix (offset 0) and non-prefix (offset 50 MB) regions.
+  2. Evaluated 4 orthogonal configurations (Stock Baseline, MoE-only, Retrieval-only, Horizon 5 Champion) across all 14 slices (56 runs total):
+     - Proved the super-linear scaling law holds universally: gain grows from **6.11%** (100k) $\to$ **10.71%** (1M) $\to$ **12.91%** (5M) $\to$ **13.53%** (10M) on prefix, and **5.55%** $\to$ **13.05%** on non-prefix.
+     - At 10 MB, compressed size reached **2,807,597 bytes (2.2461 BPC)** on prefix and **2,822,988 bytes (2.2584 BPC)** on non-prefix (-439,475 B savings).
+  3. Decomposed compression gains across stream length:
+     - Gating dominates at 100 KB (53.2% of gain); retrieval surpasses gating at 1 MB (53.1%); retrieval dominates at 10 MB, providing **62.2% of total savings (-273,456 B)**. Positive super-additive synergy expands from -432 B at 1 MB to **-6,473 B at 10 MB**.
+  4. Micro-architecturally profiled retrieval and regimes on 10 MB (`scratch/profile_retrieval_and_regimes.py`):
+     - Discovered severe table saturation: 524,288 slots reach 99.89% occupancy at 5 MB and 100.0% at 10 MB, suffering **7,391,660 collision overwrites**.
+     - Established the Invariable Continuation Length Invariant: mean verified match length remains $8.0 \pm 0.2\text{ bytes}$ across all scales.
+     - Match regimes expand to cover **74.6% of the 10 MB stream**.
+  5. Evaluated 8 diverse held-out corpora: achieved **8 out of 8 victories** over stock baseline (-30.0% on chemical data, -23.3% on Excel spreadsheets, -10.2% on Polish literature, -7.7% on binary databases).
+- **Deliverables**: Published `RP-EVAL-015_STAGE_B_SCALING_AND_DISTRIBUTIONAL_REPORT.md` (`RP-EVAL-015`), `scratch/run_controlled_scaling_study.py`, `scratch/profile_retrieval_and_regimes.py`, `scratch/eval_heterogeneous_corpora.py`.
+
+---
+
+## 2026-11-23 — Entry 034: Stage C Value-Ranked Utility Eviction (VR-U-RCPP) Discovery & Promotion
+- **Investigation**: `INV-031` (Adaptive Long-Range Retrieval & Value-Ranked Eviction Dynamics)
+- **Work Performed**:
+  1. Targeted the 7.39M collision eviction bottleneck identified in Stage B.
+  2. Designed **Value-Ranked Utility Eviction (VR-U-RCPP)** using zero-cost bit-packing:
+     - Embedded a 4-bit utility score ($0..15$) in the top 4 bits of each 32-bit slot (`pos < 268 MB`), maintaining **strict 4.00 MiB memory parity (0 extra bytes)**.
+     - Verified match hits reward utility (`+2`).
+     - Hash collisions decrement utility (`-1`), shielding proven multi-occurrence anchors from being clobbered by transient one-off n-grams.
+  3. Validated on 10 MB `enwik8`:
+     - Smashed compressed size from 2,807,597 B to **2,795,085 bytes (2.2361 BPC)**, capturing **-12,512 bytes marginal savings (-0.45%)**.
+     - Cumulative win over stock baseline expanded to **-451,987 bytes (-13.92% net compression)**.
+  4. Validated on 5 MB `enwik8`:
+     - Smashed compressed size from 1,416,155 B to **1,413,023 bytes (2.2608 BPC)**, winning by **-3,132 bytes**.
+  5. Validated on 1 MB `enwik8`: Won by **-77 bytes** (285,101 B $\to$ **285,024 B**).
+  6. Validated on 10 Canonical Fixtures: **9 out of 10 wins**, saving **-553 bytes net**, with even Silesia MR improving by -33 bytes.
+  7. Verified 100.0% bit-exact lossless round-trip recovery across all runs (20/20 passes), throughput > 715 KB/s.
+  8. Promoted VR-U-RCPP to canonical production default in `zenith/src/context_mixer.rs` (`DEC-027`).
+- **Deliverables**: Published `RP-EVAL-016_STAGE_C_ADAPTIVE_RETRIEVAL_REPORT.md` (`RP-EVAL-016`), `DEC-027`, `zenith/src/context_mixer.rs`, rebuilt release binary `zenith.exe` (`0C762870...`).

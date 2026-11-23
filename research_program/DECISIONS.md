@@ -332,3 +332,20 @@
      - Defeated `ooffice` by **-1,323 B**, `webster` by **-633 B**, `xml` by **-563 B**, `dickens` by **-378 B**, `alice29` by **-318 B**, and `mozilla` by **-202 B**.
   3. **Verification**: 100% bit-exact lossless round-trip invertibility across all runs (20/20 passes), RSS capped at 16.5 MB, throughput > 950 KB/s.
 - **Evidence**: `research_program/evaluations/INV026_STRUCTURAL_7REGIME_RG_MOE_REPORT.md` (`RP-EVAL-012`), `scratch/eval_7regime_full_10_fixtures.py`, `scratch/tune_7regime_fine.py`, `zenith/src/context_mixer.rs`.
+
+### DEC-027: Adoption of Value-Ranked Utility Eviction (VR-U-RCPP) & 4-Bit Collision Hysteresis (`INV-031`)
+- **Date**: 2026-11-23
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: In Stage B micro-architectural profiling (`RP-EVAL-015`), long streams were proven to completely saturate the 524,288-slot retrieval table (385k collisions at 1 MB, 3.44M collisions at 5 MB, 7.39M collisions at 10 MB). Under blind FIFO replacement, transient one-off n-grams unconditionally evicted proven, multi-occurrence predictive anchors.
+- **Decisions**:
+  1. **Adopt Value-Ranked Utility Eviction (VR-U-RCPP) with Zero-Cost Bit-Packing**:
+     - Packs a 4-bit utility counter ($u \in [0, 15]$) into the top 4 bits of each 32-bit slot (`pos < 268 MB`), maintaining **strict physical memory parity at exactly 4.00 MiB** ($524,288 \times 8\text{ B}$).
+     - Successful match hits increment utility (`utility = min(15, utility + 2)`).
+     - Hash collisions decrement existing entry utility (`utility -= 1`), shielding high-utility anchors until utility decays to $\le 1$.
+  2. **Empirical Performance & Scaling**:
+     - Smashes `enwik8 10 MB` from 2,807,597 B to **2,795,085 B (-12,512 B win / 2.2361 BPC)**. Total cumulative savings over stock baseline reaches **-451,987 B (-13.92%)**.
+     - Smashes `enwik8 5 MB` from 1,416,155 B to **1,413,023 B (-3,132 B win / 2.2608 BPC)**.
+     - Smashes `enwik8 1 MB` from 285,101 B to **285,024 B (-77 B win / 2.2802 BPC)**.
+     - 10-Fixture Benchmark: Wins on **9 out of 10 fixtures**, delivering **-553 B net savings** across diverse data distributions.
+  3. **Verification**: 100.0% bit-exact lossless round-trip recovery across all benchmarks (20/20 passes), sustained throughput > 715 KB/s.
+- **Evidence**: `research_program/evaluations/RP-EVAL-016_STAGE_C_ADAPTIVE_RETRIEVAL_REPORT.md` (`RP-EVAL-016`), `scratch/sim_adaptive_retrieval_utility.py`, `scratch/eval_vr_10fixtures.py`, `zenith/src/context_mixer.rs`.

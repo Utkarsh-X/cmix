@@ -376,10 +376,11 @@ pub struct RcppModel {
     pub pos: usize,            // Total stream bytes processed
     pub hrccp_enabled: bool,   // Hierarchical dual-head mode (equal total memory)
     pub urcpp_enabled: bool,   // Unified stratified retrieval mode (slot 0 = Long K=12, slot 1 = Short K=6)
+    pub vr_enabled: bool,      // Value-Ranked Utility Eviction mode (4-bit packed utility hysteresis)
 }
 
 impl RcppModel {
-    pub fn new(table_size: usize, conf_factor: u32, conf_factor_long: u32, min_match_len: usize, window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool) -> Self {
+    pub fn new(table_size: usize, conf_factor: u32, conf_factor_long: u32, min_match_len: usize, window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool) -> Self {
         let k = if min_match_len < 4 { 16 } else { min_match_len };
         let w = if window_size > 0 { window_size.next_power_of_two() } else { 0 };
         let cap = if w > 0 { w } else { 1024 * 1024 * 4 };
@@ -403,6 +404,7 @@ impl RcppModel {
             pos: 0,
             hrccp_enabled: hrccp_enabled && !urcpp_enabled,
             urcpp_enabled,
+            vr_enabled,
         }
     }
 
@@ -445,7 +447,11 @@ impl RcppModel {
                     let idx = (h as usize) & (self.head.len() - 1);
                     let c = self.head[idx][0];
                     if c != 0 {
-                        let c_start = (c as usize) - 1;
+                        let c_start = if self.vr_enabled {
+                            ((c & 0x0FFFFFFF) as usize) - 1
+                        } else {
+                            (c as usize) - 1
+                        };
                         let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
                         if within_window && (c_start + 12) < pos {
                             let mut matched = true;
@@ -460,6 +466,11 @@ impl RcppModel {
                                 self.expected_byte = self.get_hist(self.match_pos);
                                 self.match_len = 12;
                                 found = true;
+                                if self.vr_enabled {
+                                    let cand_util = (c >> 28) & 0x0F;
+                                    let new_util = cand_util.saturating_add(2).min(15);
+                                    self.head[idx][0] = (new_util << 28) | (c & 0x0FFFFFFF);
+                                }
                             }
                         }
                     }
@@ -475,7 +486,11 @@ impl RcppModel {
                     let idx = (h as usize) & (self.head.len() - 1);
                     let c = self.head[idx][1];
                     if c != 0 {
-                        let c_start = (c as usize) - 1;
+                        let c_start = if self.vr_enabled {
+                            ((c & 0x0FFFFFFF) as usize) - 1
+                        } else {
+                            (c as usize) - 1
+                        };
                         let within_window = self.window_size == 0 || (pos - c_start) <= self.window_size;
                         if within_window && (c_start + k) < pos {
                             let mut matched = true;
@@ -489,6 +504,11 @@ impl RcppModel {
                                 self.match_pos = c_start + k;
                                 self.expected_byte = self.get_hist(self.match_pos);
                                 self.match_len = k;
+                                if self.vr_enabled {
+                                    let cand_util = (c >> 28) & 0x0F;
+                                    let new_util = cand_util.saturating_add(2).min(15);
+                                    self.head[idx][1] = (new_util << 28) | (c & 0x0FFFFFFF);
+                                }
                             }
                         }
                     }
@@ -617,7 +637,33 @@ impl RcppModel {
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head.len() - 1);
-                self.head[idx][0] = (pos - 12 + 1) as u32;
+                if self.vr_enabled {
+                    let old = self.head[idx][0];
+                    let new_val = ((pos - 12 + 1) as u32) & 0x0FFFFFFF;
+                    if old == 0 {
+                        self.head[idx][0] = (1 << 28) | new_val;
+                    } else {
+                        let old_util = (old >> 28) & 0x0F;
+                        let old_start = ((old & 0x0FFFFFFF) as usize) - 1;
+                        let mut same = true;
+                        for i in 0..12 {
+                            if self.get_hist(old_start + i) != self.get_hist(pos - 12 + i) {
+                                same = false;
+                                break;
+                            }
+                        }
+                        if same {
+                            let new_util = old_util.saturating_add(1).min(15);
+                            self.head[idx][0] = (new_util << 28) | new_val;
+                        } else if old_util <= 1 {
+                            self.head[idx][0] = (1 << 28) | new_val;
+                        } else {
+                            self.head[idx][0] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                        }
+                    }
+                } else {
+                    self.head[idx][0] = (pos - 12 + 1) as u32;
+                }
             }
             if pos >= k {
                 let mut h: u64 = 0xCBF29CE484222325;
@@ -626,7 +672,33 @@ impl RcppModel {
                     h = h.wrapping_mul(0x100000001B3);
                 }
                 let idx = (h as usize) & (self.head.len() - 1);
-                self.head[idx][1] = (pos - k + 1) as u32;
+                if self.vr_enabled {
+                    let old = self.head[idx][1];
+                    let new_val = ((pos - k + 1) as u32) & 0x0FFFFFFF;
+                    if old == 0 {
+                        self.head[idx][1] = (1 << 28) | new_val;
+                    } else {
+                        let old_util = (old >> 28) & 0x0F;
+                        let old_start = ((old & 0x0FFFFFFF) as usize) - 1;
+                        let mut same = true;
+                        for i in 0..k {
+                            if self.get_hist(old_start + i) != self.get_hist(pos - k + i) {
+                                same = false;
+                                break;
+                            }
+                        }
+                        if same {
+                            let new_util = old_util.saturating_add(1).min(15);
+                            self.head[idx][1] = (new_util << 28) | new_val;
+                        } else if old_util <= 1 {
+                            self.head[idx][1] = (1 << 28) | new_val;
+                        } else {
+                            self.head[idx][1] = ((old_util - 1) << 28) | (old & 0x0FFFFFFF);
+                        }
+                    }
+                } else {
+                    self.head[idx][1] = (pos - k + 1) as u32;
+                }
             }
         }
     }
@@ -782,6 +854,8 @@ pub struct MixerConfig {
     #[serde(default = "default_false")]
     pub urcpp_enabled: bool,
     #[serde(default = "default_false")]
+    pub rcpp_vr_enabled: bool,
+    #[serde(default = "default_false")]
     pub arm_enabled: bool,
     #[serde(default = "default_arm_rate")]
     pub arm_rate: u32,
@@ -816,6 +890,7 @@ impl Default for MixerConfig {
             rcpp_window_size: 0,
             hrccp_enabled: false,
             urcpp_enabled: true,
+            rcpp_vr_enabled: true,
             arm_enabled: false,
             arm_rate: 32,
             arm_bins: 3,
@@ -844,7 +919,7 @@ pub struct ModelEnsemble {
 }
 
 impl ModelEnsemble {
-    pub fn new(conf_factor: u32, rcpp_conf_factor: u32, rcpp_conf_factor_long: u32, rcpp_min_len: usize, rcpp_window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool) -> Self {
+    pub fn new(conf_factor: u32, rcpp_conf_factor: u32, rcpp_conf_factor_long: u32, rcpp_min_len: usize, rcpp_window_size: usize, hrccp_enabled: bool, urcpp_enabled: bool, vr_enabled: bool) -> Self {
         Self {
             order0: [1, 1],
             order1: vec![[1, 1]; 256 * 256],
@@ -855,7 +930,7 @@ impl ModelEnsemble {
             word_model: vec![[1, 1]; 65536],
             match_model: MatchModel::new(conf_factor),
             bracket_model: BracketModel::new(),
-            rcpp_model: RcppModel::new(524288, rcpp_conf_factor, rcpp_conf_factor_long, rcpp_min_len, rcpp_window_size, hrccp_enabled, urcpp_enabled),
+            rcpp_model: RcppModel::new(524288, rcpp_conf_factor, rcpp_conf_factor_long, rcpp_min_len, rcpp_window_size, hrccp_enabled, urcpp_enabled, vr_enabled),
         }
     }
 
@@ -1190,6 +1265,7 @@ impl ContextMixingEngine {
             config.rcpp_window_size,
             config.hrccp_enabled,
             config.urcpp_enabled,
+            config.rcpp_vr_enabled,
         );
         let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
         let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };
@@ -1407,6 +1483,7 @@ impl ContextMixingEngine {
             config.rcpp_window_size,
             config.hrccp_enabled,
             config.urcpp_enabled,
+            config.rcpp_vr_enabled,
         );
         let mut mixer = NeuralMixer::new(config.learning_rates, config.initial_weights);
         let num_apm_ctx = if config.moe_apm_per_regime { 256 * config.moe_regimes.clamp(1, MAX_REGIMES) } else { 256 };

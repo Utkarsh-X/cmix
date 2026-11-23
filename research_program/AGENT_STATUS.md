@@ -93,10 +93,54 @@
     - **9 out of 10 Fixture Victory**: Saved an additional **-5,285 bytes (-0.18%)** over the 6-regime champion.
     - Smashed `enwik8 [0-1 MB]` to **285,101 B (2.2808 BPC)** (-864 B win) and `enwik8 100 KB` to **31,415 B (2.5132 BPC)** (-181 B win).
     - Promoted to production canonical default in `zenith/src/context_mixer.rs` with 100% bit-exact lossless invertibility.
+  - `INV-028` (`[VALIDATED RECORD BREAKING]` / `RP-EVAL-013`):
+    - Evaluated native Horizon 5 release binary on 5 MB `enwik8` (`slice_5_mb.dat`).
+    - Smashed Horizon 2 champion down to **1,416,155 bytes (2.2658 BPC)** (-86,790 B win / -5.77% gain). Cumulative win over stock baseline: **-209,937 bytes (-12.91%)**.
+  - `INV-029` (`[STAGE A COMPLETED & QUALIFIED]` / `RP-EVAL-014`):
+    - Independent forensic audit of Horizon 5 deliverables. Verified 10 fixtures reproduced bit-for-bit (-5,285 B), 5 MB reproduced (1,416,155 B).
+    - Silesia MR regression (+577 B) proven 100% due to `delta_lr: 10 -> 20` overreacting to flat binary noise, not regime split.
+    - Process peak RSS audited: 14.7 MiB (100k), 18.2 MiB (1M), 33.0 MiB (5M) due to unwindowed linear history growth and in-memory IO.
+  - `INV-030` (`[STAGE B COMPLETED & VALIDATED]` / `RP-EVAL-015`):
+    - Proved the super-linear gain expansion is a universal scaling law across 14 prefix & non-prefix slices (5.5% -> 13.5%).
+    - Decomposed gains: retrieval expands to provide 62.2% of total gain at 10 MB (-273,456 B).
+    - Discovered 7.39M table collisions/overwrites at 10 MB. Verified 8/8 wins on heterogeneous corpora (-30.0% chemical, -23.3% spreadsheets, -10.2% Polish).
+  - `INV-031` (`[STAGE C VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-016` & `DEC-027`):
+    - Formulated and deployed **Value-Ranked Utility Eviction (VR-U-RCPP)** with zero-cost 4-bit packed utility hysteresis.
+    - Smashed 10 MB enwik8 to **2,795,085 bytes (2.2361 BPC)** (-12,512 B win over H5, -451,987 B win / -13.92% over stock baseline).
+    - Smashed 5 MB enwik8 to **1,413,023 bytes (2.2608 BPC)** (-3,132 B win).
+    - Won 9/10 fixtures on canonical suite (-553 B net); strict 4.00 MiB memory parity preserved (0 extra bytes). Promoted to default.
 
 ---
 
 ## 2. Active Branch & Worktree Registry
+
+| Branch Name | Worktree Path | Base Commit | Target Component | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `master` | `E:\compress` | `0bc83f7` | Research program persistent records & telemetry | Clean / Active |
+| `exp/167-fw-dual` | `E:\compress\worktrees\exp-167-fw-dual` | `8b3bea6` | Tier 2 Champion baseline reference | Read-Only |
+| `exp/phase3-mode-alpha`| `E:\compress\worktrees\exp-phase3-null-control` | `32cfd2f` | Previous Phase III Mode Alpha audit worktree | Read-Only Audit |
+| `research/obs-worcxt-proto` | `E:\compress\research_worktrees\obs-worcxt-proto` | `a4595d4` | Prototype worktree for `obs_worcxt` | **T1: 2,921 B (-1 B) / T2: 19,242 B (-5 B)** |
+
+---
+
+## 3. Experimental Queue Progress
+
+| Queue ID | Domain | Investigation | Status | Artifact / Result |
+|---|---|---|---|---|
+| `Q-021` | Domain C (RCPP) | `INV-025`: Word-Aligned Retrieval (W-RCPP) | **REJECTED** | `DEC-025` (Natural Language Branching Factor Invariant) |
+| `Q-022` | Domain E (MoE) | `INV-026`: Structural 7-Regime RG-MoE | **VALIDATED RECORD BREAKING** | `RP-EVAL-012`, `DEC-026` (9/10 win, -5,285 B, promoted) |
+| `Q-023` | Domain G (Scaling) | `INV-028`: 5 MB Multi-Megabyte Scaling | **VALIDATED RECORD BREAKING** | `RP-EVAL-013` (1,416,155 B / 2.2658 BPC, -86,790 B win) |
+| `Q-024` | Domain A / C | `INV-029`: Stage A Forensic Audit of H5 | **COMPLETED & QUALIFIED** | `RP-EVAL-014` (10-fixture bit-exact pass, MR regression solved, memory audited) |
+| `Q-025` | Domain B / E | `INV-030`: Stage B Scaling Law & Heterogeneous | **VALIDATED RECORD BREAKING** | `RP-EVAL-015` (5.5% -> 13.5% scaling law, 8/8 heterogeneous wins) |
+| `Q-026` | Domain C (RCPP) | `INV-031`: Stage C Value-Ranked Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-016`, `DEC-027` (**2,795,085 B on 10M, -12,512 B win, promoted**) |
+
+---
+
+## 4. Immediate Next Actions
+
+1. Implement streaming chunked circular buffering (`INV-032`) to achieve strict 16.5 MB process RSS across full 100 MB `enwik8`.
+2. Explore 2-way set-associative bucket multi-timescale caching (`INV-033`).
+3. Evaluate reversible schema attribute compactors for XML (`INV-034`).
 
 | Branch Name | Worktree Path | Base Commit | Target Component | Status |
 | :--- | :--- | :--- | :--- | :--- |

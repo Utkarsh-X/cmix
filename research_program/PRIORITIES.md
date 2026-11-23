@@ -42,15 +42,27 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P16** | `INV-026` | Domain E | H5 | **Structural 7-Regime RG-MoE with Word-Initial Gating**: Multi-scale context gating without cartesian sparsity. | **VALIDATED RECORD BREAKING** | `RP-EVAL-012`, `DEC-026`: **9/10 win** saving **-5,285 bytes (-0.18%)** across 10 fixtures. Crushed `enwik8 [0-1 MB]` to **285,101 B (2.2808 BPC)** and 100k to **31,415 B (2.5132 BPC)**. Promoted to production default. |
 | **P17** | `INV-027` | Domain D | H6 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **PLANNED** | Evaluate dictionary-free reversible token and tag remapping to compress high-frequency XML attributes. |
 | **P18** | `INV-028` | Domain C / E | H6 | **Long-Horizon Multi-Megabyte Benchmark (5 MB)**: Scaled validation of 7-Regime RG-MoE + U-RCPP. | **VALIDATED RECORD BREAKING** | `RP-EVAL-013`: **1,416,155 B (2.2658 BPC)** on 5 MB enwik8. Smashed Horizon 2 by **-86,790 B (-5.77%)** and stock baseline by **-209,937 B (-12.91%)** with 100% bit-exact recovery. |
+| **P19** | `INV-029` | Domain A / C | H6 | **Independent Forensic Audit of Horizon 5 Lineage, Reproducibility & Physical Memory**: Independent verification of 10 fixtures, 5 MB result, Silesia MR regression, and process memory audit. | **COMPLETED & QUALIFIED** | `RP-EVAL-014`: 10 fixtures reproduced bit-for-bit (-5,285 B); 5 MB reproduced (1,416,155 B); MR regression (+577 B) proven 100% due to `delta_lr: 10->20`; process RSS audited at 14.7 MiB (100k), 18.2 MiB (1M), 33.0 MiB (5M). |
+| **P20** | `INV-030` | Domain B / E | H6 | **Controlled Multi-Scale Scaling & Distributional Characterization**: Prefix & non-prefix scaling across 14 slices (100k to 10M), gain attribution (MoE vs Retrieval vs Synergy), and 8 heterogeneous held-out corpora. | **VALIDATED RECORD BREAKING** | `RP-EVAL-015`: Proved super-linear scaling law (5.5% -> 13.5%); established retrieval dominance (62.2% of gain at 10M); discovered 7.39M table collisions; achieved 8/8 wins on held-out corpora (-30.0% chemical, -23.3% spreadsheet, -10.2% Polish). |
+| **P21** | `INV-031` | Domain C | H6 | **Value-Ranked Utility Eviction (VR-U-RCPP)**: Zero-cost 4-bit packed utility hysteresis shielding proven anchors from collision churn. | **VALIDATED RECORD BREAKING** | `RP-EVAL-016`, `DEC-027`: **-12,512 B win on 10 MB (2,795,085 B / 2.2361 BPC)**; **-3,132 B win on 5 MB (1,413,023 B / 2.2608 BPC)**; **-77 B win on 1 MB (285,024 B)**; 9/10 fixture win (-553 B net); strict 4.00 MiB table parity (0 extra bytes). Promoted to canonical default. |
+| **P22** | `INV-032` | Domain C / G | H7 | **Streaming Chunked Circular Buffering for 100 MB Strict 16.5 MB RSS**: Bounded circular history window ($W = 4\text{ MiB}$) with streaming I/O. | **PLANNED** | Cap total OS process working set at $\le 16.5\text{ MB}$ across full 100 MB `enwik8`. |
+| **P23** | `INV-033` | Domain C | H7 | **2-Way Associative Multi-Timescale Retrieval**: Flexible dual-slot associativity per bucket with LRU replacement. | **PLANNED** | Address remaining collision churn and extend high-utility retention. |
+| **P24** | `INV-034` | Domain D | H7 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **PLANNED** | Evaluate dictionary-free reversible token and tag remapping to compress high-frequency XML attributes. |
 
 ---
 
 ## 3. Immediate Action Plan
 
-1. **Production Engine Baseline**:
+1. **Production Engine Baseline (Horizon 6 Champion)**:
    - Canonical 7-Regime RG-MoE (`moe_regimes: 7`, `moe_base_lr: 20`, `moe_delta_lr: 20`, `moe_apm_per_regime: true`).
-   - Unified Stratified Retrieval (U-RCPP: 524,288 slots, $K=12$ slot 0, $K=6$ slot 1, $\alpha = 45$).
-   - 100% bit-exact lossless round-trip verified on all corpora, memory capped at 16.5 MB.
-2. **Horizon 6 Architectural Discovery**:
-   - Reversible structural preprocessing (`INV-027`).
-   - Deep multi-megabyte scaling and asymptotic evaluation (`INV-028`).
+   - Value-Ranked Stratified Retrieval (VR-U-RCPP: 524,288 slots, $K=12$ slot 0, $K=6$ slot 1, 4-bit utility hysteresis, `rcpp_vr_enabled = true`, $\alpha = 45$).
+   - 100% bit-exact lossless round-trip verified across all corpora and scales up to 10 MB.
+   - Benchmark Standards:
+     - `enwik8 100 KB`: 31,414 B (2.5131 BPC)
+     - `enwik8 1 MB`: 285,024 B (2.2802 BPC)
+     - `enwik8 5 MB`: 1,413,023 B (2.2608 BPC)
+     - `enwik8 10 MB`: 2,795,085 B (2.2361 BPC)
+2. **Horizon 7 Strategic Roadmap**:
+   - Streaming chunked circular buffering (`INV-032`) to achieve strict 16.5 MB process RSS on full 100 MB `enwik8`.
+   - 2-Way set associativity exploration (`INV-033`).
+   - Reversible schema transformations for XML boilerplate (`INV-034`).
