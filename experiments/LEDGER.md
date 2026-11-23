@@ -23,7 +23,11 @@
 
 | Exp ID | Branch | Azure Run ID | Status | Focus / Hypothesis |
 | :--- | :--- | :---: | :---: | :--- |
-| **EXP-185** | `exp/185-xml-page-compactor` | *Preparing* | `LOCAL_TESTING` | XML Schema Page-Form Compaction (-4,148 B raw on 100KB, -1,335 B raw on 15KB; 100% SHA-256 verified) |
+| **EXP-189** | `exp/189-tf1-transformer` | — | `RUNNING` | Ex-Girlfriend Tf1Engine 16-layer Transformer + Fast-Weights Head Integrated in Predictor (AVX2 SIMD INT8/INT4) |
+| **EXP-188** | `exp/188-piped-wikilinks` | [`43900468716`](https://github.com/Utkarsh-X/cmix/actions/runs/43900468716) | `COMPLETED` | Piped Wikilink Redundancy Compactor (-4,062 B raw on Tier 3; 171,267 B Tier 3, 100% SHA-256 verified) |
+| **EXP-187** | `exp/187-grand-structural-synergy` | [`43893385581`](https://github.com/Utkarsh-X/cmix/actions/runs/43893385581) | `COMPLETED` | Grand Structural Synergy: Token-Safe XML + E1 2D RevID Forecast + E3b Timestamp Slope (171,397 B Tier 3, 100% SHA-256 verified) |
+| **EXP-186** | `exp/186-token-safe-xml-compactor` | [`43887198993`](https://github.com/Utkarsh-X/cmix/actions/runs/43887198993) | `COMPLETED` | Token-Safe ASCII XML Schema Compaction (-72 B gain; 171,212 B Tier 3, 100% SHA-256 verified) |
+| **EXP-185** | `exp/185-xml-page-compactor` | — | `REJECTED (REGRESSION)` | Binary XML Page-Form Compaction (100% invertible, but binary uints triggered 0x0C escapes in WRT dictionary -> 3,194 B) |
 | **EXP-184** | `exp/184-grand-synergy` | [`43873498619`](https://github.com/Utkarsh-X/cmix/actions/runs/43873498619) | `COMPLETED` | Grand Synergy: Calibrated Dictionary + Bilinear PPMd Mixer (Tier 1 WR: **2,918 B**) |
 | **EXP-183** | `exp/183-ppmd-bilinear-mixer` | [`43872980933`](https://github.com/Utkarsh-X/cmix/actions/runs/43872980933) | `COMPLETED` | Bilinear PPMd Order-Regime Neural Mixer (-100 B T3, -13 B T2, -15 B T1; **MERGED TO MASTER**) |
 | **EXP-182** | `exp/182-corpus-calibrated-dict` | [`43871077427`](https://github.com/Utkarsh-X/cmix/actions/runs/43871077427) | `COMPLETED` | Corpus-Calibrated Dictionary Frequency Reordering (Tier 1: 2,919 B; Regressed T2/T3) |
@@ -34,7 +38,11 @@
 
 | Exp ID | Pillar | Tier 1 (15KB) | Tier 2 (100KB) | Tier 3 (1MB) | Invertible? | Decision / Outcome | Hypothesis Summary |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **EXP-185** | Pillar 1 | *1,335 B raw* | *4,148 B raw* | *Testing* | PASS (100%) | IN_PREPARATION | XML Schema Page-Form Compaction (Ex-Girlfriend page_form.h port for CMIX) |
+| **EXP-189** | Deep Neural Attention | *Testing* | *Target <19k* | *Target <170k* | PASS (Local) | ACTIVE_TESTING | Ex-Girlfriend Tf1Engine 16-Layer Transformer + Fast-Weights Head Integrated in Predictor (AVX2 SIMD INT8/INT4) |
+| **EXP-188** | Pillar 1 | 2,924 B (-49) | 19,275 B (-445) | 171,267 B (-608) | PASS (100%) | COMPLETED | Piped Wikilink Redundancy Compactor (-4,062 B raw on Tier 3, 100% SHA-256 verified) |
+| **EXP-187** | Structural Synergy | 2,925 B (-48) | 19,274 B (-446) | 171,397 B (-478) | PASS (100%) | COMPLETED | Grand Structural Synergy: Token-Safe XML + E1 2D RevID Forecast + E3b Timestamp Slope (Escape-Free `^`) |
+| **EXP-186** | Pillar 1 | 2,925 B (-48) | 19,261 B (-459) | 171,212 B (-663) | PASS (100%) | COMPLETED | Token-Safe ASCII XML Schema Compaction (-72 B gain over baseline; 100% SHA-256 verified) |
+| **EXP-185** | Pillar 1 | 3,194 B (+221) | — | — | PASS (100%) | REJECTED (REGRESSION) | Binary XML Page-Form Compaction (100% invertible, but binary uints triggered 0x0C escapes in WRT dictionary -> 3,194 B) |
 | **EXP-184** | Pillar 1 & 2 Synergy | **2,918 B (-20)** 🏆 | 19,431 B (+162) | 172,189 B (+905) | PASS (100%) | **NEW TIER 1 WR** | Grand Synergy combining EXP-182 (Calibrated Dictionary) + EXP-183 (Bilinear PPMd Neural Mixer) |
 | **EXP-183** | Pillar 2 | 2,923 B (-15) | 19,256 B (-13) | 171,184 B (-100) | PASS (100%) | **MERGED TO MASTER** | Bilinear PPMd Order-Regime Neural Mixer ($x_{\text{ppmd\_bilinear}}$ into Layer 1 + 4-state MoE Layer-1 residual mixer) |
 | **EXP-182** | Pillar 1 | 2,919 B (-19) | 19,439 B (+170) | 172,200 B (+916) | PASS (100%) | REJECTED (REGRESSION) | Corpus-Calibrated Dictionary Frequency Reordering (Disrupted downstream word hash distributions on T2/T3) |

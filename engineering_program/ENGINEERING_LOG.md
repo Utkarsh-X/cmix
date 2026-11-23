@@ -508,6 +508,48 @@ This log records every engineering investigation, change set, build artifact, be
 - **Report**: [`ENG007_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG007_VERIFICATION_REPORT.md)
 - **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 170,980 BYTES, -69 B)**
 
+---
+
+### ENG-018: W3 BigTab DirectStateMaps Capacity Expansion (29/30/25/28/27)
+- **Investigation ID**: `ENG-018`
+- **Domain**: Domain A (Predictor Improvement) & Domain D (Memory, Scaling & Resource Optimization)
+- **Worktree**: `E:\compress\engineering_worktrees\eng-018-dsm-capacity` (Branch `engineering/018-dsm-capacity`, commit `9d9df18`)
+- **Base Architecture**: `ENG-007` (commit `cf823a7`)
+- **Implementation**:
+  - In `src/models/fxcmv1.cpp`, scaled bit capacities across all 5 cascaded DirectStateMaps:
+    - `dcsm`: 28 $\to$ **29 bits** (512 MiB virtual)
+    - `dcsm0`: 29 $\to$ **30 bits** (1,024 MiB virtual)
+    - `dcsm1`: 24 $\to$ **25 bits** (32 MiB virtual)
+    - `dcsm2`: 27 $\to$ **28 bits** (256 MiB virtual)
+    - `dcsmN`: 26 $\to$ **27 bits** (128 MiB virtual)
+  - Total virtual address space reservation increased from 976 MiB to 1,952 MiB, backed by `DemandBuffer<U8>` (zero upfront commit charge, 4 KiB committed on-demand on first access).
+  - Physical RSS committed on 1 MB text increased by ~400 MB (peaking at ~6.15 GB), maintaining $> 3.85\text{ GB}$ of physical headroom below the 10 GB Hutter Prize ceiling.
+- **Results (Tier 1: test_15k.dat, 15,000 B)**:
+  - Compressed Size: **2,922 bytes** (0 B delta vs base ENG-007, 0 B vs baseline EXP-167)
+  - Archive SHA-256: `66965CEB41AEEA93A3A5DF41949AD366F097364DAB0ED4CA583BD82501B5F74B`
+  - Compression Runtime: 48.71 s / Decompression Runtime: 24.32 s
+  - Cross-Entropy: **1.558 bpc**
+  - Decompression: **100% Lossless** (`A7C22EFF...`, `fc.exe /b` 0 differences)
+- **Results (Tier 2: enwik8_100kb, 100,000 B)**:
+  - Compressed Size: **19,229 bytes** (0 B delta vs base ENG-007, -18 B vs baseline EXP-167)
+  - Archive SHA-256: `9F4B3E0FF13A34254CAFF6BD29103C4185BA4790168ACFC1BB41403A7D2E7ACC`
+  - Compression Runtime: 312.45 s / Decompression Runtime: 157.80 s
+  - Cross-Entropy: **1.538 bpc**
+  - Decompression: **100% Lossless** (`581BEE97...`, `fc.exe /b` 0 differences)
+- **Results (Tier 3: enwik8_1mb, 1,000,000 B)**:
+  - Compressed Size: **170,969 bytes** (**-11 B NEW ALL-TIME WORLD RECORD** vs reigning champion ENG-007 170,980 B, **-80 B** vs ENG-017 171,049 B, **-183 B** vs baseline EXP-167 171,152 B)
+  - Archive SHA-256: `67D519D0C6207862860389F2B33F7856E3B2BBB4C9134D399E91C66E86F33890`
+  - Compression Runtime: **3,129.57 s** (~52.1 min)
+  - Decompression Runtime: **1,579.44 s** (~26.3 min)
+  - Cross-Entropy: **1.368 bpc**
+  - Decompression: **100% Lossless** (`369B6889...`, `fc.exe /b` 0 differences)
+- **Outcome & Promotion**:
+  - Delivers a pristine **-11 byte win on Tier 3 (170,969 B)** with zero regression on Tier 1 and Tier 2, establishing the all-time world record in project history (-183 B vs canonical baseline EXP-167).
+  - Promoted `ENG-018` as the new reigning Canonical Engineering Champion for Tier 3.
+- **Report**: [`ENG018_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG018_VERIFICATION_REPORT.md)
+- **Status**: **COMPLETED & PROMOTED (NEW TIER 3 ALL-TIME WORLD RECORD: 170,969 BYTES, -11 B)**
+
+
 
 
 

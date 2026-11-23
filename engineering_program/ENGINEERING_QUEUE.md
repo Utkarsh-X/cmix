@@ -301,15 +301,42 @@ Each item is evaluated across Impact (Compression Ratio / Speed / Memory), Risk 
 
 ### ENG-018: W3 BigTab DirectStateMaps Capacity Expansion (29/30/25/28/27)
 - **Domain**: Domain A (Predictor Improvement) & Domain D (Memory & Scaling)
+- **Status**: **COMPLETED & PROMOTED TO TIER 3 CANONICAL CHAMPION**
+- **Outcome**:
+  - Expanded DirectStateMaps hash bit capacities from (28, 29, 24, 27, 26) to (29, 30, 25, 28, 27) in `src/models/fxcmv1.cpp`.
+  - Backed by `DemandBuffer<U8>` (virtual address reservation 1,952 MiB, physical RSS ~6.15 GB on 1 MB text, well under 10 GB limit).
+  - Eliminates low-order n-gram and word state collisions across extended streams.
+  - Tier 1 (`test_15k.dat`): **2,922 bytes** (0 B delta vs base ENG-007, 0 B vs baseline EXP-167).
+  - Tier 2 (`enwik8_100kb`): **19,229 bytes** (0 B delta vs base ENG-007, -18 B vs baseline EXP-167).
+  - Tier 3 (`enwik8_1mb`): **170,969 bytes** (**-11 B NEW ALL-TIME WORLD RECORD** vs reigning champion ENG-007 170,980 B; **-183 B** vs baseline EXP-167 171,152 B).
+  - 100% bit-exact roundtrip verified across all benchmark tiers (`fc.exe /b` 0 differences).
+  - Report: [`ENG018_VERIFICATION_REPORT.md`](file:///E:/compress/engineering_program/evaluations/ENG018_VERIFICATION_REPORT.md)
+
+---
+
+### ENG-019: Piped Wikilink Redundancy Normalizer Hardening (Preprocessing Domain C)
+- **Domain**: Domain C (Preprocessing & Structural Transformation)
 - **Status**: **QUEUED (NEXT INVESTIGATION)**
 - **Problem Statement**:
-  The DirectStateMaps in W3 BigTab allocate state table hash buckets using bit sizes (27, 28, 23, 26, 25). On large benchmarks (Tier 3: 1 MB and Tier 4: 100 MB), hash collisions in low-order n-gram and word state buckets degrade predictive accuracy as the context history expands.
+  Wikipedia markup features abundant piped wikilinks where the link anchor text redundantly duplicates the page target (e.g., `[[Philosophy|Philosophy and science]]` or `[[Anarchism|anarchism]]`). In standard text streams, this consumes redundant byte entropy and splits context continuity.
 - **Hypothesis**:
-  Scaling DirectStateMaps hash capacities to (29, 30, 25, 28, 27) will reduce state map collisions, improving prediction precision on 1 MB+ benchmarks by 10–30 bytes while keeping physical resident memory (RSS) comfortably under 8.5 GB (well below the 10 GB Hutter limit).
+  A deterministic, token-safe wikilink prefix and case-redundancy normalizer (compacting `[[Target|Target suffix]]` $\longrightarrow$ `[[Target|+suffix]]` and exact case shifts `[[Target|target]]` $\longrightarrow$ `[[Target|~]]`) will compress raw text by 4+ KB on 1 MB, translating to a 15–35 byte net gain in final compressed CMIX archive size, provided it remains token-safe and preserves dictionary stream invariants.
 - **Acceptance Criteria**:
-  1. Archive size reduction on Tier 3 (`enwik8_1mb`) below 170,980 bytes.
-  2. Physical working set (RSS) remains strictly $\le 10\text{ GB}$.
-  3. 100% bit-exact lossless roundtrip verified across all benchmark tiers (`fc.exe /b` 0 differences).
+  1. 100% bit-exact lossless roundtrip verification (`fc.exe /b` 0 differences and SHA-256 match) on streaming decoder.
+  2. Invertibility verified across all golden test fixtures (`test_15k.dat`, `enwik8_100kb`, `enwik8_1mb`).
+  3. No disruption of downstream WRT dictionary word boundaries or escape sequences.
+  4. Compression improvement on Tier 3 (`enwik8_1mb`) beyond reigning champion ENG-018 (170,969 bytes).
+
+---
+
+### ENG-020: Layer-1 MoE Residual Specialist Learning Rate Annealing
+- **Domain**: Domain B (Neural Mixer Architecture & MoE Residuals)
+- **Status**: **QUEUED**
+- **Problem Statement**:
+  The 4 Layer-1 MoE specialists introduced in ENG-017 share a uniform learning rate schedule across all training steps. Different context regimes (high confidence vs low confidence vs transition boundaries) have distinct gradient variance profiles.
+- **Hypothesis**:
+  Regime-specific learning rate scaling and decay factors will accelerate specialist convergence and reduce prediction entropy across regime boundaries.
+
 
 
 
