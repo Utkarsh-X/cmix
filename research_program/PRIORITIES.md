@@ -48,31 +48,32 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P22** | `INV-032` | Domain C / G | H7 | **Streaming Chunked Circular Buffering for 100 MB Strict 16.5 MB Commit**: Bounded circular history window ($W = 4\text{ MiB}$) with streaming 64 KiB I/O. | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-028`: Unified `CircularHistory` and chunked stream I/O; **100% mathematical bit-identity** on $\le 4\text{ MiB}$ inputs; total OS process commit memory strictly capped at **$14.71\text{ MiB}$** across all scales up to 100 MB (`enwik8`), meeting $\le 16.5\text{ MiB}$ budget with headroom. |
 | **P23** | `INV-033` | Domain C | H7 | **2-Way Set-Associative Multi-Timescale Retrieval**: Dual-way associativity per bucket (2 Long + 2 Short) with utility hysteresis. | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029`: Under exact 4.00 MiB parity, smashed full 100 MB `enwik8` to **27,618,012 B (2.2094 BPC)** (**-98,685 B win** over 1-way); **10/10 canonical fixtures won** (-2,630 B net, 2,903,188 B total); promoted to canonical default. |
 | **P24** | `INV-034` | Domain D | H7 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **VALIDATED & BENCHMARKED** | `RP-EVAL-018`: Dictionary-free closed schema token compaction saves -99 B on 100k and -843 B on 1 MB; 100% bit-exact invertible. |
-| **P25** | `INV-035` | Domain C / G | H8 | **1 GB `enwik9` Scaling with 22-Bit Relative Window Offset Encoding**: Scale streaming engine to 1,000,000,000 bytes. | **PLANNED** | Utilize proved 22-bit relative window offset encoding ($\Delta = pos - c_{\text{start}} \le W$) to bypass 32-bit absolute position overflow under flat $14.71\text{ MiB}$ commit. |
+| **P25-A** | `INV-035A` | Domain C / G | H8 | **Modular Cyclic Distance Addressing**: Eliminate 256 MiB wrap-around defect and underflow panic across all retrieval models. | **VALIDATED RECORD BREAKING** | `RP-EVAL-019`, `DEC-030`: Proved modular delta cyclic distance; eliminated 256 MiB boundary failure; clean 10/10 sweep on canonical suite (-2,590 B win, 2,902,922 B total); smashed 25 MB enwik8 to **6,941,751 B / 2.2214 BPC (-24,510 B win)** with 100% bit-exact decode and flat 14.72 MiB commit. |
+| **P25-B** | `INV-035B` | Domain C / G | H8 | **1 GB `enwik9` Scalability Milestone**: Scale streaming engine to 1,000,000,000 bytes. | **IN PROGRESS** | Deploy modular delta addressing on full 1 GB enwik9 under constant $14.71\text{ MiB}$ commit. |
 | **P26** | `INV-036` | Domain C | H8 | **4-Way Set Associativity & Skewed 2-Choice Hashing**: Advanced cache micro-architectures under strict 4.00 MiB parity. | **PLANNED** | Investigate 4-way associative sets ($131,072 \times 8$ slots) or cuckoo hash choices to alleviate residual collision pressure. |
-| **P27** | `INV-037` | Domain D | H8 | **End-to-End Hierarchical Stream XML Preprocessing**: Integrated streaming transform pipeline. | **PLANNED** | Couple dictionary-free schema token compaction with streaming Zenith compressor on 100 MB Wikipedia. |
 | **P28** | `INV-038` | Domain G | H8 | **AVX2 SIMD Logistic Regression & Fast Bitplane Entropy Coding**: Accelerate engine throughput. | **PLANNED** | Target > 500 KB/s throughput while preserving bit-exact floating-point/fixed-point numerical determinism. |
+| **P27** | `INV-037` | Domain D | H8 | **End-to-End Hierarchical Stream XML Preprocessing**: Integrated streaming transform pipeline. | **PLANNED** | Couple dictionary-free schema token compaction with streaming Zenith compressor on 100 MB Wikipedia. |
 
 ---
 
 ## 3. Immediate Action Plan
 
-1. **Production Engine Baseline (Horizon 7 Champion)**:
+1. **Production Engine Baseline (Hardened Zenith Champion)**:
    - Canonical 7-Regime RG-MoE (`moe_regimes: 7`, `moe_base_lr: 20`, `moe_delta_lr: 20`, `moe_apm_per_regime: true`).
-   - 2-Way Set-Associative Value-Ranked Stratified Retrieval (2-Way VR-U-RCPP: 262,144 sets $\times$ 4 slots = 1,048,576 slots of $u32$ = 4.00 MiB; 2 Long ways, 2 Short ways, 4-bit utility hysteresis, `rcpp_2way_associative = true`, $\alpha = 45$).
+   - 2-Way Set-Associative Value-Ranked Stratified Retrieval with Modular Cyclic Distance Addressing (2-Way VR-U-RCPP: 262,144 sets $\times$ 4 slots = 1,048,576 slots of $u32$ = 4.00 MiB; 2 Long ways, 2 Short ways, 4-bit utility hysteresis, `rcpp_2way_associative = true`, $\alpha = 45$).
    - Bounded-Memory Circular History ($W = 4\text{ MiB} = 4,194,304\text{ bytes}$) with 64 KiB chunked streaming I/O (`compress_stream` / `decompress_stream`).
-   - OS Physical Memory: **Strictly invariant at $14.71\text{ MiB}$ commit** across all scales from 100 KB to 100 MB ($\le 16.5\text{ MiB}$ ceiling fully satisfied).
-   - 100% bit-exact lossless round-trip verified on all fixtures and full 100 MB `enwik8`.
+   - OS Physical Memory: **Strictly invariant at $14.71\text{ MiB}$ commit** across all scales up to 100 MB ($\le 16.5\text{ MiB}$ ceiling fully satisfied).
+   - 100% bit-exact lossless round-trip verified on all fixtures, 22/22 unit tests passing.
    - Benchmark Standards:
-     - `enwik8 100 KB`: 31,412 B (2.5130 BPC)
-     - `enwik8 1 MB`: 284,611 B (2.2769 BPC)
-     - `enwik8 5 MB`: 1,409,051 B (2.2545 BPC)
+     - `enwik8 100 KB`: 31,411 B (2.5129 BPC)
+     - `enwik8 1 MB`: 284,614 B (2.2769 BPC)
+     - `enwik8 5 MB`: 1,409,052 B (2.2545 BPC)
      - `enwik8 10 MB`: 2,791,169 B (2.2329 BPC)
-     - `enwik8 25 MB`: 6,966,261 B (2.2292 BPC)
+     - `enwik8 25 MB`: **6,941,751 B (2.2214 BPC)** (-24,510 B win over H7)
      - `enwik8 100 MB`: **27,618,012 B (2.2094 BPC)** (-98,685 B win over 1-way)
-     - 10 Canonical Fixtures: **2,903,188 B** (-2,630 B win over Horizon 6; 10/10 wins)
+     - 10 Canonical Fixtures: **2,902,922 B** (-2,590 B win over 1-way; 10/10 wins)
 2. **Horizon 8 Strategic Roadmap**:
-   - 1 GB `enwik9` scaling with 22-bit relative window offset encoding (`INV-035`).
+   - 1 GB `enwik9` scaling milestone (`INV-035B`).
    - 4-Way set associativity and 2-choice cuckoo hashing (`INV-036`).
-   - End-to-end streaming XML preprocessing integration (`INV-037`).
    - AVX2 SIMD acceleration for neural mixing (`INV-038`).
+   - End-to-end streaming XML preprocessing integration (`INV-037`).

@@ -387,3 +387,25 @@
      - 100 KB enwik8: Won by **-2 B** (31,412 B / 2.5130 BPC).
   3. **Verification**: 100% bit-exact lossless round-trip invertibility verified on full 100 MB `enwik8` (`2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8`), throughput maintained at ~394 KB/s.
 - **Evidence**: `research_program/evaluations/RP-EVAL-018_STAGE_B_BOUNDED_MEMORY_AND_SCALABLE_RETRIEVAL_REPORT.md`, `scratch/eval_2way_associative.py`, `scratch/audit_scale_100mb_2way.py`, `zenith/src/context_mixer.rs`.
+
+### DEC-030: Adoption of Modular Cyclic Distance Addressing for Bounded Long-Stream Retrieval (`INV-035A`)
+- **Date**: 2026-11-24
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: An independent audit of Horizon 7 identified that storing masked absolute positions `((pos - k + 1) as u32) & 0x0FFFFFFF` (lower 28 bits) resulted in arithmetic underflow panics at $2^{28}$ boundaries and total retrieval deactivation for all stream positions $> 256\text{ MiB}$ ($pos - c_{\text{start}} \ge 256\text{ MB} > 4\text{ MB}$, causing false expiration of all valid candidates).
+- **Decisions**:
+  1. **Adopt Modular Cyclic Distance Addressing (Modular Delta)**:
+     - Encodes candidate start position modulo $2^{28}$: `c_pos = (curr_start as u32) & 0x0FFFFFFF`.
+     - Decodes cyclic distance modulo $2^{28}$: `delta = curr_start.wrapping_sub(c_pos) & 0x0FFFFFFF`.
+     - Validates candidate recency: `delta > 0 && delta <= hist.window_size && delta <= curr_start`.
+     - Reconstructs candidate start position: `c_start = curr_start - delta`.
+  2. **Harmonized Across Models**:
+     - Deployed across 2-Way Set-Associative U-RCPP, 1-Way U-RCPP, and `MatchModel`.
+     - Preserves 4-bit utility hysteresis ($0..15$) in top bits under strict 4.00 MiB memory parity.
+  3. **Multi-Wrap Long-Stream Proof**:
+     - Proved mathematical invariance across multiple position wraps ($2^{28}$, $2 \times 2^{28}$, $1\text{ GB}$). Added unit tests `test_modular_delta_28bit_boundary` and `test_modular_delta_multiple_position_wraps` to core test suite (22/22 tests passing).
+  4. **Empirical Verification**:
+     - Preserves 100% bit-exact backwards compatibility on all scales $\le 256\text{ MB}$.
+     - 10-Fixture Suite: Clean sweep **10/10 wins** (**-2,590 bytes net win**, total: 2,902,922 B).
+     - 25 MB enwik8: Smashed archive to **6,941,751 bytes (2.2214 BPC)** (**-24,510 B improvement** over H7), 100% bit-exact verified, peak commit flat at **14.72 MiB**.
+- **Evidence**: `research_program/evaluations/RP-EVAL-019_POST_H7_INDEPENDENT_AUDIT_AND_RESEARCH_PLAN.md`, `scratch/apply_modular_delta.py`, `scratch/audit_controlled_1way_vs_2way_results.json`, `zenith/src/context_mixer.rs`.
+

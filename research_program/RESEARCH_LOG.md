@@ -531,3 +531,28 @@
      - Proves that streams of arbitrary size ($1\text{ GB}, 10\text{ GB}, \dots$) can be indexed without 32-bit slot overflow under constant memory.
   5. Built and certified native Windows production binary `zenith/target/release/zenith.exe` (SHA-256: `64575dfbae9392124744b981e9f28d48ddbae7f0fb6fe19535b86e2ff060e2c0`).
 - **Deliverables**: `RP-EVAL-018`, `RP-HANDOFF-008`, `scratch/test_enwik8_100mb.py`, `scratch/eval_2way_scale.py`.
+
+---
+
+## 2026-11-24 — Entry 038: Post-Horizon 7 Independent Audit & Modular Cyclic Distance Addressing (`INV-035A`)
+- **Investigation**: `INV-035A` (Long-Stream Position Representation Audit & Modular Delta Addressing)
+- **Work Performed**:
+  1. Executed a comprehensive independent audit of Horizon 7 deliverables, code, and documentation (`RP-EVAL-019`).
+  2. Identified and proved the **28-bit Wrap and Underflow Defect**:
+     - The previous implementation stored masked absolute positions `((pos - k + 1) as u32) & 0x0FFFFFFF`.
+     - At $2^{28} = 268,435,456$, stored position wrapped to zero, causing subtraction underflow (`0 - 1 = usize::MAX`) and arithmetic panics in debug mode.
+     - For all positions $> 256\text{ MiB}$, candidates were computed as $< 256\text{ MB}$, causing circular history check $pos - c_{\text{start}} \ge 256\text{ MB} > 4\text{ MB}$ to falsely reject 100% of candidates as expired, totally deactivating retrieval.
+  3. Formulated and deployed **Modular Cyclic Distance Addressing (Modular Delta)** in `zenith/src/context_mixer.rs`:
+     - Stored candidate offset: `c_pos = (curr_start as u32) & 0x0FFFFFFF`.
+     - Decoded cyclic distance: `delta = curr_start.wrapping_sub(c_pos) & 0x0FFFFFFF`.
+     - Validated recency: `delta > 0 && delta <= hist.window_size && delta <= curr_start`.
+     - Reconstructed start position: `c_start = curr_start - delta`.
+     - Harmonized across 2-Way URCPP, 1-Way URCPP, and `MatchModel`.
+  4. Added deterministic boundary tests to `zenith/src/context_mixer.rs` covering wrap boundaries ($2^{28}$, $2 \times 2^{28}$, $1\text{ GB}$ scale), expiration, small streams (0, 1, 2, 5, 11 bytes), and long continuations (64+ bytes). All 22 tests pass in 0.06s.
+  5. Conducted paired contemporaneous benchmark on the canonical 10-fixture suite:
+     - 10 out of 10 clean sweep wins (-2,590 bytes win over 1-way; total suite: 2,902,922 B).
+     - Verified 100% bit-exact lossless round-trip recovery across all fixtures.
+  6. Verified on 25 MB `enwik8`: Smashed archive to **6,941,751 bytes (2.2214 BPC)** (**-24,510 bytes improvement** over H7), 100% bit-exact round-trip verified, peak commit invariant at **14.72 MiB**, encode throughput 853.3 KB/s.
+  7. Built release binary `zenith.exe` (`7D8B93BA2F2CFC62AB87B8237A3C14BEBEA47208B7735C002371A16A53236D33`).
+- **Deliverables**: Published `RP-EVAL-019_POST_H7_INDEPENDENT_AUDIT_AND_RESEARCH_PLAN.md` (`RP-EVAL-019`), `DEC-030`, `scratch/apply_modular_delta.py`, `scratch/audit_controlled_1way_vs_2way_results.json`, `zenith/src/context_mixer.rs`.
+

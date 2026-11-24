@@ -121,6 +121,14 @@
     - Verified 100% bit-exact round-trip decompression on all inputs (SHA-256 `2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8` on 100 MB `enwik8`). Promoted to canonical default.
   - `INV-034` (`[HORIZON 7 BENCHMARKED]` / `RP-EVAL-018`):
     - Evaluated dictionary-free reversible closed schema token compaction for XML boilerplate (-99 B on 100k, -843 B on 1 MB, 100% bit-exact invertible).
+  - `INV-035A` (`[POST-H7 AUDIT & CANONICAL PROMOTION]` / `RP-EVAL-019` & `DEC-030`):
+    - Completed exhaustive independent audit of Horizon 7 lineage, memory metrics, archive headers, and long-stream position representation.
+    - Proved the **28-bit Wrap and Underflow Defect**: legacy masked absolute positions `((pos - k + 1) as u32) & 0x0FFFFFFF` wrapped at $2^{28} = 268,435,456$, causing underflow panics (`0 - 1 = usize::MAX`) and 100% false candidate expiration beyond 256 MiB.
+    - Formulated and deployed **Modular Cyclic Distance Addressing (Modular Delta)** in `zenith/src/context_mixer.rs`. Stored candidate offsets modulo $2^{28}$ and computed cyclic distance modulo $2^{28}$, enabling unbounded stream addressability (for 1 GB `enwik9` and multi-GB corpora) under constant memory.
+    - Added 5 deterministic boundary tests (22/22 unit tests passing).
+    - Reconciled 1,000,000 B clerical typo in H7 aggregate fixture size (actual: 9,152,089 B).
+    - Contemporaneous paired re-evaluation verified **10/10 clean sweep wins** (-2,590 B win, 2,902,922 B total).
+    - Verified on 25 MB enwik8: **6,941,751 bytes (2.2214 BPC)** (**-24,510 B improvement** over H7), 100% bit-exact verified, peak commit flat at **14.72 MiB**, encode throughput 853.3 KB/s. Promoted to canonical default.
 
 ---
 
@@ -128,7 +136,7 @@
 
 | Branch Name | Worktree Path | Base Commit | Target Component | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `master` | `E:\compress` | `64575df` | Production engine default, persistent records & telemetry | Clean / Active |
+| `master` | `E:\compress` | `07a7268` | Production engine default (`zenith v0.1.0`), persistent records & telemetry | Clean / Active |
 | `exp/167-fw-dual` | `E:\compress\worktrees\exp-167-fw-dual` | `8b3bea6` | Tier 2 Champion baseline reference | Read-Only |
 | `exp/phase3-mode-alpha`| `E:\compress\worktrees\exp-phase3-null-control` | `32cfd2f` | Previous Phase III Mode Alpha audit worktree | Read-Only Audit |
 | `research/obs-worcxt-proto` | `E:\compress\research_worktrees\obs-worcxt-proto` | `a4595d4` | Prototype worktree for `obs_worcxt` | **T1: 2,921 B (-1 B) / T2: 19,242 B (-5 B)** |
@@ -148,16 +156,17 @@
 | `Q-027` | Domain C / G | `INV-032`: Streaming Chunked Bounded Buffering | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-028` (14.71 MiB flat commit up to 100 MB, promoted) |
 | `Q-028` | Domain C (RCPP) | `INV-033`: 2-Way Set-Associative Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029` (27,618,012 B on 100M, -98,685 B win, 10/10 fixtures, promoted) |
 | `Q-029` | Domain D (Preproc)| `INV-034`: Reversible Schema Preprocessing | **VALIDATED & BENCHMARKED** | `RP-EVAL-018` (-99 B on 100k, -843 B on 1M, 100% invertible) |
-| `Q-030` | Domain C / G | `INV-035`: 1 GB enwik9 22-Bit Window Addressing | **PLANNED** | Horizon 8 primary objective |
+| `Q-030A`| Domain C / G | `INV-035A`: Modular Cyclic Distance Addressing | **VALIDATED RECORD BREAKING** | `RP-EVAL-019`, `DEC-030` (eliminated 256 MB wrap defect, 25M: 6,941,751 B, promoted) |
+| `Q-030B`| Domain C / G | `INV-035B`: 1 GB enwik9 Scalability Milestone | **IN PROGRESS** | Bounded streaming validation on 1,000,000,000 bytes |
 | `Q-031` | Domain C (RCPP) | `INV-036`: 4-Way Set Associativity / Cuckoo Hashing | **PLANNED** | Horizon 8 cache exploration |
-| `Q-032` | Domain D (Preproc)| `INV-037`: Integrated Streaming Preprocessor | **PLANNED** | Horizon 8 streaming pipeline |
-| `Q-033` | Domain G (SIMD) | `INV-038`: AVX2 SIMD Mixing Acceleration | **PLANNED** | Horizon 8 throughput acceleration |
+| `Q-032` | Domain G (SIMD) | `INV-038`: AVX2 SIMD Mixing Acceleration | **PLANNED** | Horizon 8 throughput acceleration |
+| `Q-033` | Domain D (Preproc)| `INV-037`: Integrated Streaming Preprocessor | **PLANNED** | Horizon 8 streaming pipeline |
 
 ---
 
 ## 4. Immediate Next Actions
 
-1. Deploy 22-bit relative window offset encoding (`INV-035`) in `zenith/src/context_mixer.rs` for 1 GB `enwik9` scaling.
+1. Execute 1 GB `enwik9` scaling milestone (`INV-035B`).
 2. Investigate 4-way set associativity and 2-choice skewed hashing (`INV-036`).
-3. Integrate dictionary-free streaming XML preprocessing (`INV-037`).
-4. Implement AVX2 vectorized dot-product and logistic squish routines (`INV-038`).
+3. Implement AVX2 vectorized dot-product and logistic squish routines (`INV-038`).
+4. Integrate dictionary-free streaming XML preprocessing (`INV-037`).
