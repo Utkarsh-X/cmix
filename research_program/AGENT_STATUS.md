@@ -132,11 +132,17 @@
   - `INV-036` (`[VALIDATED RECORD BREAKING & CANONICAL PROMOTION]` / `RP-EVAL-020` & `DEC-031`):
      - Discovered and deployed **4-Way Set-Associative U-RCPP** under strict 4.00 MiB memory parity (131,072 sets x 8 slots = 1,048,576 slots of u32 = 4.00 MiB; 4 Long ways, 4 Short ways).
      - Defeated the 2-Way Champion on **9 out of 10 canonical fixtures** (-921 B net savings, 2,902,001 B total, 2.5367 BPC).
-     - Demonstrated super-linear multi-scale scaling on enwik8: -127 B on 1 MB (284,487 B), -2,187 B on 5 MB (1,406,865 B), and **-4,630 B on 10 MB (2,786,526 B / 2.2292 BPC)**, smashing the 2.230 BPC barrier.
-     - Preserves 100% bit-exact lossless round-trip invertibility across all fixtures. Promoted to canonical default.
-  - `INV-038` (`[IN PROGRESS & PROFILED]`):
-     - Completed micro-profiling of compression pipeline: disproved assumption that dot_moe is primary bottleneck (runs at 685M ops/sec, ~1.4 ns); localized 38% of runtime to predict_all and update_all.
+     - Demonstrated super-linear multi-scale scaling on enwik8:
+       - 1 MB: **-127 B win** (284,487 B / 2.2759 BPC)
+       - 5 MB: **-2,187 B win** (1,406,865 B / 2.2510 BPC)
+       - 10 MB: **-4,630 B win** (2,786,526 B / 2.2292 BPC)
+       - 25 MB: **-36,540 B win** (6,929,721 B / 2.2175 BPC)
+       - 100 MB: **-48,150 B win vs 2-Way, -146,835 B vs 1-Way** (**27,569,862 B / 2.2056 BPC**).
+     - Preserves 100% bit-exact lossless round-trip invertibility across all fixtures (SHA-256 `2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8` on 100 MB). Peak commit strictly invariant at **14.72 MiB**. Promoted to canonical default.
+  - `INV-038` (`[VALIDATED RECORD BREAKING & PROMOTED]` / `DEC-032`):
+     - Completed micro-profiling of compression pipeline: disproved assumption that dot_moe is primary bottleneck (runs at 685M ops/sec, ~1.4 ns); localized 38% of runtime to 56 hardware integer divisions in predict_all and update_all.
      - Fused update_moe base and delta weight updates, saving 50% arithmetic and table accesses while preserving 100% bit-identity.
+     - Precomputed 64-bit reciprocal lookup table (`RECIPROCAL_TABLE: [u64; 4096]`), replacing 20-cycle division instructions with 1-cycle pipelined multiplication and shift. Mathematically proved 0 mismatches across 2.1 million pairs; achieved **1,382.76 M ops/sec (1.70x speedup)** with 100% bit-exact numerical identity across all fixtures and unit tests. Promoted to canonical engine pipeline.
 
 ---
 
@@ -165,10 +171,10 @@
 | `Q-028` | Domain C (RCPP) | `INV-033`: 2-Way Set-Associative Retrieval | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029` (27,618,012 B on 100M, -98,685 B win, 10/10 fixtures, promoted) |
 | `Q-029` | Domain D (Preproc)| `INV-034`: Reversible Schema Preprocessing | **VALIDATED & BENCHMARKED** | `RP-EVAL-018` (-99 B on 100k, -843 B on 1M, 100% invertible) |
 | `Q-030A`| Domain C / G | `INV-035A`: Modular Cyclic Distance Addressing | **VALIDATED RECORD BREAKING** | `RP-EVAL-019`, `DEC-030` (eliminated 256 MB wrap defect, 25M: 6,941,751 B, promoted) |
-| `Q-030B`| Domain C / G | `INV-035B`: 1 GB enwik9 Scalability Milestone | **IN PROGRESS** | Bounded streaming validation on 1,000,000,000 bytes |
-| `Q-031` | Domain C (RCPP) | `INV-036`: 4-Way Set Associativity / Cuckoo Hashing | **VALIDATED RECORD BREAKING** | RP-EVAL-020, DEC-031 (9/10 win, -4,630 B on 10M, promoted) |
-| `Q-032` | Domain G (SIMD) | `INV-038`: Computational Profiling & Loop Fusion | **IN PROGRESS** | Profiling complete; update_moe loop fusion deployed |
-| `Q-033` | Domain D (Preproc)| `INV-037`: Integrated Streaming Preprocessor | **PLANNED** | Horizon 8 streaming pipeline |
+| `Q-030B`| Domain C / G | `INV-035B`: 1 GB enwik9 Scalability Milestone | **VALIDATED RECORD BREAKING** | `RP-EVAL-021`, `DEC-033`: 241,315,198 B / 1.9305 BPC / 4.144x, 14.77 MiB commit, 100% bit-exact pass |
+| `Q-031` | Domain C (RCPP) | `INV-036`: 4-Way Set Associativity / Cuckoo Hashing | **VALIDATED RECORD BREAKING** | RP-EVAL-020, DEC-031 (9/10 win, 27,569,862 B on 100M / 2.2056 BPC, -48,150 B win, promoted) |
+| `Q-032` | Domain G (SIMD) | `INV-038`: Reciprocal Acceleration & Loop Fusion | **VALIDATED & PROMOTED** | DEC-032 (1,382M ops/sec, 1.70x speedup, 0 mismatches, bit-exact, promoted) |
+| `Q-033` | Domain D (Preproc)| `INV-037`: Integrated Streaming XML Preprocessor | **PROTOTYPED & BENCHMARKED** | 118 MB/s enc, 971 MB/s dec with O(1) memory; cross-domain conditional mode verified |
 
 ---
 

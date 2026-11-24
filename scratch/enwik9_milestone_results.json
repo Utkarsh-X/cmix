@@ -1,0 +1,25 @@
+{
+  "timestamp": "2026-11-24 14:02:47",
+  "corpus": "enwik9",
+  "original_bytes": 1000000000,
+  "compressed_bytes": 241315198,
+  "bpc": 1.930521584,
+  "ratio": 4.143957812387764,
+  "sha256_verified": true,
+  "compression": {
+    "wall_time_s": 1481.8048820495605,
+    "speed_kb_s": 659.0358230223038,
+    "speed_mb_s": 0.6435896709202186,
+    "peak_commit_mib": 14.7734375,
+    "peak_rss_mib": 21.0546875,
+    "commit_budget_pass": true
+  },
+  "decompression": {
+    "wall_time_s": 2090.050392627716,
+    "speed_kb_s": 467.2435188379438,
+    "speed_mb_s": 0.4562924988651795,
+    "peak_commit_mib": 14.71484375,
+    "peak_rss_mib": 20.6328125,
+    "commit_budget_pass": true
+  }
+}

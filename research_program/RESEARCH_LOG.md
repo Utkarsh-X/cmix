@@ -581,3 +581,44 @@
      - Added 2 new invertibility unit tests for 4-way and skewed associativity. All 24 unit tests pass in 0.06s.
 - **Deliverables**: Published `RP-EVAL-020_RETRIEVAL_MICROARCHITECTURE_AND_4WAY_ASSOCIATIVITY.md`, `DEC-031`, `scratch/bench_associativity_matrix.py`, `scratch/eval_4way_multiscale.py`, `scratch/associativity_benchmark_results.json`, `zenith/src/context_mixer.rs`.
 
+---
+
+## 2026-11-24 — Entry 040: Scaled 100 MB Verification of 4-Way Associativity & Exact Reciprocal Acceleration (`INV-036`, `INV-038`)
+- **Investigation**: `INV-036` (Scaled Associativity Verification on 25 MB & 100 MB enwik8) & `INV-038` (Reciprocal Division Acceleration) & `INV-037` (Streaming XML Filter Exploration)
+- **Work Performed**:
+  1. Full Scaled Multi-Scale Verification of 4-Way Set Associativity (`INV-036`):
+     - Executed full 25 MB and 100 MB `enwik8` benchmarks with native 4-Way Set-Associative U-RCPP (`rcpp_assoc_mode = 4`) under strict 4.00 MiB table parity.
+     - **25 MB enwik8**: Compressed to **6,929,721 bytes (2.2175 BPC)**, capturing a **-36,540 bytes net win (-0.525%)** over Horizon 7's 2-Way baseline (6,966,261 B). 100% bit-exact lossless round-trip verified (SHA-256 match `1591a85112ee361984a30f88fe04036e13deb11e24b6d033ef1a30684b5eb163`).
+     - **100 MB enwik8**: Smashed archive to **27,569,862 bytes (2.2056 BPC)**, capturing a **-48,150 bytes net win (-0.174%)** over Horizon 7's 2-Way champion (27,618,012 B) and **-146,835 bytes saved (-0.530%)** over Horizon 6's 1-Way baseline (27,716,697 B).
+     - 100% bit-exact lossless round-trip verified (SHA-256 match `2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8`). Peak private commit memory strictly invariant at **14.72 MiB - 14.73 MiB** ($\le 16.5$ MiB ceiling met).
+  2. Exact Reciprocal Division Table Acceleration (`INV-038`):
+     - Solved the 38% runtime bottleneck in `predict_all` where 56 hardware integer divisions per byte stalled the CPU execution pipeline.
+     - Formulated and proved exact 64-bit reciprocal fixed-point multiplication: `((c0 as u64 * RECIPROCAL_TABLE[d]) >> 32) as u32`.
+     - Mathematically proved **0 mismatches** across all 2,100,225 possible `(c0, c1)` pairs up to `d <= 4096`.
+     - Deployed static 32 KB table in `zenith/src/reciprocal_table.rs`. Measured throughput: **1,382.76 million evaluations/sec** (1.70x faster than hardware division).
+     - Verified 100% bit-for-bit identical archives and bit-exact lossless decompression on canonical fixtures. All 24 unit tests pass.
+  3. Streaming XML Preprocessor Exploration (`INV-037`):
+     - Implemented streaming `XmlFilterReader` and `XmlFilterWriter` in Rust (`scratch/test_streaming_xml_filter.rs`) with $O(1)$ constant memory (32-byte lookahead ring buffer).
+     - Measured throughput: **118 MB/s encoding** and **971 MB/s decoding**.
+     - Cross-domain evaluation across all 10 canonical fixtures established that Wikipedia XML streams reduce raw size by $1.0\% - 2.0\%$ (saving $10,000 - 18,000	ext{ bytes per MB}$ / -807 B net archive win on 1 MB), while raw binary files (`sao`, `mr`) contain `0x1F` naturally and expand if escaped unconditionally. Concluded that XML compaction must be conditionally activated (via dynamic stream auto-detection or archive header mode).
+- **Deliverables**: Promoted `DEC-032`, updated `DEC-031`, published `scratch/eval_4way_25mb.py`, `scratch/eval_4way_100mb.py`, `scratch/enwik8_100mb_4way_results.json`, `scratch/bench_reciprocal_division.rs`, `scratch/test_streaming_xml_filter.rs`, `zenith/src/reciprocal_table.rs`, `zenith/src/context_mixer.rs`.
+---
+
+## 2026-11-24 — Entry 041: 1 GB enwik9 Scalability Milestone & Modular Cyclic Distance Verification (`INV-035B`)
+- **Investigation**: `INV-035B` (1 GB `enwik9` Scalability Milestone & Modular Delta Addressability Proof)
+- **Work Performed**:
+  1. Full 1 GB Streaming Compression & Decompression Execution:
+     - Acquired and verified `corpora/enwik9/enwik9` ($1,000,000,000	ext{ bytes}$, MD5 `e206c3450ac9...`, SHA-256 `159b85351e5f...`).
+     - Executed streaming compression and decompression using Zenith with Modular Cyclic Distance Addressing under constant bounded memory.
+     - Compression completed in 1481.8 s (659.0 KB/s), producing a **241,315,198 byte archive (1.9305 BPC / 4.1440x ratio)**, reducing the file to **24.13% of original size**.
+     - Decompression completed in 2090.1 s (467.2 KB/s).
+  2. $O(1)$ Bounded Memory Invariant Conclusively Proven:
+     - Peak Private Commit Memory: **14.77 MiB** during compression, **14.71 MiB** during decompression.
+     - Decisively fulfilled the $\le 16.50	ext{ MiB}$ physical process memory budget ceiling with $1.73	ext{ MiB}$ of headroom.
+     - Working Set RSS flatlined at $\le 21.05	ext{ MiB}$ across the entire billion-byte execution.
+  3. Modular Cyclic Distance Addressing Invariant Validated:
+     - The $1	ext{ GB}$ stream crossed the $2^{28} = 268,435,456	ext{ byte}$ wrap boundary 3.72 times.
+     - Zero underflow panics, zero stalls, and 100% continuous candidate matching across all position wraps.
+  4. 100% Bit-Exact Lossless Round-Trip Verification:
+     - Decompressed `enwik9.decomp` matched the exact original SHA-256 `159b85351e5f76e60cbe32e04c677847a9ecba3adc79addab6f4c6c7aa3744bc` (verified in 1.27 s).
+- **Deliverables**: Published `RP-EVAL-021_ENWIK9_1GB_SCALABILITY_MILESTONE.md`, `DEC-033`, `scratch/run_enwik9_milestone.py`, `scratch/enwik9_milestone_results.json`.

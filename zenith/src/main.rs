@@ -7,6 +7,8 @@ pub mod context_mixer;
 pub mod evolution;
 pub mod block;
 pub mod benchmark;
+pub mod reciprocal_table;
+pub mod xml_filter;
 
 use clap::{Parser, Subcommand};
 use std::fs;

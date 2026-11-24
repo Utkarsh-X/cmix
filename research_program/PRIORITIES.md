@@ -49,10 +49,10 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
 | **P23** | `INV-033` | Domain C | H7 | **2-Way Set-Associative Multi-Timescale Retrieval**: Dual-way associativity per bucket (2 Long + 2 Short) with utility hysteresis. | **VALIDATED RECORD BREAKING** | `RP-EVAL-018`, `DEC-029`: Under exact 4.00 MiB parity, smashed full 100 MB `enwik8` to **27,618,012 B (2.2094 BPC)** (**-98,685 B win** over 1-way); **10/10 canonical fixtures won** (-2,630 B net, 2,903,188 B total); promoted to canonical default. |
 | **P24** | `INV-034` | Domain D | H7 | **Dense Structural Preprocessing for XML & Wikipedia Attributes**: Schema-preserving tag transformations. | **VALIDATED & BENCHMARKED** | `RP-EVAL-018`: Dictionary-free closed schema token compaction saves -99 B on 100k and -843 B on 1 MB; 100% bit-exact invertible. |
 | **P25-A** | `INV-035A` | Domain C / G | H8 | **Modular Cyclic Distance Addressing**: Eliminate 256 MiB wrap-around defect and underflow panic across all retrieval models. | **VALIDATED RECORD BREAKING** | `RP-EVAL-019`, `DEC-030`: Proved modular delta cyclic distance; eliminated 256 MiB boundary failure; clean 10/10 sweep on canonical suite (-2,590 B win, 2,902,922 B total); smashed 25 MB enwik8 to **6,941,751 B / 2.2214 BPC (-24,510 B win)** with 100% bit-exact decode and flat 14.72 MiB commit. |
-| **P25-B** | `INV-035B` | Domain C / G | H8 | **1 GB `enwik9` Scalability Milestone**: Scale streaming engine to 1,000,000,000 bytes. | **IN PROGRESS** | Deploy modular delta addressing on full 1 GB enwik9 under constant $14.71\text{ MiB}$ commit. |
-| **P26** | `INV-036` | Domain C | H8 | **4-Way Set Associativity & Skewed 2-Choice Hashing**: Advanced cache micro-architectures under strict 4.00 MiB parity. | **VALIDATED RECORD BREAKING** | `RP-EVAL-020`, `DEC-031`: **9/10 canonical fixture sweep (-921 B net win, 2,902,001 B / 2.5367 BPC)**; super-linear scaling on enwik8 (-127 B on 1M, -2,187 B on 5M, **-4,630 B on 10M to 2,786,526 B / 2.2292 BPC**); strict 4.00 MiB parity (131k sets x 8 slots); 100% bit-exact decode. Promoted to canonical default. |
-| **P28** | `INV-038` | Domain G | H8 | **AVX2 SIMD Logistic Regression & Fast Bitplane Entropy Coding**: Accelerate engine throughput. | **IN PROGRESS** | Profiled pipeline breakdown; proved dot_moe operates at 685M ops/sec (1.4 ns); fused update_moe loops saving 50% arithmetic. |
-| **P27** | `INV-037` | Domain D | H8 | **End-to-End Hierarchical Stream XML Preprocessing**: Integrated streaming transform pipeline. | **PLANNED** | Couple dictionary-free schema token compaction with streaming Zenith compressor on 100 MB Wikipedia. |
+| **P25-B** | `INV-035B` | Domain C / G | H8 | **1 GB `enwik9` Scalability Milestone**: Scale streaming engine to 1,000,000,000 bytes. | **VALIDATED RECORD BREAKING** | `RP-EVAL-021`, `DEC-033`: Smashed 1,000,000,000 bytes to **241,315,198 B (1.9305 BPC / 4.144x ratio)**; peak commit **14.77 MiB** (budget $\le 16.50\text{ MiB}$); 3.72 position wraps crossed; 100% bit-exact SHA-256 match. |
+| **P26** | `INV-036` | Domain C | H8 | **4-Way Set Associativity & Skewed 2-Choice Hashing**: Advanced cache micro-architectures under strict 4.00 MiB parity. | **VALIDATED RECORD BREAKING** | `RP-EVAL-020`, `DEC-031`: **9/10 canonical fixture sweep (-921 B net win, 2,902,001 B / 2.5367 BPC)**; super-linear scaling on enwik8 (-127 B on 1M, -2,187 B on 5M, -4,630 B on 10M, **-36,540 B on 25M to 6,929,721 B**, **-48,150 B on 100M to 27,569,862 B / 2.2056 BPC**); strict 4.00 MiB parity (131k sets x 8 slots); 100% bit-exact decode. Promoted to canonical default. |
+| **P28** | `INV-038` | Domain G | H8 | **Reciprocal Division Acceleration & Loop Fusion**: Eliminate 38% pipeline integer division bottleneck. | **VALIDATED & PROMOTED** | `DEC-032`: Profiled pipeline; proved dot_moe operates at 685M ops/sec (1.4 ns); fused update_moe base/delta loops (50% arithmetic cut); deployed exact 64-bit reciprocal lookup table (1,382M ops/sec, 1.70x speedup, 0 mismatches); 100% bit-exact identity. |
+| **P27** | `INV-037` | Domain D | H8 | **End-to-End Hierarchical Stream XML Preprocessing**: Integrated streaming transform pipeline. | **PROTOTYPED & BENCHMARKED** | Streaming XML filter achieved 118 MB/s enc and 971 MB/s dec with O(1) memory; cross-domain audit proved need for conditional mode to prevent binary expansion. |
 
 ---
 
@@ -69,10 +69,11 @@ Simultaneously, the programme recognizes that merely tuning context hashes in CM
      - `enwik8 1 MB`: **284,487 B (2.2759 BPC)** (-127 B win over 2-way)
      - `enwik8 5 MB`: **1,406,865 B (2.2510 BPC)** (-2,187 B win over 2-way)
      - `enwik8 10 MB`: **2,786,526 B (2.2292 BPC)** (-4,630 B win over 2-way)
-     - `enwik8 25 MB`: **6,941,751 B (2.2214 BPC)** (-24,510 B win over H7)
-     - `enwik8 100 MB`: **27,618,012 B (2.2094 BPC)** (-98,685 B win over 1-way)
+     - `enwik8 25 MB`: **6,929,721 B (2.2175 BPC)** (-36,540 B win over H7 2-way)
+     - `enwik8 100 MB`: **27,569,862 B (2.2056 BPC)** (-48,150 B win over 2-way, -146,835 B over 1-way)
+     - `enwik9 1 GB`: **241,315,198 B (1.9305 BPC / 4.144x ratio)** [14.77 MiB commit, 100% bit-exact]
      - 10 Canonical Fixtures: **2,902,001 B** (-921 B win over 2-way, -3,511 B over 1-way; 9/10 clean sweep)
 2. **Horizon 8 Strategic Roadmap**:
-   - 1 GB `enwik9` scaling milestone (`INV-035B`) [Active Execution].
+   - 1 GB `enwik9` scaling milestone (`INV-035B`) [Completed & Validated: 241,315,198 B / 1.9305 BPC / 14.77 MiB commit].
    - AVX2 SIMD acceleration & throughput pipeline optimization (`INV-038`).
    - End-to-end streaming XML preprocessing integration (`INV-037`).

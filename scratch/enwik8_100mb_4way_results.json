@@ -1,0 +1,15 @@
+{
+  "benchmark": "enwik8_100mb",
+  "input_bytes": 100000000,
+  "h7_2way_bytes": 27618012,
+  "compressed_bytes": 27569862,
+  "bpc": 2.20558896,
+  "delta_bytes": -48150,
+  "delta_pct": -0.1743427441482754,
+  "enc_time_s": 234.69,
+  "dec_time_s": 210.16,
+  "enc_commit_mib": 14.72,
+  "dec_commit_mib": 14.73,
+  "sha256": "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8",
+  "sha256_match": true
+}

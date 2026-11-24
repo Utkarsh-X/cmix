@@ -1977,25 +1977,32 @@ impl ModelEnsemble {
         cw: usize,
         bit_pos: usize,
     ) -> [u32; NUM_MODELS] {
-        let p0 = (self.order0[0] * SCALE) / (self.order0[0] + self.order0[1]);
+        let d0 = (self.order0[0] + self.order0[1]) as usize;
+        let p0 = ((self.order0[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d0]) >> 32) as u32;
 
         let o1 = &self.order1[c1];
-        let p1 = (o1[0] as u32 * SCALE) / (o1[0] + o1[1]) as u32;
+        let d1 = (o1[0] + o1[1]) as usize;
+        let p1 = ((o1[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d1]) >> 32) as u32;
 
         let o2 = &self.order2[c2];
-        let p2 = (o2[0] as u32 * SCALE) / (o2[0] + o2[1]) as u32;
+        let d2 = (o2[0] + o2[1]) as usize;
+        let p2 = ((o2[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d2]) >> 32) as u32;
 
         let o3 = &self.order3[c3];
-        let p3 = (o3[0] as u32 * SCALE) / (o3[0] + o3[1]) as u32;
+        let d3 = (o3[0] + o3[1]) as usize;
+        let p3 = ((o3[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d3]) >> 32) as u32;
 
         let o4 = &self.order4[c4];
-        let p4 = (o4[0] as u32 * SCALE) / (o4[0] + o4[1]) as u32;
+        let d4 = (o4[0] + o4[1]) as usize;
+        let p4 = ((o4[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d4]) >> 32) as u32;
 
         let o6 = &self.order6[c6];
-        let p6 = (o6[0] as u32 * SCALE) / (o6[0] + o6[1]) as u32;
+        let d6 = (o6[0] + o6[1]) as usize;
+        let p6 = ((o6[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[d6]) >> 32) as u32;
 
         let wm = &self.word_model[cw];
-        let pw = (wm[0] as u32 * SCALE) / (wm[0] + wm[1]) as u32;
+        let dw = (wm[0] + wm[1]) as usize;
+        let pw = ((wm[0] as u64 * crate::reciprocal_table::RECIPROCAL_TABLE[dw]) >> 32) as u32;
 
         let p_match = self.match_model.predict_bit(bit_pos);
         let p_bracket = self.bracket_model.predict(c0);
