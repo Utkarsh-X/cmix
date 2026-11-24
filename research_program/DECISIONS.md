@@ -409,3 +409,22 @@
      - 25 MB enwik8: Smashed archive to **6,941,751 bytes (2.2214 BPC)** (**-24,510 B improvement** over H7), 100% bit-exact verified, peak commit flat at **14.72 MiB**.
 - **Evidence**: `research_program/evaluations/RP-EVAL-019_POST_H7_INDEPENDENT_AUDIT_AND_RESEARCH_PLAN.md`, `scratch/apply_modular_delta.py`, `scratch/audit_controlled_1way_vs_2way_results.json`, `zenith/src/context_mixer.rs`.
 
+### DEC-031: Adoption of 4-Way Set-Associative U-RCPP Under Strict 4.00 MiB Parity (`INV-036`)
+- **Date**: 2026-11-24
+- **Status**: `PROMOTED TO CANONICAL DEFAULT ARCHITECTURE`
+- **Context**: In 2-Way Set-Associative retrieval (262k sets x 4 slots), natural text with high branching entropy still suffers from hash collision thrashing when 3 or more distinct sentence stems map to the same set bucket.
+- **Decisions**:
+  1. **Four-Way Set-Associative Architecture Under Strict 4.00 MiB Parity**:
+     - Partition the 1,048,576 slots into **131,072 sets of 8 slots** ($131,072 \times [u32; 8] = 1,048,576\text{ slots} = 4,194,304\text{ bytes} = \mathbf{4.00\text{ MiB}}$).
+     - Slots [0..4] hold 4 Long ways ($K=12$); slots [4..8] hold 4 Short ways ($K=6$).
+     - Preserves 4-bit utility hysteresis ($0..15$) and modular cyclic distance addressing.
+     - Maintains 100% backward compatibility with Mode 2 (2-way), Mode 5 (2-choice skewed), and Mode 1 (1-way direct) via `rcpp_assoc_mode`.
+  2. **Empirical Superiority Across Corpora and Scaling Tiers**:
+     - **9/10 Canonical Fixture Sweep**: Defeated 2-Way champion on 9 out of 10 canonical fixtures (**-921 bytes net win**, total suite: **2,902,001 B / 2.5367 BPC**).
+     - **Super-Linear Scaling on enwik8**:
+       - 1 MB: **-127 B win** (284,487 B / 2.2759 BPC)
+       - 5 MB: **-2,187 B win** (1,406,865 B / 2.2510 BPC)
+       - 10 MB: **-4,630 B win** (2,786,526 B / 2.2292 BPC, breaking the 2.230 BPC barrier).
+  3. **Verification**: 100% bit-exact lossless round-trip invertibility verified on all 10 canonical fixtures and multi-scale slices, 24/24 unit tests passing.
+- **Evidence**: `research_program/evaluations/RP-EVAL-020_RETRIEVAL_MICROARCHITECTURE_AND_4WAY_ASSOCIATIVITY.md`, `scratch/bench_associativity_matrix.py`, `scratch/eval_4way_multiscale.py`, `scratch/associativity_benchmark_results.json`, `zenith/src/context_mixer.rs`.
+

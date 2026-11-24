@@ -1,0 +1,276 @@
+{
+  "totals": {
+    "1-Way Direct-Mapped": 2905512,
+    "2-Way Associative (Champion)": 2902922,
+    "4-Way Associative": 2902001,
+    "2-Choice Skewed Associative": 2902300
+  },
+  "wins_vs_2way": {
+    "1-Way Direct-Mapped": 0,
+    "2-Way Associative (Champion)": 0,
+    "4-Way Associative": 9,
+    "2-Choice Skewed Associative": 8
+  },
+  "fixtures": {
+    "enwik8_0_1mb": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 285011,
+        "encode_time_s": 1.2457640171051025,
+        "decode_time_s": 1.1653881072998047,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 284614,
+        "encode_time_s": 1.0473511219024658,
+        "decode_time_s": 1.0797054767608643,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 284487,
+        "encode_time_s": 1.1515848636627197,
+        "decode_time_s": 1.099595546722412,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 284538,
+        "encode_time_s": 1.1943209171295166,
+        "decode_time_s": 1.2569775581359863,
+        "verified": true
+      }
+    },
+    "enwik8_25_26mb": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 304437,
+        "encode_time_s": 1.01472806930542,
+        "decode_time_s": 1.0843701362609863,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 303972,
+        "encode_time_s": 1.064979076385498,
+        "decode_time_s": 1.0755023956298828,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 303817,
+        "encode_time_s": 1.1574225425720215,
+        "decode_time_s": 1.1744091510772705,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 303840,
+        "encode_time_s": 1.317579984664917,
+        "decode_time_s": 1.2124128341674805,
+        "verified": true
+      }
+    },
+    "enwik8_50_51mb": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 305651,
+        "encode_time_s": 1.0410692691802979,
+        "decode_time_s": 1.0920212268829346,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 305199,
+        "encode_time_s": 1.085228681564331,
+        "decode_time_s": 1.2006306648254395,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 305003,
+        "encode_time_s": 1.1080198287963867,
+        "decode_time_s": 1.159463882446289,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 305070,
+        "encode_time_s": 1.1803505420684814,
+        "decode_time_s": 1.2084565162658691,
+        "verified": true
+      }
+    },
+    "alice29": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 43906,
+        "encode_time_s": 0.18156218528747559,
+        "decode_time_s": 0.1889643669128418,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 43900,
+        "encode_time_s": 0.17876553535461426,
+        "decode_time_s": 0.171112060546875,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 43902,
+        "encode_time_s": 0.17164063453674316,
+        "decode_time_s": 0.18584799766540527,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 43900,
+        "encode_time_s": 0.19335293769836426,
+        "decode_time_s": 0.20134902000427246,
+        "verified": true
+      }
+    },
+    "silesia_xml": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 105142,
+        "encode_time_s": 0.9025545120239258,
+        "decode_time_s": 0.9290111064910889,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 105082,
+        "encode_time_s": 0.9231696128845215,
+        "decode_time_s": 1.039397954940796,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 105071,
+        "encode_time_s": 0.952714204788208,
+        "decode_time_s": 0.9738833904266357,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 105078,
+        "encode_time_s": 0.9643938541412354,
+        "decode_time_s": 1.0156598091125488,
+        "verified": true
+      }
+    },
+    "silesia_dickens": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 279083,
+        "encode_time_s": 1.0328340530395508,
+        "decode_time_s": 1.016942024230957,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 278594,
+        "encode_time_s": 1.0340919494628906,
+        "decode_time_s": 1.1516828536987305,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 278452,
+        "encode_time_s": 1.17081880569458,
+        "decode_time_s": 1.1713550090789795,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 278431,
+        "encode_time_s": 1.1971211433410645,
+        "decode_time_s": 1.3112094402313232,
+        "verified": true
+      }
+    },
+    "silesia_ooffice": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 489470,
+        "encode_time_s": 1.124563455581665,
+        "decode_time_s": 1.0988163948059082,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 489231,
+        "encode_time_s": 1.1307947635650635,
+        "decode_time_s": 1.1425118446350098,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 489105,
+        "encode_time_s": 1.2851073741912842,
+        "decode_time_s": 1.2400274276733398,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 489188,
+        "encode_time_s": 1.2157838344573975,
+        "decode_time_s": 1.2921807765960693,
+        "verified": true
+      }
+    },
+    "silesia_mr": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 224051,
+        "encode_time_s": 1.0583381652832031,
+        "decode_time_s": 0.9514188766479492,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 224028,
+        "encode_time_s": 0.9868900775909424,
+        "decode_time_s": 0.9541220664978027,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 224018,
+        "encode_time_s": 0.9475829601287842,
+        "decode_time_s": 1.0226500034332275,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 224029,
+        "encode_time_s": 1.162128210067749,
+        "decode_time_s": 1.0637719631195068,
+        "verified": true
+      }
+    },
+    "silesia_mozilla": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 651257,
+        "encode_time_s": 1.0899543762207031,
+        "decode_time_s": 1.151817798614502,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 651122,
+        "encode_time_s": 1.247648000717163,
+        "decode_time_s": 1.379350185394287,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 651061,
+        "encode_time_s": 1.2125301361083984,
+        "decode_time_s": 1.294616460800171,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 651113,
+        "encode_time_s": 1.2834062576293945,
+        "decode_time_s": 1.4258830547332764,
+        "verified": true
+      }
+    },
+    "silesia_webster": {
+      "1-Way Direct-Mapped": {
+        "compressed_bytes": 217504,
+        "encode_time_s": 1.102175235748291,
+        "decode_time_s": 1.123852014541626,
+        "verified": true
+      },
+      "2-Way Associative (Champion)": {
+        "compressed_bytes": 217180,
+        "encode_time_s": 1.1788744926452637,
+        "decode_time_s": 1.0957400798797607,
+        "verified": true
+      },
+      "4-Way Associative": {
+        "compressed_bytes": 217085,
+        "encode_time_s": 1.1277239322662354,
+        "decode_time_s": 1.2279133796691895,
+        "verified": true
+      },
+      "2-Choice Skewed Associative": {
+        "compressed_bytes": 217113,
+        "encode_time_s": 1.257441520690918,
+        "decode_time_s": 1.2379419803619385,
+        "verified": true
+      }
+    }
+  }
+}

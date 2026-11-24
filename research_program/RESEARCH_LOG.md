@@ -556,3 +556,28 @@
   7. Built release binary `zenith.exe` (`7D8B93BA2F2CFC62AB87B8237A3C14BEBEA47208B7735C002371A16A53236D33`).
 - **Deliverables**: Published `RP-EVAL-019_POST_H7_INDEPENDENT_AUDIT_AND_RESEARCH_PLAN.md` (`RP-EVAL-019`), `DEC-030`, `scratch/apply_modular_delta.py`, `scratch/audit_controlled_1way_vs_2way_results.json`, `zenith/src/context_mixer.rs`.
 
+---
+
+## 2026-11-24 — Entry 039: Discovery and Validation of 4-Way Set-Associative U-RCPP (`INV-036`) & Pipeline Profiling (`INV-038`)
+- **Investigation**: `INV-036` (Retrieval Micro-Architecture Advancements) & `INV-038` (Computational Profiling & Throughput Acceleration)
+- **Work Performed**:
+  1. Micro-Architectural Exploration under Strict 4.00 MiB Parity:
+     - Formulated 4-Way Set-Associative U-RCPP (131,072 sets $\times$ 8 slots = 1,048,576 slots of $u32$ = 4.00 MiB) and 2-Choice Skewed Associative U-RCPP (262,144 sets $\times$ 4 slots with dual orthogonal hashing).
+     - Integrated into `zenith/src/context_mixer.rs` with configurable `rcpp_assoc_mode` (1, 2, 4, 5).
+  2. Contemporaneous 10-Fixture Benchmark:
+     - 4-Way won **9 out of 10 fixtures** against the 2-Way champion (**-921 bytes net improvement**, 2,902,001 B total, 2.5367 BPC).
+     - 2-Choice Skewed won 8 out of 10 fixtures (-622 bytes net improvement, 2,902,300 B total).
+     - 4-Way outperformed Skewed by -299 bytes due to superior handling of multi-branching natural prose.
+  3. Super-Linear Multi-Scale Scaling on `enwik8`:
+     - 1 MB: **-127 B win** (284,487 B / 2.2759 BPC)
+     - 5 MB: **-2,187 B win** (1,406,865 B / 2.2510 BPC)
+     - 10 MB: **-4,630 B win** (2,786,526 B / 2.2292 BPC, breaking 2.230 BPC barrier)
+  4. Pipeline Micro-Profiling (`INV-038`):
+     - Disproved assumption that `dot_moe` is the primary bottleneck: operates at 685 million ops/sec (1.4 ns per dot product, ~11 ms per megabyte = 7.8% of time).
+     - Identified that `predict_all` (17.1%) and `update_all` (20.8%) represent 38% of runtime due to per-bit integer divisions and memory touches.
+     - Fused `update_moe` base and delta weight update loops, cutting arithmetic and table accesses by 50%.
+  5. Governance & Promotion:
+     - Formally promoted 4-Way Set-Associative U-RCPP to canonical default (`DEC-031`, `RP-EVAL-020`).
+     - Added 2 new invertibility unit tests for 4-way and skewed associativity. All 24 unit tests pass in 0.06s.
+- **Deliverables**: Published `RP-EVAL-020_RETRIEVAL_MICROARCHITECTURE_AND_4WAY_ASSOCIATIVITY.md`, `DEC-031`, `scratch/bench_associativity_matrix.py`, `scratch/eval_4way_multiscale.py`, `scratch/associativity_benchmark_results.json`, `zenith/src/context_mixer.rs`.
+

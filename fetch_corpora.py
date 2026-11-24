@@ -48,6 +48,13 @@ CORPORA_CONFIG = {
         "dest_dir": CORPORA_DIR / "enwik8",
         "expected_files": ["enwik8"],
         "expected_md5": "a1fa5ffddb56f4953e226637dabbb36a",
+    },
+    "enwik9": {
+        "url": "http://mattmahoney.net/dc/enwik9.zip",
+        "zip_name": "enwik9.zip",
+        "dest_dir": CORPORA_DIR / "enwik9",
+        "expected_files": ["enwik9"],
+        "expected_md5": "fac93a404c0ec5e478546b86cf23769c",
     }
 }
 
@@ -169,6 +176,12 @@ def main():
         print("FETCHING ENWIK8 (LARGE TEXT BENCHMARK)")
         print("=" * 60)
         fetch_corpus("enwik8")
+
+    if target in ("enwik9",):
+        print("\n" + "=" * 60)
+        print("FETCHING ENWIK9 (1 GB BENCHMARK)")
+        print("=" * 60)
+        fetch_corpus("enwik9")
 
 if __name__ == "__main__":
     main()
