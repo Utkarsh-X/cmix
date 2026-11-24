@@ -462,3 +462,21 @@
   3. **Modular Cyclic Distance Addressing Live Verification**:
      - Crossed the $2^{28}$ position wrap boundary 3 times ($268.4	ext{ MB}$, $536.8	ext{ MB}$, $805.3	ext{ MB}$) with 0 underflow panics, 0 stalls, and continuous candidate retrieval throughout.
 - **Evidence**: `research_program/evaluations/RP-EVAL-021_ENWIK9_1GB_SCALABILITY_MILESTONE.md`, `scratch/run_enwik9_milestone.py`, `scratch/enwik9_milestone_results.json`.
+
+
+### DEC-034: Promotion of Streaming XML Boilerplate Compaction & Format Architecture (INV-037)
+- **Date**: 2026-11-24
+- **Status**: `PROMOTED TO CANONICAL ENGINE PIPELINE`
+- **Context**: Structural Wikipedia XML boilerplates (revision metadata, contributor, timestamps, text namespace headers) create high-frequency textual redundancy that occupies capacity in the bounded 4 MiB rolling history buffer and incurs heavy range-coding overhead.
+- **Decisions**:
+  1. **Streaming Reversible Preprocessor (`b"ZW"` Format)**:
+     - Implemented `XmlFilterReader` and `XmlFilterWriter` ($O(1)$ memory, 32-byte lookahead) compacting 11 canonical Wikipedia boilerplate tags into 2-byte token sequences (`0x1F, tok`) with safe escaping of literal `0x1F` (`0x1F, 0x1F`).
+     - Established self-describing archive magic `b"ZW"` with 10-byte header (`b"ZW"` + `filtered_len: u32` + `orig_len: u32`), retaining 100% backward compatibility with `b"ZX"` archives.
+  2. **Cross-Domain Dynamic Auto-Detection**:
+     - Deployed `detect_xml_stream(&sample)` inspecting the initial 64 KB of the stream: activates XML compaction if >= 2 XML tags match and natural `0x1F` count <= 5, cleanly protecting binary formats (`sao`, `mr`) from escape expansion.
+  3. **100 MB `enwik8` Benchmark Record**:
+     - Compressed 100 MB `enwik8` down to **27,507,504 bytes (2.20060 BPC)**, achieving a **-62,358 byte win (-0.226%)** over the 4-way baseline (`27,569,862 B`) and **-110,508 byte win** over Horizon 7 (`27,618,012 B`).
+     - Decompression accelerated by **+30.1%** to **793.3 KB/s** due to reduced range-decoder byte volume and direct string reconstruction.
+     - Peak Private Commit Memory remained flat at **14.73 MiB** (<= 16.50 MiB budget).
+     - Confirmed 100% bit-exact SHA-256 lossless round-trip invertibility (`2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8`).
+- **Evidence**: `research_program/evaluations/RP-EVAL-022_STREAMING_XML_PREPROCESSING.md`, `scratch/eval_100mb_xml.py`, `scratch/eval_100mb_xml_results.json`, `zenith/src/xml_filter.rs`, `zenith/src/context_mixer.rs`.

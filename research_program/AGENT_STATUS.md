@@ -174,13 +174,23 @@
 | `Q-030B`| Domain C / G | `INV-035B`: 1 GB enwik9 Scalability Milestone | **VALIDATED RECORD BREAKING** | `RP-EVAL-021`, `DEC-033`: 241,315,198 B / 1.9305 BPC / 4.144x, 14.77 MiB commit, 100% bit-exact pass |
 | `Q-031` | Domain C (RCPP) | `INV-036`: 4-Way Set Associativity / Cuckoo Hashing | **VALIDATED RECORD BREAKING** | RP-EVAL-020, DEC-031 (9/10 win, 27,569,862 B on 100M / 2.2056 BPC, -48,150 B win, promoted) |
 | `Q-032` | Domain G (SIMD) | `INV-038`: Reciprocal Acceleration & Loop Fusion | **VALIDATED & PROMOTED** | DEC-032 (1,382M ops/sec, 1.70x speedup, 0 mismatches, bit-exact, promoted) |
-| `Q-033` | Domain D (Preproc)| `INV-037`: Integrated Streaming XML Preprocessor | **PROTOTYPED & BENCHMARKED** | 118 MB/s enc, 971 MB/s dec with O(1) memory; cross-domain conditional mode verified |
+| `Q-033` | Domain D (Preproc)| `INV-037`: Integrated Streaming XML Preprocessor (`b"ZW"`) | **VALIDATED RECORD BREAKING** | `RP-EVAL-022`, `DEC-034`: 27,507,504 B on 100M (2.20060 BPC), -62,358 B win over 4-way, -110,508 B over H7, +30.1% decode speedup, 14.73 MiB commit, 100% bit-exact SHA-256 match |
 
 ---
 
-## 4. Immediate Next Actions
+## 4. Post-Horizon 7 Milestones & Active Status
 
-1. Execute 1 GB `enwik9` scaling milestone (`INV-035B`).
-2. Investigate 4-way set associativity and 2-choice skewed hashing (`INV-036`).
-3. Implement AVX2 vectorized dot-product and logistic squish routines (`INV-038`).
-4. Integrate dictionary-free streaming XML preprocessing (`INV-037`).
+All 5 sequential phases of the Post-Horizon 7 research programme have been executed, verified, and promoted:
+1. [x] **Phase 1: Post-H7 Independent Audit & Modular Cyclic Distance Addressing** (`INV-035A`, `RP-EVAL-019`, `DEC-030`) — 28-bit wrap defect resolved.
+2. [x] **Phase 2: 1 GB `enwik9` Scalability Milestone** (`INV-035B`, `RP-EVAL-021`, `DEC-033`) — 241,315,198 B / 1.9305 BPC / 14.77 MiB commit.
+3. [x] **Phase 3: 4-Way Set-Associative U-RCPP Retrieval** (`INV-036`, `RP-EVAL-020`, `DEC-031`) — 27,569,862 B on 100 MB (-48.1 KB win).
+4. [x] **Phase 4: Exact Reciprocal Division Table Acceleration** (`INV-038`, `DEC-032`) — 1.70x speedup, 0 mismatches.
+5. [x] **Phase 5: Streaming XML Preprocessor Integration & `b"ZW"` Format** (`INV-037`, `RP-EVAL-022`, `DEC-034`) — 27,507,504 B on 100 MB (2.20060 BPC / -62.3 KB win).
+
+### Current Benchmark Standards
+- `enwik8 1 MB`: **283,761 B (2.2701 BPC)**
+- `enwik8 5 MB`: **1,403,694 B (2.2459 BPC)**
+- `enwik8 10 MB`: **2,780,241 B (2.2242 BPC)**
+- `enwik8 25 MB`: **6,914,028 B (2.2125 BPC)**
+- `enwik8 100 MB`: **27,507,504 B (2.20060 BPC)** (-62,358 B win over 4-way baseline, -110,508 B over H7)
+- `enwik9 1 GB`: **241,315,198 B (1.93052 BPC / 4.1440x ratio)** (14.77 MiB commit, 100% bit-exact)

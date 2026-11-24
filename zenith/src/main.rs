@@ -76,6 +76,12 @@ enum Commands {
         /// Optional path to JSON MixerConfig file
         #[arg(short, long)]
         config: Option<PathBuf>,
+        /// Force enable streaming XML boilerplate preprocessing (ZW format)
+        #[arg(long, default_value_t = false)]
+        xml: bool,
+        /// Force disable streaming XML preprocessing (prevent auto-detection)
+        #[arg(long, default_value_t = false)]
+        no_xml: bool,
     },
     /// Extreme-Ratio Context Mixing decompression
     MixDecompress {
@@ -269,7 +275,7 @@ fn main() {
             }
         }
 
-        Commands::MixCompress { input, output, config } => {
+        Commands::MixCompress { input, output, config, xml, no_xml } => {
             let out_path = output.unwrap_or_else(|| {
                 let mut p = input.clone();
                 p.set_extension("zx");
@@ -279,7 +285,7 @@ fn main() {
             let file_meta = fs::metadata(&input).expect("Failed to read input metadata");
             let file_len = file_meta.len();
 
-            let mixer_cfg = if let Some(ref cfg_path) = config {
+            let mut mixer_cfg = if let Some(ref cfg_path) = config {
                 let s = fs::read_to_string(cfg_path).expect("Failed to read config JSON");
                 serde_json::from_str::<context_mixer::MixerConfig>(&s)
                     .expect("Failed to parse config JSON")
@@ -287,11 +293,33 @@ fn main() {
                 context_mixer::MixerConfig::default()
             };
 
+            // Configure XML preprocessing: explicit flag or auto-detection
+            if xml {
+                mixer_cfg.xml_preproc = true;
+            } else if no_xml {
+                mixer_cfg.xml_preproc = false;
+            } else if !mixer_cfg.xml_preproc && file_len > 1024 {
+                if let Ok(mut f) = fs::File::open(&input) {
+                    use std::io::Read;
+                    let mut sample = vec![0u8; 64 * 1024];
+                    if let Ok(n) = f.read(&mut sample) {
+                        if xml_filter::detect_xml_stream(&sample[..n]) {
+                            mixer_cfg.xml_preproc = true;
+                        }
+                    }
+                }
+            }
+
             println!("============================================================");
             println!("ZENITH CONTEXT-MIXING HYPERCOMPRESSOR: '{}'", input.display());
             println!("Target Leaderboard: Large Text Compression Benchmark (LTCB)");
             println!("Architecture: Bounded-Memory Streaming Context Mixing (W={:.1} MB)",
                 mixer_cfg.rcpp_window_size as f64 / (1024.0 * 1024.0));
+            if mixer_cfg.xml_preproc {
+                println!("Preprocessing: Streaming XML Boilerplate Compaction (b\"ZW\" format)");
+            } else {
+                println!("Preprocessing: Direct Stream (b\"ZX\" format)");
+            }
             println!("============================================================");
             println!("Input size: {:>12} bytes", file_len);
 

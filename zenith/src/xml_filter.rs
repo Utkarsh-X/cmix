@@ -184,6 +184,21 @@ pub fn detect_xml_stream(sample: &[u8]) -> bool {
     matches >= 2
 }
 
+/// Measures the exact filtered length in bytes produced by XmlFilterReader over a stream.
+pub fn count_xml_filtered_len<R: Read>(reader: R) -> io::Result<usize> {
+    let mut filter = XmlFilterReader::new(reader);
+    let mut buf = [0u8; 64 * 1024];
+    let mut total = 0;
+    loop {
+        let n = filter.read(&mut buf)?;
+        if n == 0 {
+            break;
+        }
+        total += n;
+    }
+    Ok(total)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

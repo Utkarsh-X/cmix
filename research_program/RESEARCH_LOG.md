@@ -622,3 +622,25 @@
   4. 100% Bit-Exact Lossless Round-Trip Verification:
      - Decompressed `enwik9.decomp` matched the exact original SHA-256 `159b85351e5f76e60cbe32e04c677847a9ecba3adc79addab6f4c6c7aa3744bc` (verified in 1.27 s).
 - **Deliverables**: Published `RP-EVAL-021_ENWIK9_1GB_SCALABILITY_MILESTONE.md`, `DEC-033`, `scratch/run_enwik9_milestone.py`, `scratch/enwik9_milestone_results.json`.
+
+
+---
+
+## 2026-11-24 — Entry 042: End-to-End Streaming XML Preprocessing Integration & 100 MB enwik8 Record (INV-037, DEC-034, RP-EVAL-022)
+- **Investigation**: `INV-037` (Streaming Reversible XML Boilerplate Compaction & Format Architecture)
+- **Work Performed**:
+  1. Full Engine Pipeline Integration of Streaming XML Filter:
+     - Integrated `XmlFilterReader` and `XmlFilterWriter` directly into `zenith/src/context_mixer.rs` and `zenith/src/main.rs`.
+     - Deployed self-describing archive format `b"ZW"` with 10-byte header (`b"ZW"` + `filtered_len: u32` + `orig_len: u32`), retaining 100% backward-compatibility with `b"ZX"` archives.
+     - Added dynamic cross-domain auto-detection (`detect_xml_stream(&sample)` inspecting initial 64 KB) to activate XML compaction on Wikipedia XML while safely suppressing it on binary streams (`mr`, `sao`).
+     - Added comprehensive unit tests in `zenith/src/context_mixer.rs` (`test_context_mixer_with_streaming_xml_preproc_invertible`). All 26 unit tests pass in 1.27 s.
+  2. 100 MB `enwik8` Benchmark Record:
+     - Executed full 100 MB `enwik8` benchmark with integrated streaming XML preprocessor.
+     - Compressed 100,000,000 bytes down to **27,507,504 bytes (2.20060 BPC)**, capturing a **-62,358 byte win (-0.226%)** over the 4-way associative baseline (`27,569,862 B`), a **-110,508 byte win** over Horizon 7 (`27,618,012 B`), and a **-209,193 byte win** over Horizon 6 (`27,716,697 B`).
+     - Decompression accelerated by **+30.1%** to **793.3 KB/s** (123.09 s) due to reduced range-coder byte volume and fast string block reconstruction.
+     - Peak Private Commit Memory remained flat at **14.73 MiB** during compression and **14.72 MiB** during decompression, strictly fulfilling the <= 16.50 MiB ceiling with 1.77 MiB headroom.
+     - Confirmed 100% bit-exact lossless round-trip invertibility against original SHA-256 (`2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8`).
+  3. Governance & Promotion:
+     - Formally promoted Streaming XML Preprocessing under `DEC-034`.
+     - Published Evaluation Report `RP-EVAL-022`.
+- **Deliverables**: Published `RP-EVAL-022_STREAMING_XML_PREPROCESSING.md`, `DEC-034`, `scratch/eval_100mb_xml.py`, `scratch/eval_100mb_xml_results.json`, `zenith/src/xml_filter.rs`, `zenith/src/context_mixer.rs`, `zenith/src/main.rs`.

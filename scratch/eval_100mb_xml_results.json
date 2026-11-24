@@ -1,0 +1,20 @@
+{
+  "benchmark": "enwik8_100mb",
+  "input_bytes": 100000000,
+  "preprocessor": "streaming_xml_filter_bZW",
+  "archive_bytes": 27507504,
+  "bpc": 2.20060032,
+  "baseline_4way_bytes": 27569862,
+  "net_byte_reduction": 62358,
+  "net_pct_reduction": 0.22618176326018608,
+  "encode_time_s": 121.59454035758972,
+  "encode_throughput_kb_s": 803.130220426089,
+  "encode_peak_commit_mib": 14.734375,
+  "encode_peak_rss_mib": 18.5,
+  "decode_time_s": 123.09438252449036,
+  "decode_throughput_kb_s": 793.3444889783716,
+  "decode_peak_commit_mib": 14.71875,
+  "decode_peak_rss_mib": 18.515625,
+  "sha256_match": true,
+  "sha256": "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8"
+}

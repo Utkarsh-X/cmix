@@ -1889,6 +1889,8 @@ pub struct MixerConfig {
     pub moe_delta_lr: i32,
     #[serde(default = "default_false")]
     pub moe_apm_per_regime: bool,
+    #[serde(default = "default_false")]
+    pub xml_preproc: bool,
 }
 
 impl Default for MixerConfig {
@@ -1917,6 +1919,7 @@ impl Default for MixerConfig {
             moe_base_lr: 20,
             moe_delta_lr: 20,
             moe_apm_per_regime: true,
+            xml_preproc: false,
         }
     }
 }
@@ -2307,7 +2310,7 @@ impl ContextMixingEngine {
         Ok(out)
     }
 
-    pub fn compress_stream<R: Read, W: Write>(
+    pub fn compress_stream<R: Read + std::io::Seek, W: Write>(
         reader: &mut R,
         writer: &mut W,
         total_len: Option<u64>,
@@ -2315,12 +2318,31 @@ impl ContextMixingEngine {
     ) -> io::Result<u64> {
         let total = total_len.unwrap_or(0);
 
-        // Write 6-byte ZX header
-        writer.write_all(b"ZX")?;
-        writer.write_all(&(total as u32).to_le_bytes())?;
+        let mut filter_reader;
+        let raw_reader;
+        let (header_len, in_reader): (u64, &mut dyn Read) = if config.xml_preproc {
+            let start_pos = reader.stream_position()?;
+            let filtered_len = crate::xml_filter::count_xml_filtered_len(&mut *reader)?;
+            reader.seek(std::io::SeekFrom::Start(start_pos))?;
+
+            // Write 10-byte ZW header: magic (2B) + filtered_len (4B) + total_len (4B)
+            writer.write_all(b"ZW")?;
+            writer.write_all(&(filtered_len as u32).to_le_bytes())?;
+            writer.write_all(&(total as u32).to_le_bytes())?;
+
+            filter_reader = crate::xml_filter::XmlFilterReader::new(reader);
+            (10, &mut filter_reader)
+        } else {
+            // Write 6-byte ZX header
+            writer.write_all(b"ZX")?;
+            writer.write_all(&(total as u32).to_le_bytes())?;
+
+            raw_reader = reader;
+            (6, &mut *raw_reader)
+        };
 
         if total == 0 {
-            return Ok(6);
+            return Ok(header_len);
         }
 
         let mut rc = BitRangeCoderStream::new(writer);
@@ -2351,7 +2373,7 @@ impl ContextMixingEngine {
         let mut chunk_buf = vec![0u8; 64 * 1024];
 
         loop {
-            let n = reader.read(&mut chunk_buf)?;
+            let n = in_reader.read(&mut chunk_buf)?;
             if n == 0 {
                 break;
             }
@@ -2521,7 +2543,7 @@ impl ContextMixingEngine {
         }
 
         let payload_len = rc.flush()?;
-        Ok(6 + payload_len)
+        Ok(header_len + payload_len)
     }
 
     pub fn decompress_stream<R: Read, W: Write>(
@@ -2529,15 +2551,27 @@ impl ContextMixingEngine {
         writer: &mut W,
         config: &MixerConfig,
     ) -> io::Result<u64> {
-        let mut hdr = [0u8; 6];
-        reader.read_exact(&mut hdr)?;
+        let mut magic = [0u8; 2];
+        reader.read_exact(&mut magic)?;
 
-        if &hdr[0..2] != b"ZX" {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid ZX magic"));
-        }
+        let (is_xml, decode_len, final_len) = if &magic == b"ZX" {
+            let mut len_bytes = [0u8; 4];
+            reader.read_exact(&mut len_bytes)?;
+            let orig_len = u32::from_le_bytes(len_bytes) as usize;
+            (false, orig_len, orig_len)
+        } else if &magic == b"ZW" {
+            let mut len_bytes = [0u8; 4];
+            reader.read_exact(&mut len_bytes)?;
+            let filtered_len = u32::from_le_bytes(len_bytes) as usize;
+            let mut orig_bytes = [0u8; 4];
+            reader.read_exact(&mut orig_bytes)?;
+            let orig_len = u32::from_le_bytes(orig_bytes) as usize;
+            (true, filtered_len, orig_len)
+        } else {
+            return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid ZX/ZW magic"));
+        };
 
-        let orig_len = u32::from_le_bytes([hdr[2], hdr[3], hdr[4], hdr[5]]) as usize;
-        if orig_len == 0 {
+        if decode_len == 0 {
             return Ok(0);
         }
 
@@ -2570,7 +2604,17 @@ impl ContextMixingEngine {
         let mut out_chunk = Vec::with_capacity(64 * 1024);
         let mut bytes_decompressed = 0usize;
 
-        for _ in 0..orig_len {
+        let mut xml_writer;
+        let raw_writer;
+        let out_writer: &mut dyn Write = if is_xml {
+            xml_writer = crate::xml_filter::XmlFilterWriter::new(writer);
+            &mut xml_writer
+        } else {
+            raw_writer = writer;
+            &mut *raw_writer
+        };
+
+        for _ in 0..decode_len {
             ensemble.on_byte_start(b4, b3, b2, b1);
 
             let regime = if config.moe_regimes >= 8 {
@@ -2720,7 +2764,7 @@ impl ContextMixingEngine {
 
             out_chunk.push(byte_val);
             if out_chunk.len() >= 64 * 1024 {
-                writer.write_all(&out_chunk)?;
+                out_writer.write_all(&out_chunk)?;
                 out_chunk.clear();
             }
 
@@ -2741,11 +2785,12 @@ impl ContextMixingEngine {
         }
 
         if !out_chunk.is_empty() {
-            writer.write_all(&out_chunk)?;
+            out_writer.write_all(&out_chunk)?;
         }
-        writer.flush()?;
+        out_writer.flush()?;
 
-        Ok(bytes_decompressed as u64)
+        debug_assert_eq!(bytes_decompressed, decode_len);
+        Ok(final_len as u64)
     }
 }
 
@@ -3090,5 +3135,22 @@ mod tests {
             assert_eq!(rcpp.match_len, 13 + step);
             assert_eq!(rcpp.expected_byte, pattern[13 + step]);
         }
+    }
+
+    #[test]
+    fn test_context_mixer_with_streaming_xml_preproc_invertible() {
+        let text = b"<text xml:space=\"preserve\">Lossless Compression Research</text>\n<contributor><username>Researcher</username></contributor>\n<revision><timestamp>2026-11-24T00:00:00Z</timestamp><minor /></revision>\x1fLiteral1F";
+        let mut cfg = MixerConfig::default();
+        cfg.xml_preproc = true;
+
+        let comp = ContextMixingEngine::compress_with_config(text, &cfg);
+        assert_eq!(&comp[0..2], b"ZW", "Archive must start with ZW magic when xml_preproc is enabled");
+        let decomp = ContextMixingEngine::decompress_with_config(&comp, &cfg).expect("Decompression failed");
+        assert_eq!(decomp, text, "XML preprocessed context-mixing must be 100% bit-exact invertible");
+
+        // Verify decompressing with standard default config (without explicitly setting xml_preproc)
+        let decomp_default = ContextMixingEngine::decompress_with_config(&comp, &MixerConfig::default())
+            .expect("Decompression with default config must automatically handle ZW archives");
+        assert_eq!(decomp_default, text, "Decompressor must self-detect ZW format independently of config");
     }
 }
