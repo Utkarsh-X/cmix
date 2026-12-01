@@ -1,0 +1,1206 @@
+--- /root/cmix-neif-2.0-neural-stage3/makefile	2026-11-27 16:24:48.017058369 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/makefile	2026-11-27 20:50:20.124744112 +0000
+@@ -36,6 +36,10 @@
+ CPPFLAGS_PART-THAT-IS-COLD := -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -m64 -Wall -std=c++17 -ffp-model=fast -mrecip=none -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -Wno-unknown-escape-sequence -Wno-unused-variable -Wno-unneeded-internal-declaration -Wno-unused-but-set-variable -Wno-format -Oz -fdata-sections -ffunction-sections -march=x86-64-v3 -mtune=znver2 -fno-unroll-loops -fno-pie -fmerge-all-constants -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -fno-c++-static-destructors
+ CPPFLAGS_PART-THAT-SHOULD-BE-FAST := -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -m64 -Wall -std=c++17 -ffp-model=fast -mrecip=none -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -Wno-unknown-escape-sequence -Wno-unused-variable -Wno-unneeded-internal-declaration -Wno-unused-but-set-variable -Wno-format -march=x86-64-v3 -mtune=znver2 -O3 -fdata-sections -ffunction-sections -fno-unroll-loops -fno-pie -fmerge-all-constants -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -fno-c++-static-destructors
+ DETNUM_CXXFLAGS := -O2 -m64 -std=c++17 -march=x86-64-v3 -mtune=znver2 -fno-pie -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -ffp-model=precise -ffp-contract=off -fno-math-errno -fno-builtin -fno-threadsafe-statics -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fdata-sections -ffunction-sections -fno-c++-static-destructors
++DIAG_CXXFLAGS := -O2 -m64 -std=c++17 -march=x86-64-v3 -mtune=znver2 -fno-pie -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -ffp-model=precise -ffp-contract=off -fno-math-errno -fno-threadsafe-statics -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fdata-sections -ffunction-sections -Wall -Wno-unused-variable -fno-c++-static-destructors
++DIAG_DEP := diag
++DIAG_OBJ :=
++DIAG_SRC := src/neural_diag.cpp
+ DETNUM_DEP := detnum
+ DETNUM_OBJ := detmath.o
+ DETNUM_SRC := src/detmath.cpp
+@@ -114,6 +118,10 @@
+ wordlbl: $(WORDLBL_SRC) src/word_label.h
+ 	$(CC) $(WORDLBL_CXXFLAGS) -c $(WORDLBL_SRC) -o word_label.o
+ 
++# Diagnostic collector: isolated from fast-math and off by default.
++diag: $(DIAG_SRC) src/neural_diag.h
++	$(CC) $(DIAG_CXXFLAGS) -c $(DIAG_SRC) -o neural_diag.o
++
+ # Correction model: strict FP flags, see BITL_CXXFLAGS above.
+ bitl: $(BITL_SRC) src/bit_head.h
+ 	$(CC) $(BITL_CXXFLAGS) -c $(BITL_SRC) -o bit_head.o
+@@ -148,8 +156,8 @@
+ 	$(CC) $(TF1_CXXFLAGS) $(THROW_INC) -c $(filter-out $(TF1_SRCS_OZ),$(TF1_SRCS))
+ 	$(CC) $(TF1_CXXFLAGS) $(TF1_OZ_FLAGS) $(THROW_INC) -c $(filter $(TF1_SRCS_OZ),$(TF1_SRCS))
+ 
+-cmix: fast slow cold $(RT_COMPAT_OBJ) $(DETNUM_DEP) $(B6_HINTS_DEP) $(BITL_DEP) $(TF1_DEP) $(WORDLBL_DEP) $(ADEPTHDET_DEP) $(ALLOC2_DEP) $(MXSDET_DEP) $(MXPDET_DEP)
+-	$(CC) $(LFLAGS) $(LINK_ORDER) -Wl,-Map=cmix.map bit-context.o bracket-context.o bracket.o byte-mixer.o byte-model.o combined-context.o context-hash.o context-manager.o decoder.o dictionary.o direct-hash.o direct.o encoder.o indirect-hash.o indirect.o interval-hash.o interval.o match.o grammar-match.o mixer-input.o mixer.o nonstationary.o fxcmv1.o ppmd.o predictor.o preprocessor.o r1_reorder_transform.o run-map.o runner.o sigmoid.o sparse.o sse.o $(RT_COMPAT_OBJ) $(DETNUM_OBJ) $(B6_HINTS_OBJ) $(BITL_OBJ) $(TF1_OBJ) $(WORDLBL_OBJ) $(ADEPTHDET_OBJ) $(ALLOC2_OBJ) $(MXSDET_OBJ) $(MXPDET_OBJ) $(STRIP_FLAG) -o cmix
++cmix: fast slow cold $(RT_COMPAT_OBJ) $(DETNUM_DEP) $(B6_HINTS_DEP) $(BITL_DEP) $(TF1_DEP) $(WORDLBL_DEP) $(ADEPTHDET_DEP) $(ALLOC2_DEP) $(MXSDET_DEP) $(MXPDET_DEP) $(DIAG_DEP)
++	$(CC) $(LFLAGS) $(LINK_ORDER) -Wl,-Map=cmix.map bit-context.o bracket-context.o bracket.o byte-mixer.o byte-model.o combined-context.o context-hash.o context-manager.o decoder.o dictionary.o direct-hash.o direct.o encoder.o indirect-hash.o indirect.o interval-hash.o interval.o match.o grammar-match.o mixer-input.o mixer.o nonstationary.o fxcmv1.o ppmd.o predictor.o preprocessor.o r1_reorder_transform.o run-map.o runner.o sigmoid.o sparse.o sse.o $(RT_COMPAT_OBJ) $(DETNUM_OBJ) $(B6_HINTS_OBJ) $(BITL_OBJ) $(TF1_OBJ) $(WORDLBL_OBJ) $(ADEPTHDET_OBJ) $(ALLOC2_OBJ) $(MXSDET_OBJ) $(MXPDET_OBJ) $(DIAG_OBJ) $(STRIP_FLAG) -o cmix
+ 	rm -f *.o
+ 
+ # sstrip drops the section header table and .shstrtab from the linked ELF
+@@ -169,7 +177,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl diag tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 cmix_neural_r2d cmix_neural_r3d fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -231,3 +239,28 @@
+ cmix_neural_r3: LFLAGS                            += -flto
+ cmix_neural_r3: cmix
+ 	mv cmix cmix_neural_r3
++
++# Stage-3 isolated diagnostic targets (NEURAL_DIAGNOSTICS=1).
++cmix_neural_r2d: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: DIAG_CXXFLAGS                     += -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2d: DIAG_DEP                           = diag
++cmix_neural_r2d: DIAG_OBJ                           = neural_diag.o
++cmix_neural_r2d: LFLAGS                            += -flto
++cmix_neural_r2d: cmix
++	mv cmix cmix_neural_r2d
++
++cmix_neural_r3d: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: DIAG_CXXFLAGS                     += -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r3d: DIAG_DEP                           = diag
++cmix_neural_r3d: DIAG_OBJ                           = neural_diag.o
++cmix_neural_r3d: LFLAGS                            += -flto
++cmix_neural_r3d: cmix
++	mv cmix cmix_neural_r3d
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/bit_head.cpp /root/cmix-neif-2.0-neural-stage3-diagnostics/src/bit_head.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/bit_head.cpp	2026-11-27 16:24:48.016411221 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/bit_head.cpp	2026-11-27 20:49:05.036681114 +0000
+@@ -32,6 +32,9 @@
+ #include <immintrin.h>
+ 
+ #include "bit_head_weights.h"
++#if NEURAL_DIAGNOSTICS
++#include "neural_diag.h"
++#endif
+ 
+ namespace bit_head {
+ namespace {
+@@ -490,6 +493,12 @@
+ 
+ Head g_head;
+ bool g_init_done = false;
++#if NEURAL_DIAGNOSTICS
++uint32_t g_diag_live_w = 0;
++uint32_t g_diag_zero_w = 0;
++uint32_t g_diag_nonfin_w = 0;
++uint64_t g_diag_w_hash = 14695981039346656037ULL;
++#endif
+ // The stamp tool checks that all slot blobs share one geometry and writes it
+ // here, so a blob of another form stops the build, not the run at the slot
+ // switch (error E51 would only come with slot 2, more than half way through).
+@@ -609,6 +618,12 @@
+ }
+ 
+ COLD_SIZE_ATTR __attribute__((noinline)) void Head::LoadBlob() {
++#if NEURAL_DIAGNOSTICS
++  g_diag_live_w = 0;
++  g_diag_zero_w = 0;
++  g_diag_nonfin_w = 0;
++  g_diag_w_hash = 14695981039346656037ULL;
++#endif
+   const unsigned char* e = kBlobW + kSlotOff[slot];
+   const unsigned H = kSlotH[slot];
+   const unsigned char* cm = kSlotCols[slot];
+@@ -632,7 +647,20 @@
+         const unsigned s = e[kBlobN];
+         u = (std::uint32_t)(s & 0x80) << 24 | (std::uint32_t)e[0] << 23 | (std::uint32_t)(s & 0x7f) << 16;
+         ++e;
++#if NEURAL_DIAGNOSTICS
++        ++g_diag_live_w;
++        if (((u >> 23) & 0xffu) == 0xffu) ++g_diag_nonfin_w;
++        for (int bi = 0; bi < 4; ++bi) {
++          g_diag_w_hash ^= ((u >> (8 * bi)) & 0xffu);
++          g_diag_w_hash *= 1099511628211ULL;
++        }
++#endif
+       }
++#if NEURAL_DIAGNOSTICS
++      else {
++        ++g_diag_zero_w;
++      }
++#endif
+       __builtin_memcpy(p, &u, sizeof(u));
+     }
+ }
+@@ -684,6 +712,9 @@
+     _mm256_storeu_ps(h + r, _mm256_mul_ps(vo, th));
+   }
+   delta = DotPadded(wout, h, C) + bout;
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadForward();
++#endif
+   if (tbptt && !1) {   // no window buffers without learning
+     const size_t n = sizeof(float) * (size_t)C;
+     const int o0 = nbuf * C;
+@@ -925,9 +956,39 @@
+   // Stage 3: initialize directly into Text 1 (Slot 1: 32 cells, 82 inputs).
+   s.slot = 1;
+ #endif
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadInit(s.slot);
++#endif
+   s.prev_bit = 0.5f;
+   s.hid_byte = ~0ULL;
+   s.Build();
++#if NEURAL_DIAGNOSTICS
++  {
++    neural_diag::BitHeadLifecycleInfo lc;
++    lc.slot = s.slot;
++    lc.cells = Head::cells;
++    lc.nin = Head::nin;
++    lc.active_cols = Head::nin + 1;
++    lc.inw = Head::inw;
++    lc.n1 = Head::n1;
++    lc.nparams = s.nparams;
++    lc.frozen = Head::frozen;
++    lc.prec = Head::prec;
++    lc.seq = Head::seq;
++    lc.tbptt = Head::tbptt;
++    lc.xscale = Head::xscale;
++    lc.clamp_val = Head::clamp;
++    lc.hid_proj = s.hid_proj;
++    lc.aux_n_hid = s.aux_n_hid;
++    lc.aux_n_tf = s.aux_n_tf;
++    lc.blob_tafel_n = kBlobTafelN[s.slot];
++    lc.live_weights_loaded = g_diag_live_w;
++    lc.zero_filled_weights = g_diag_zero_w;
++    lc.weights_nonfinite = g_diag_nonfin_w;
++    lc.weights_fnv1a64 = g_diag_w_hash;
++    neural_diag::RecordBitHeadBuild(lc);
++  }
++#endif
+   return true;
+ }
+ 
+@@ -984,8 +1045,12 @@
+ 
+   // Sequence reset, as in the reference head: the recurrent state is zeroed
+   // at the start of every window of seq bits (seq == 0 would mean never).
+-  if (s.seq > 0 && (s.tbptt ? (s.nbuf == 0)
+-                            : ((s.i % (unsigned long long)s.seq) == 0))) {
++  const bool win_rst = (s.seq > 0 && (s.tbptt ? (s.nbuf == 0)
++                            : ((s.i % (unsigned long long)s.seq) == 0)));
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadSlotAdjust(s.slot, n_stage1, override_active, win_rst ? 1 : 0);
++#endif
++  if (win_rst) {
+     for (int r = 0; r < s.cells; ++r) { s.h[r] = 0.0f; s.c[r] = 0.0f; }
+   }
+   // Remember the state the window starts from: the h_prev / c_prev of step 0
+@@ -1023,12 +1088,14 @@
+   x[n1 + 1] = tl;
+   x[n1 + 2] = tl * tl;
+   x[n1 + 3] = Sgn(t);
++  int diag_bp = 0;
+   {
+     // the true bit position (bits of the byte already coded)
+     int bp = (int)stage1[Head::kBposCol];
+     if (bp < 0) bp = 0;
+     if (bp > 7) bp = 7;
+     x[n1 + 4 + bp] = 1.0f;
++    diag_bp = bp;
+   }
+   // sd is the SSE/APM correction in logit space: logit(sigmoid(m1raw)) is
+   // m1raw itself, so sd = t - m1raw costs one subtraction.
+@@ -1057,6 +1124,9 @@
+           for (int cc = 0; cc < s.aux_n_hid; ++cc) acc += pr[cc] * s.aux_hid[cc];
+           s.hidC[r] = acc;
+         }
++#if NEURAL_DIAGNOSTICS
++        neural_diag::RecordHidRecompute(s.i, s.hidC, Head::nhid);
++#endif
+       }
+       for (int r = 0; r < Head::nhid; ++r) x[Head::kHid + r] = s.hidC[r];
+     } else {
+@@ -1066,10 +1136,16 @@
+     for (int r = 0; r < Head::nhid; ++r) x[Head::kHid + r] = 0.0f;
+   }
+ 
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadInputs(s.x, Head::nin + 1);
++#endif
+   s.Forward();
+ 
+   s.skip = override_active ? 1 : 0;
+   if (override_active) {
++#if NEURAL_DIAGNOSTICS
++    neural_diag::RecordBitHeadOutput(base_p, t, s.delta, 0.0f, 0.0f, base_p, 1, diag_bp);
++#endif
+     return base_p;
+   }
+ 
+@@ -1080,11 +1156,17 @@
+   unsigned int q = (unsigned int)(1.0f + 65534.0f * pnew);
+   if (q < 1) q = 1;
+   if (q > 65535) q = 65535;
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadOutput(base_p, t, s.delta, d, pnew, q, 0, diag_bp);
++#endif
+   return q;
+ }
+ 
+ __attribute__((noinline))
+ void Observe(int bit) {
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordBitHeadObserve();
++#endif
+   Head& s = g_head;
+   if (s.tbptt) {
+     if (!s.frozen) {
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/bit_head.h /root/cmix-neif-2.0-neural-stage3-diagnostics/src/bit_head.h
+--- /root/cmix-neif-2.0-neural-stage3/src/bit_head.h	2026-11-27 16:24:48.015443817 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/bit_head.h	2026-11-27 20:49:05.035827765 +0000
+@@ -118,6 +118,9 @@
+ #if NEURAL_BITLSTM && !NEURAL_HARNESS
+ #error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1"
+ #endif
++#ifndef NEURAL_DIAGNOSTICS
++#define NEURAL_DIAGNOSTICS 0
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_BITLSTM
+ // Stage 0/1/2: keep BITLSTM disabled independently of g_aux.
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/coder/decoder.cpp /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/decoder.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/coder/decoder.cpp	2026-11-25 19:16:25.040504481 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/decoder.cpp	2026-11-27 20:49:05.038306551 +0000
+@@ -1,5 +1,8 @@
+ #include "../invariants.h"
+ #include "decoder.h"
++#if NEURAL_DIAGNOSTICS
++#include "../neural_diag.h"
++#endif
+ __attribute__((cold)) Decoder::Decoder(FILE* is, Predictor* p) : is_(is), x1_(0),
+     x2_(0xffffffff), x_(0), p_(p) {
+   // Identical registration to Encoder::Encoder: same pointers, same
+@@ -30,6 +33,9 @@
+   {
+     const int forced = p_->ChrForced();
+     if (forced) {
++#if NEURAL_DIAGNOSTICS
++      neural_diag::RecordChrForced();
++#endif
+       p_->Predict();
+       const int bit = (forced > 0) ? 1 : 0;
+       p_->Perceive(bit);
+@@ -37,6 +43,10 @@
+     }
+   }
+   unsigned int p = Discretize(p_->Predict());
++#if NEURAL_DIAGNOSTICS
++  const unsigned int diag_base_p = p;
++  int diag_bitl_ran = 0;
++#endif
+   int bb_bitl = 0;
+   if (bit_head::Enabled()
+       && !bit_head::AuxOff()
+@@ -46,12 +56,17 @@
+     p = bit_head::Adjust(p, p_->bitl_stage1_, p_->bitl_n_stage1_,
+                           p_->bitl_m1raw_, p_->bitl_override_);
+     bb_bitl = p_->bitl_override_ ? 0 : 1;
++#if NEURAL_DIAGNOSTICS
++    diag_bitl_ran = 1;
++#endif
+   }
+-  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p_->SemCorrect(floor_.P32(p,
++  const uint32_t p32_floor = floor_.P32(p,
+       p_->bitl_override_,
+       p_->AdepthSkipped() ? 1 : 0,
+       bb_bitl, p_->bb_z_, p_->bitl_m1raw_, bit_head::MetaOff() ? 1 : 0,
+-      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7)));
++      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7);
++  const uint32_t p32_final = p_->SemCorrect(p32_floor);
++  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p32_final);
+   int bit = 0;
+   if (x_ <= xmid) {
+     bit = 1;
+@@ -59,6 +74,10 @@
+   } else {
+     x1_ = xmid + 1;
+   }
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordCoderDecision(diag_base_p, p, p32_floor, p32_final,
++      p_->AdepthSkipped() ? 1 : 0, p_->bitl_override_, diag_bitl_ran, bit);
++#endif
+   floor_.Update(bit);
+   p_->SemLearn(bit);
+   if (bit_head::Enabled()
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/coder/decoder.h /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/decoder.h
+--- /root/cmix-neif-2.0-neural-stage3/src/coder/decoder.h	2026-11-24 19:56:50.478783557 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/decoder.h	2026-11-27 20:49:05.037999760 +0000
+@@ -7,13 +7,21 @@
+ #include "../char_rate.h"
+ #include "../run_mode.h"
+ #include "../floor_stage.h"
++#if NEURAL_DIAGNOSTICS
++#include "../neural_diag.h"
++#endif
+ 
+ class Decoder {
+  public:
+   Decoder(FILE* is, Predictor* p);
+   int Decode();
+   int DecodeRawBit(unsigned int p = 32768);
+-  inline void ObserveKnownBit(int bit) { p_->ObserveKnownBit(bit); }
++  inline void ObserveKnownBit(int bit) {
++#if NEURAL_DIAGNOSTICS
++    neural_diag::RecordKnownBit();
++#endif
++    p_->ObserveKnownBit(bit);
++  }
+   void ObserveKnownByte(unsigned int byte);
+   inline void ObserveTfOnlyByte(unsigned int byte) {
+     p_->ObserveTfOnlyByte(byte);
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/coder/encoder.cpp /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/encoder.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/coder/encoder.cpp	2026-11-25 19:16:25.040233939 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/encoder.cpp	2026-11-27 20:49:05.037739294 +0000
+@@ -1,5 +1,8 @@
+ #include "../invariants.h"
+ #include "encoder.h"
++#if NEURAL_DIAGNOSTICS
++#include "../neural_diag.h"
++#endif
+ __attribute__((cold)) Encoder::Encoder(FILE* os, Predictor* p) : os_(os), x1_(0),
+     x2_(0xffffffff), p_(p) {
+   // Register the per-byte channel BEFORE Init(): Init() builds the
+@@ -33,11 +36,18 @@
+ 
+ void Encoder::Encode(int bit) {
+   if (p_->ChrForced()) {
++#if NEURAL_DIAGNOSTICS
++    neural_diag::RecordChrForced();
++#endif
+     p_->Predict();
+     p_->Perceive(bit);
+     return;
+   }
+   unsigned int p = Discretize(p_->Predict());
++#if NEURAL_DIAGNOSTICS
++  const unsigned int diag_base_p = p;
++  int diag_bitl_ran = 0;
++#endif
+   int bb_bitl = 0;
+   if (bit_head::Enabled()
+       && !bit_head::AuxOff()
+@@ -47,12 +57,21 @@
+     p = bit_head::Adjust(p, p_->bitl_stage1_, p_->bitl_n_stage1_,
+                           p_->bitl_m1raw_, p_->bitl_override_);
+     bb_bitl = p_->bitl_override_ ? 0 : 1;
++#if NEURAL_DIAGNOSTICS
++    diag_bitl_ran = 1;
++#endif
+   }
+-  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p_->SemCorrect(floor_.P32(p,
++  const uint32_t p32_floor = floor_.P32(p,
+       p_->bitl_override_,
+       p_->AdepthSkipped() ? 1 : 0,
+       bb_bitl, p_->bb_z_, p_->bitl_m1raw_, bit_head::MetaOff() ? 1 : 0,
+-      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7)));
++      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7);
++  const uint32_t p32_final = p_->SemCorrect(p32_floor);
++#if NEURAL_DIAGNOSTICS
++  neural_diag::RecordCoderDecision(diag_base_p, p, p32_floor, p32_final,
++      p_->AdepthSkipped() ? 1 : 0, p_->bitl_override_, diag_bitl_ran, bit);
++#endif
++  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p32_final);
+   if (bit) {
+     x2_ = xmid;
+   } else {
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/coder/encoder.h /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/encoder.h
+--- /root/cmix-neif-2.0-neural-stage3/src/coder/encoder.h	2026-11-24 19:56:50.478783557 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/coder/encoder.h	2026-11-27 20:49:05.037414645 +0000
+@@ -8,13 +8,21 @@
+ #include "../char_rate.h"
+ #include "../run_mode.h"
+ #include "../floor_stage.h"
++#if NEURAL_DIAGNOSTICS
++#include "../neural_diag.h"
++#endif
+ 
+ class Encoder {
+  public:
+   Encoder(FILE* os, Predictor* p);
+   void Encode(int bit);
+   void EncodeRawBit(int bit, unsigned int p = 32768);
+-  inline void ObserveKnownBit(int bit) { p_->ObserveKnownBit(bit); }
++  inline void ObserveKnownBit(int bit) {
++#if NEURAL_DIAGNOSTICS
++    neural_diag::RecordKnownBit();
++#endif
++    p_->ObserveKnownBit(bit);
++  }
+   void ObserveKnownByte(unsigned int byte);
+   inline void ObserveTfOnlyByte(unsigned int byte) {
+     p_->ObserveTfOnlyByte(byte);
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/neural_diag.cpp /root/cmix-neif-2.0-neural-stage3-diagnostics/src/neural_diag.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/neural_diag.cpp	1970-01-01 00:00:00.000000000 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/neural_diag.cpp	2026-11-27 20:49:04.937279991 +0000
+@@ -0,0 +1,583 @@
++#include "neural_diag.h"
++
++#include <cmath>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
++
++namespace neural_diag {
++namespace {
++
++constexpr int kActiveDims = 82;
++constexpr int kHistBins = 17;
++
++struct WelfordStat {
++  uint64_t count = 0;
++  uint64_t zero_count = 0;
++  uint64_t nonfinite_count = 0;
++  double min_val = 0.0;
++  double max_val = 0.0;
++  double mean = 0.0;
++  double m2 = 0.0;
++};
++
++static inline bool IsFiniteF32(float x) {
++  uint32_t u = 0;
++  __builtin_memcpy(&u, &x, sizeof(u));
++  return ((u >> 23) & 0xffu) != 0xffu;
++}
++
++static inline void UpdateStat(WelfordStat& s, double v, bool is_finite, bool is_zero) {
++  ++s.count;
++  if (!is_finite) {
++    ++s.nonfinite_count;
++    return;
++  }
++  if (is_zero) ++s.zero_count;
++  if (s.count - s.nonfinite_count == 1) {
++    s.min_val = v;
++    s.max_val = v;
++  } else {
++    if (v < s.min_val) s.min_val = v;
++    if (v > s.max_val) s.max_val = v;
++  }
++  const double n = (double)(s.count - s.nonfinite_count);
++  const double d1 = v - s.mean;
++  s.mean += d1 / n;
++  const double d2 = v - s.mean;
++  s.m2 += d1 * d2;
++}
++
++static inline double StatStdDev(const WelfordStat& s) {
++  const uint64_t valid = s.count - s.nonfinite_count;
++  if (valid <= 1) return 0.0;
++  const double var = s.m2 / (double)valid;
++  return (var > 0.0) ? std::sqrt(var) : 0.0;
++}
++
++static inline int DeltaHistBin(float d) {
++  if (!IsFiniteF32(d)) return -1;
++  if (d < -8.0f) return 0;
++  if (d < -4.0f) return 1;
++  if (d < -2.0f) return 2;
++  if (d < -1.0f) return 3;
++  if (d < -0.5f) return 4;
++  if (d < -0.1f) return 5;
++  if (d < -0.01f) return 6;
++  if (d < 0.0f) return 7;
++  if (d == 0.0f) return 8;
++  if (d <= 0.01f) return 9;
++  if (d <= 0.1f) return 10;
++  if (d <= 0.5f) return 11;
++  if (d <= 1.0f) return 12;
++  if (d <= 2.0f) return 13;
++  if (d <= 4.0f) return 14;
++  if (d <= 8.0f) return 15;
++  return 16;
++}
++
++static const char* kDeltaHistLabels[kHistBins] = {
++    "(-inf,-8)", "[-8,-4)", "[-4,-2)", "[-2,-1)", "[-1,-0.5)",
++    "[-0.5,-0.1)", "[-0.1,-0.01)", "[-0.01,0)", "[0,0]",
++    "(0,0.01]", "(0.01,0.1]", "(0.1,0.5]", "(0.5,1]",
++    "(1,2]", "(2,4]", "(4,8]", "(8,+inf)"
++};
++
++struct BpOutputStat {
++  WelfordStat delta_raw;
++  WelfordStat abs_delta_raw;
++  WelfordStat q_minus_basep;
++};
++
++struct DiagState {
++  char out_dir[1024] = ".";
++  char mode[32] = "unknown";
++  uint64_t expected_stream_bytes = 0;
++  uint64_t observed_stream_bytes = 0;
++  uint64_t cur_byte_pos = 0;
++
++  // Trace files
++  FILE* fp_p32 = nullptr;
++  FILE* fp_base_p16 = nullptr;
++  FILE* fp_bits = nullptr;
++  FILE* fp_byte_pos = nullptr;
++  uint64_t trace_fnv1a64 = 14695981039346656037ULL;
++
++  // Workstream A
++  uint64_t init_calls = 0;
++  uint64_t build_calls = 0;
++  uint64_t adjust_calls = 0;
++  uint64_t adjust_override_calls = 0;
++  uint64_t forward_calls = 0;
++  uint64_t observe_calls = 0;
++  uint64_t window_reset_count = 0;
++  int initial_slot_seen = 0;
++  int initial_slot = -1;
++  int last_slot = -1;
++  uint64_t slot_transitions = 0;
++  uint64_t slot0_calls = 0;
++  uint64_t slot1_calls = 0;
++  uint64_t slot2_calls = 0;
++  uint64_t slot_other_calls = 0;
++  int n_stage1_first = -1;
++  int n_stage1_min = 0;
++  int n_stage1_max = 0;
++  BitHeadLifecycleInfo lc;
++
++  // Hid projection tracking
++  uint64_t hid_recompute_count = 0;
++  uint64_t hid_recompute_misaligned_count = 0;
++  uint64_t hid_fnv1a64 = 14695981039346656037ULL;
++
++  // Workstream B
++  WelfordStat feat[kActiveDims];
++  uint64_t sem_any_nonzero = 0;
++  uint64_t sem_all4_equal_when_nonzero = 0;
++  uint64_t prev_bit_05_count = 0;
++  uint64_t prev_bit_0_count = 0;
++  uint64_t prev_bit_1_count = 0;
++  uint64_t prev_bit_other_count = 0;
++
++  // Workstream C
++  WelfordStat delta_raw;
++  WelfordStat abs_delta_raw;
++  WelfordStat pnew_stat;
++  WelfordStat q_diff_nonovr;
++  WelfordStat abs_q_diff_nonovr;
++  WelfordStat prob_diff_nonovr;
++  uint64_t delta_near_zero_1e4 = 0;
++  uint64_t delta_clamp_pos = 0;
++  uint64_t delta_clamp_neg = 0;
++  uint64_t q_sat_lo = 0;
++  uint64_t q_sat_hi = 0;
++  uint64_t delta_hist[kHistBins] = {0};
++  BpOutputStat bp_stats[8];
++
++  // Workstream D / Coder counters
++  uint64_t coder_decisions = 0;
++  uint64_t chr_forced_skipped = 0;
++  uint64_t known_bit_calls = 0;
++  uint64_t adepth_skipped_decisions = 0;
++  uint64_t bitl_branch_decisions = 0;
++  uint64_t bitl_nonovr_decisions = 0;
++  uint64_t override_decisions = 0;
++  uint64_t bitl_changed_p16 = 0;
++  uint64_t floor_changed_p32 = 0;
++  uint64_t sem_changed_p32 = 0;
++
++  // Running per-4096-byte-block hash of final p32
++  uint64_t cur_block_id = ~0ULL;
++  uint64_t cur_block_hash = 14695981039346656037ULL;
++  uint64_t cur_block_decisions = 0;
++  FILE* fp_block_hashes = nullptr;
++};
++
++DiagState* g_d = nullptr;
++
++static inline uint64_t FnvMix64(uint64_t h, uint64_t v) {
++  for (int i = 0; i < 8; ++i) {
++    h ^= (v & 0xffu);
++    h *= 1099511628211ULL;
++    v >>= 8;
++  }
++  return h;
++}
++
++static inline uint64_t FnvMix32(uint64_t h, uint32_t v) {
++  for (int i = 0; i < 4; ++i) {
++    h ^= (v & 0xffu);
++    h *= 1099511628211ULL;
++    v >>= 8;
++  }
++  return h;
++}
++
++static FILE* OpenBufOut(const char* dir, const char* name, size_t buf_sz) {
++  char path[1200];
++  std::snprintf(path, sizeof(path), "%s/%s", dir, name);
++  FILE* f = std::fopen(path, "wb");
++  if (f && buf_sz > 0) {
++    std::setvbuf(f, nullptr, _IOFBF, buf_sz);
++  }
++  return f;
++}
++
++static void FlushBlockHash() {
++  if (!g_d || g_d->cur_block_id == ~0ULL || !g_d->fp_block_hashes) return;
++  std::fprintf(g_d->fp_block_hashes, "%llu,%llu,%016llx\n",
++               (unsigned long long)g_d->cur_block_id,
++               (unsigned long long)g_d->cur_block_decisions,
++               (unsigned long long)g_d->cur_block_hash);
++  g_d->cur_block_id = ~0ULL;
++  g_d->cur_block_decisions = 0;
++  g_d->cur_block_hash = 14695981039346656037ULL;
++}
++
++}  // namespace
++
++void BeginRun(const char* mode, uint64_t stream_bytes) {
++  if (g_d) {
++    std::free(g_d);
++    g_d = nullptr;
++  }
++  g_d = (DiagState*)std::calloc(1, sizeof(DiagState));
++  if (!g_d) std::abort();
++
++  const char* env_dir = std::getenv("CMIX_DIAG_DIR");
++  if (env_dir && env_dir[0]) {
++    std::snprintf(g_d->out_dir, sizeof(g_d->out_dir), "%s", env_dir);
++  } else {
++    std::snprintf(g_d->out_dir, sizeof(g_d->out_dir), ".");
++  }
++  std::snprintf(g_d->mode, sizeof(g_d->mode), "%s", mode ? mode : "unknown");
++  g_d->expected_stream_bytes = stream_bytes;
++  g_d->trace_fnv1a64 = 14695981039346656037ULL;
++  g_d->hid_fnv1a64 = 14695981039346656037ULL;
++  g_d->initial_slot = -1;
++  g_d->last_slot = -1;
++  g_d->n_stage1_first = -1;
++  g_d->cur_block_id = ~0ULL;
++  g_d->cur_block_hash = 14695981039346656037ULL;
++
++  g_d->fp_p32 = OpenBufOut(g_d->out_dir, "diag_trace_p32.bin", 1u << 20);
++  g_d->fp_base_p16 = OpenBufOut(g_d->out_dir, "diag_trace_base_p16.bin", 1u << 20);
++  g_d->fp_bits = OpenBufOut(g_d->out_dir, "diag_trace_bits.bin", 1u << 19);
++  g_d->fp_byte_pos = OpenBufOut(g_d->out_dir, "diag_trace_byte_pos.bin", 1u << 20);
++  g_d->fp_block_hashes = OpenBufOut(g_d->out_dir, "diag_block_hashes.csv", 1u << 16);
++  if (!g_d->fp_p32 || !g_d->fp_base_p16 || !g_d->fp_bits ||
++      !g_d->fp_byte_pos || !g_d->fp_block_hashes) {
++    std::fprintf(stderr, "neural_diag: failed opening trace outputs in %s\n", g_d->out_dir);
++    std::abort();
++  }
++  std::fprintf(g_d->fp_block_hashes, "block_id,decisions,fnv1a64_p32\n");
++}
++
++void BeginStreamByte(uint64_t pos) {
++  if (!g_d) return;
++  g_d->cur_byte_pos = pos;
++  ++g_d->observed_stream_bytes;
++}
++
++void EndStreamByte() {}
++
++void RecordBitHeadInit(int initial_slot) {
++  if (!g_d) return;
++  ++g_d->init_calls;
++  if (!g_d->initial_slot_seen) {
++    g_d->initial_slot_seen = 1;
++    g_d->initial_slot = initial_slot;
++  }
++}
++
++void RecordBitHeadBuild(const BitHeadLifecycleInfo& info) {
++  if (!g_d) return;
++  ++g_d->build_calls;
++  g_d->lc = info;
++}
++
++void RecordBitHeadSlotAdjust(int slot, int n_stage1, int override_active, int window_reset) {
++  if (!g_d) return;
++  ++g_d->adjust_calls;
++  if (override_active) ++g_d->adjust_override_calls;
++  if (window_reset) ++g_d->window_reset_count;
++
++  if (g_d->last_slot == -1) {
++    g_d->last_slot = slot;
++  } else if (slot != g_d->last_slot) {
++    ++g_d->slot_transitions;
++    g_d->last_slot = slot;
++  }
++  if (slot == 0) ++g_d->slot0_calls;
++  else if (slot == 1) ++g_d->slot1_calls;
++  else if (slot == 2) ++g_d->slot2_calls;
++  else ++g_d->slot_other_calls;
++
++  if (g_d->n_stage1_first < 0) {
++    g_d->n_stage1_first = n_stage1;
++    g_d->n_stage1_min = n_stage1;
++    g_d->n_stage1_max = n_stage1;
++  } else {
++    if (n_stage1 < g_d->n_stage1_min) g_d->n_stage1_min = n_stage1;
++    if (n_stage1 > g_d->n_stage1_max) g_d->n_stage1_max = n_stage1;
++  }
++}
++
++void RecordBitHeadForward() {
++  if (!g_d) return;
++  ++g_d->forward_calls;
++}
++
++void RecordBitHeadObserve() {
++  if (!g_d) return;
++  ++g_d->observe_calls;
++}
++
++void RecordHidRecompute(uint64_t bit_idx, const float* hidC, int nhid) {
++  if (!g_d) return;
++  ++g_d->hid_recompute_count;
++  if ((bit_idx & 7ULL) != 0ULL) ++g_d->hid_recompute_misaligned_count;
++  for (int i = 0; i < nhid; ++i) {
++    uint32_t u = 0;
++    __builtin_memcpy(&u, &hidC[i], sizeof(u));
++    g_d->hid_fnv1a64 = FnvMix32(g_d->hid_fnv1a64, u);
++  }
++}
++
++void RecordBitHeadInputs(const float* x, int n_active) {
++  if (!g_d) return;
++  const int n = (n_active < kActiveDims) ? n_active : kActiveDims;
++  for (int j = 0; j < n; ++j) {
++    const float v = x[j];
++    const bool fin = IsFiniteF32(v);
++    UpdateStat(g_d->feat[j], (double)v, fin, fin && (v == 0.0f));
++  }
++  if (n >= 37) {
++    if (x[33] != 0.0f || x[34] != 0.0f || x[35] != 0.0f || x[36] != 0.0f) {
++      ++g_d->sem_any_nonzero;
++      if (x[33] == x[34] && x[34] == x[35] && x[35] == x[36]) {
++        ++g_d->sem_all4_equal_when_nonzero;
++      }
++    }
++  }
++  if (n >= 50) {
++    const float pb = x[49];
++    if (pb == 0.5f) ++g_d->prev_bit_05_count;
++    else if (pb == 0.0f) ++g_d->prev_bit_0_count;
++    else if (pb == 1.0f) ++g_d->prev_bit_1_count;
++    else ++g_d->prev_bit_other_count;
++  }
++}
++
++void RecordBitHeadOutput(unsigned int base_p, float t, float delta_raw,
++                         float delta_clamped, float pnew, unsigned int q,
++                         int override_active, int bp) {
++  (void)t;
++  (void)delta_clamped;
++  if (!g_d) return;
++  const bool d_fin = IsFiniteF32(delta_raw);
++  UpdateStat(g_d->delta_raw, (double)delta_raw, d_fin, d_fin && (delta_raw == 0.0f));
++  const double ad = d_fin ? std::fabs((double)delta_raw) : 0.0;
++  UpdateStat(g_d->abs_delta_raw, ad, d_fin, d_fin && (ad == 0.0));
++  if (d_fin) {
++    if (ad < 1.0e-4) ++g_d->delta_near_zero_1e4;
++    if (delta_raw > g_d->lc.clamp_val) ++g_d->delta_clamp_pos;
++    else if (delta_raw < -g_d->lc.clamp_val) ++g_d->delta_clamp_neg;
++    const int bin = DeltaHistBin(delta_raw);
++    if (bin >= 0 && bin < kHistBins) ++g_d->delta_hist[bin];
++  }
++  const int bpi = (bp < 0) ? 0 : ((bp > 7) ? 7 : bp);
++  UpdateStat(g_d->bp_stats[bpi].delta_raw, (double)delta_raw, d_fin, d_fin && (delta_raw == 0.0f));
++  UpdateStat(g_d->bp_stats[bpi].abs_delta_raw, ad, d_fin, d_fin && (ad == 0.0));
++
++  if (!override_active) {
++    const bool p_fin = IsFiniteF32(pnew);
++    UpdateStat(g_d->pnew_stat, (double)pnew, p_fin, p_fin && (pnew == 0.0f));
++    if (q <= 1u) ++g_d->q_sat_lo;
++    if (q >= 65535u) ++g_d->q_sat_hi;
++    const double qd = (double)q - (double)base_p;
++    UpdateStat(g_d->q_diff_nonovr, qd, true, q == base_p);
++    UpdateStat(g_d->abs_q_diff_nonovr, std::fabs(qd), true, q == base_p);
++    const double pd = (double)q / 65536.0 - (double)base_p / 65536.0;
++    UpdateStat(g_d->prob_diff_nonovr, pd, true, q == base_p);
++    UpdateStat(g_d->bp_stats[bpi].q_minus_basep, qd, true, q == base_p);
++  }
++}
++
++void RecordCoderDecision(unsigned int base_p, unsigned int p_after_bitl,
++                         uint32_t p32_floor, uint32_t p32_final,
++                         int adepth_skipped, int override_active,
++                         int bitl_ran, int coded_bit) {
++  if (!g_d) return;
++  ++g_d->coder_decisions;
++  if (adepth_skipped) ++g_d->adepth_skipped_decisions;
++  if (bitl_ran) ++g_d->bitl_branch_decisions;
++  if (bitl_ran && !override_active) ++g_d->bitl_nonovr_decisions;
++  if (override_active) ++g_d->override_decisions;
++  if (p_after_bitl != base_p) ++g_d->bitl_changed_p16;
++  if (p32_floor != ((uint32_t)p_after_bitl << 16)) ++g_d->floor_changed_p32;
++  if (p32_final != p32_floor) ++g_d->sem_changed_p32;
++
++  const uint16_t bp16 = (uint16_t)base_p;
++  const uint8_t b8 = (uint8_t)(coded_bit ? 1 : 0);
++  const uint32_t bpos32 = (uint32_t)g_d->cur_byte_pos;
++  std::fwrite(&p32_final, sizeof(p32_final), 1, g_d->fp_p32);
++  std::fwrite(&bp16, sizeof(bp16), 1, g_d->fp_base_p16);
++  std::fwrite(&b8, sizeof(b8), 1, g_d->fp_bits);
++  std::fwrite(&bpos32, sizeof(bpos32), 1, g_d->fp_byte_pos);
++
++  g_d->trace_fnv1a64 = FnvMix32(g_d->trace_fnv1a64, p32_final);
++
++  const uint64_t blk = g_d->cur_byte_pos >> 12;
++  if (blk != g_d->cur_block_id) {
++    FlushBlockHash();
++    g_d->cur_block_id = blk;
++    g_d->cur_block_decisions = 0;
++    g_d->cur_block_hash = 14695981039346656037ULL;
++  }
++  ++g_d->cur_block_decisions;
++  g_d->cur_block_hash = FnvMix32(g_d->cur_block_hash, p32_final);
++}
++
++void RecordChrForced() {
++  if (g_d) ++g_d->chr_forced_skipped;
++}
++
++void RecordKnownBit() {
++  if (g_d) ++g_d->known_bit_calls;
++}
++
++void EndRun(bool enabled, bool aux_off, bool meta_off, bool g_aux_val,
++            uint32_t gate_zone, uint64_t gate_pages) {
++  if (!g_d) return;
++  FlushBlockHash();
++  if (g_d->fp_p32) std::fclose(g_d->fp_p32);
++  if (g_d->fp_base_p16) std::fclose(g_d->fp_base_p16);
++  if (g_d->fp_bits) std::fclose(g_d->fp_bits);
++  if (g_d->fp_byte_pos) std::fclose(g_d->fp_byte_pos);
++  if (g_d->fp_block_hashes) std::fclose(g_d->fp_block_hashes);
++  g_d->fp_p32 = g_d->fp_base_p16 = g_d->fp_bits = g_d->fp_byte_pos = g_d->fp_block_hashes = nullptr;
++
++  // Write diag_features.csv
++  FILE* fcsv = OpenBufOut(g_d->out_dir, "diag_features.csv", 0);
++  if (fcsv) {
++    std::fprintf(fcsv, "feature_index,count,min,max,mean,stddev,zero_count,nonfinite_count\n");
++    for (int j = 0; j < kActiveDims; ++j) {
++      const WelfordStat& s = g_d->feat[j];
++      std::fprintf(fcsv, "%d,%llu,%.9g,%.9g,%.9g,%.9g,%llu,%llu\n",
++                   j, (unsigned long long)s.count, s.min_val, s.max_val,
++                   s.mean, StatStdDev(s), (unsigned long long)s.zero_count,
++                   (unsigned long long)s.nonfinite_count);
++    }
++    std::fclose(fcsv);
++  }
++
++  // Write diag_summary.json
++  FILE* fjs = OpenBufOut(g_d->out_dir, "diag_summary.json", 0);
++  if (fjs) {
++    std::fprintf(fjs, "{\n");
++    std::fprintf(fjs, "  \"mode\": \"%s\",\n", g_d->mode);
++    std::fprintf(fjs, "  \"expected_stream_bytes\": %llu,\n", (unsigned long long)g_d->expected_stream_bytes);
++    std::fprintf(fjs, "  \"observed_stream_bytes\": %llu,\n", (unsigned long long)g_d->observed_stream_bytes);
++    std::fprintf(fjs, "  \"flags\": {\n");
++    std::fprintf(fjs, "    \"enabled\": %s,\n", enabled ? "true" : "false");
++    std::fprintf(fjs, "    \"aux_off\": %s,\n", aux_off ? "true" : "false");
++    std::fprintf(fjs, "    \"meta_off\": %s,\n", meta_off ? "true" : "false");
++    std::fprintf(fjs, "    \"vocab_frozen_g_aux\": %s,\n", g_aux_val ? "true" : "false");
++    std::fprintf(fjs, "    \"gate_zone\": %u,\n", gate_zone);
++    std::fprintf(fjs, "    \"gate_pages\": %llu\n", (unsigned long long)gate_pages);
++    std::fprintf(fjs, "  },\n");
++    std::fprintf(fjs, "  \"lifecycle\": {\n");
++    std::fprintf(fjs, "    \"init_calls\": %llu,\n", (unsigned long long)g_d->init_calls);
++    std::fprintf(fjs, "    \"build_calls\": %llu,\n", (unsigned long long)g_d->build_calls);
++    std::fprintf(fjs, "    \"adjust_calls\": %llu,\n", (unsigned long long)g_d->adjust_calls);
++    std::fprintf(fjs, "    \"adjust_override_calls\": %llu,\n", (unsigned long long)g_d->adjust_override_calls);
++    std::fprintf(fjs, "    \"forward_calls\": %llu,\n", (unsigned long long)g_d->forward_calls);
++    std::fprintf(fjs, "    \"observe_calls\": %llu,\n", (unsigned long long)g_d->observe_calls);
++    std::fprintf(fjs, "    \"window_reset_count\": %llu,\n", (unsigned long long)g_d->window_reset_count);
++    std::fprintf(fjs, "    \"initial_slot\": %d,\n", g_d->initial_slot);
++    std::fprintf(fjs, "    \"final_slot\": %d,\n", g_d->last_slot);
++    std::fprintf(fjs, "    \"slot_transitions\": %llu,\n", (unsigned long long)g_d->slot_transitions);
++    std::fprintf(fjs, "    \"slot0_calls\": %llu,\n", (unsigned long long)g_d->slot0_calls);
++    std::fprintf(fjs, "    \"slot1_calls\": %llu,\n", (unsigned long long)g_d->slot1_calls);
++    std::fprintf(fjs, "    \"slot2_calls\": %llu,\n", (unsigned long long)g_d->slot2_calls);
++    std::fprintf(fjs, "    \"slot_other_calls\": %llu,\n", (unsigned long long)g_d->slot_other_calls);
++    std::fprintf(fjs, "    \"n_stage1_first\": %d,\n", g_d->n_stage1_first);
++    std::fprintf(fjs, "    \"n_stage1_min\": %d,\n", g_d->n_stage1_min);
++    std::fprintf(fjs, "    \"n_stage1_max\": %d,\n", g_d->n_stage1_max);
++    std::fprintf(fjs, "    \"cells\": %d,\n", g_d->lc.cells);
++    std::fprintf(fjs, "    \"nin\": %d,\n", g_d->lc.nin);
++    std::fprintf(fjs, "    \"active_cols\": %d,\n", g_d->lc.active_cols);
++    std::fprintf(fjs, "    \"inw\": %d,\n", g_d->lc.inw);
++    std::fprintf(fjs, "    \"n1\": %d,\n", g_d->lc.n1);
++    std::fprintf(fjs, "    \"nparams\": %d,\n", g_d->lc.nparams);
++    std::fprintf(fjs, "    \"frozen\": %d,\n", g_d->lc.frozen);
++    std::fprintf(fjs, "    \"prec\": %d,\n", g_d->lc.prec);
++    std::fprintf(fjs, "    \"seq\": %d,\n", g_d->lc.seq);
++    std::fprintf(fjs, "    \"tbptt\": %d,\n", g_d->lc.tbptt);
++    std::fprintf(fjs, "    \"xscale\": %d,\n", g_d->lc.xscale);
++    std::fprintf(fjs, "    \"clamp\": %.6g,\n", g_d->lc.clamp_val);
++    std::fprintf(fjs, "    \"hid_proj\": %d,\n", g_d->lc.hid_proj);
++    std::fprintf(fjs, "    \"aux_n_hid\": %d,\n", g_d->lc.aux_n_hid);
++    std::fprintf(fjs, "    \"aux_n_tf\": %d,\n", g_d->lc.aux_n_tf);
++    std::fprintf(fjs, "    \"blob_tafel_n\": %u,\n", g_d->lc.blob_tafel_n);
++    std::fprintf(fjs, "    \"live_weights_loaded\": %u,\n", g_d->lc.live_weights_loaded);
++    std::fprintf(fjs, "    \"zero_filled_weights\": %u,\n", g_d->lc.zero_filled_weights);
++    std::fprintf(fjs, "    \"weights_nonfinite\": %u,\n", g_d->lc.weights_nonfinite);
++    std::fprintf(fjs, "    \"weights_fnv1a64\": \"%016llx\",\n", (unsigned long long)g_d->lc.weights_fnv1a64);
++    std::fprintf(fjs, "    \"hid_recompute_count\": %llu,\n", (unsigned long long)g_d->hid_recompute_count);
++    std::fprintf(fjs, "    \"hid_recompute_misaligned_count\": %llu,\n", (unsigned long long)g_d->hid_recompute_misaligned_count);
++    std::fprintf(fjs, "    \"hid_fnv1a64\": \"%016llx\"\n", (unsigned long long)g_d->hid_fnv1a64);
++    std::fprintf(fjs, "  },\n");
++    std::fprintf(fjs, "  \"features_special\": {\n");
++    std::fprintf(fjs, "    \"semcache_any_nonzero\": %llu,\n", (unsigned long long)g_d->sem_any_nonzero);
++    std::fprintf(fjs, "    \"semcache_all4_equal_when_nonzero\": %llu,\n", (unsigned long long)g_d->sem_all4_equal_when_nonzero);
++    std::fprintf(fjs, "    \"prev_bit_05_count\": %llu,\n", (unsigned long long)g_d->prev_bit_05_count);
++    std::fprintf(fjs, "    \"prev_bit_0_count\": %llu,\n", (unsigned long long)g_d->prev_bit_0_count);
++    std::fprintf(fjs, "    \"prev_bit_1_count\": %llu,\n", (unsigned long long)g_d->prev_bit_1_count);
++    std::fprintf(fjs, "    \"prev_bit_other_count\": %llu\n", (unsigned long long)g_d->prev_bit_other_count);
++    std::fprintf(fjs, "  },\n");
++    std::fprintf(fjs, "  \"bitlstm_output\": {\n");
++    std::fprintf(fjs, "    \"delta_count\": %llu,\n", (unsigned long long)g_d->delta_raw.count);
++    std::fprintf(fjs, "    \"delta_min\": %.9g,\n", g_d->delta_raw.min_val);
++    std::fprintf(fjs, "    \"delta_max\": %.9g,\n", g_d->delta_raw.max_val);
++    std::fprintf(fjs, "    \"delta_mean\": %.9g,\n", g_d->delta_raw.mean);
++    std::fprintf(fjs, "    \"delta_std\": %.9g,\n", StatStdDev(g_d->delta_raw));
++    std::fprintf(fjs, "    \"abs_delta_mean\": %.9g,\n", g_d->abs_delta_raw.mean);
++    std::fprintf(fjs, "    \"abs_delta_std\": %.9g,\n", StatStdDev(g_d->abs_delta_raw));
++    std::fprintf(fjs, "    \"delta_zero_count\": %llu,\n", (unsigned long long)g_d->delta_raw.zero_count);
++    std::fprintf(fjs, "    \"delta_near_zero_1e4\": %llu,\n", (unsigned long long)g_d->delta_near_zero_1e4);
++    std::fprintf(fjs, "    \"delta_nonfinite\": %llu,\n", (unsigned long long)g_d->delta_raw.nonfinite_count);
++    std::fprintf(fjs, "    \"delta_clamp_pos\": %llu,\n", (unsigned long long)g_d->delta_clamp_pos);
++    std::fprintf(fjs, "    \"delta_clamp_neg\": %llu,\n", (unsigned long long)g_d->delta_clamp_neg);
++    std::fprintf(fjs, "    \"pnew_min\": %.9g,\n", g_d->pnew_stat.min_val);
++    std::fprintf(fjs, "    \"pnew_max\": %.9g,\n", g_d->pnew_stat.max_val);
++    std::fprintf(fjs, "    \"pnew_mean\": %.9g,\n", g_d->pnew_stat.mean);
++    std::fprintf(fjs, "    \"pnew_std\": %.9g,\n", StatStdDev(g_d->pnew_stat));
++    std::fprintf(fjs, "    \"pnew_nonfinite\": %llu,\n", (unsigned long long)g_d->pnew_stat.nonfinite_count);
++    std::fprintf(fjs, "    \"q_sat_lo\": %llu,\n", (unsigned long long)g_d->q_sat_lo);
++    std::fprintf(fjs, "    \"q_sat_hi\": %llu,\n", (unsigned long long)g_d->q_sat_hi);
++    std::fprintf(fjs, "    \"q_diff_mean\": %.9g,\n", g_d->q_diff_nonovr.mean);
++    std::fprintf(fjs, "    \"q_diff_std\": %.9g,\n", StatStdDev(g_d->q_diff_nonovr));
++    std::fprintf(fjs, "    \"abs_q_diff_mean\": %.9g,\n", g_d->abs_q_diff_nonovr.mean);
++    std::fprintf(fjs, "    \"prob_diff_mean\": %.9g,\n", g_d->prob_diff_nonovr.mean);
++    std::fprintf(fjs, "    \"prob_diff_std\": %.9g,\n", StatStdDev(g_d->prob_diff_nonovr));
++    std::fprintf(fjs, "    \"delta_histogram\": {\n");
++    for (int i = 0; i < kHistBins; ++i) {
++      std::fprintf(fjs, "      \"%s\": %llu%s\n", kDeltaHistLabels[i],
++                   (unsigned long long)g_d->delta_hist[i],
++                   (i + 1 < kHistBins) ? "," : "");
++    }
++    std::fprintf(fjs, "    },\n");
++    std::fprintf(fjs, "    \"by_bit_pos\": {\n");
++    for (int bp = 0; bp < 8; ++bp) {
++      const BpOutputStat& b = g_d->bp_stats[bp];
++      std::fprintf(fjs,
++                   "      \"%d\": {\"count\": %llu, \"delta_mean\": %.9g, \"delta_std\": %.9g, \"abs_delta_mean\": %.9g, \"q_diff_mean\": %.9g}%s\n",
++                   bp, (unsigned long long)b.delta_raw.count, b.delta_raw.mean,
++                   StatStdDev(b.delta_raw), b.abs_delta_raw.mean,
++                   b.q_minus_basep.mean, (bp < 7) ? "," : "");
++    }
++    std::fprintf(fjs, "    }\n");
++    std::fprintf(fjs, "  },\n");
++    std::fprintf(fjs, "  \"coder_decisions\": {\n");
++    std::fprintf(fjs, "    \"total\": %llu,\n", (unsigned long long)g_d->coder_decisions);
++    std::fprintf(fjs, "    \"chr_forced_skipped\": %llu,\n", (unsigned long long)g_d->chr_forced_skipped);
++    std::fprintf(fjs, "    \"known_bit_calls\": %llu,\n", (unsigned long long)g_d->known_bit_calls);
++    std::fprintf(fjs, "    \"adepth_skipped_decisions\": %llu,\n", (unsigned long long)g_d->adepth_skipped_decisions);
++    std::fprintf(fjs, "    \"bitl_branch_decisions\": %llu,\n", (unsigned long long)g_d->bitl_branch_decisions);
++    std::fprintf(fjs, "    \"bitl_nonovr_decisions\": %llu,\n", (unsigned long long)g_d->bitl_nonovr_decisions);
++    std::fprintf(fjs, "    \"override_decisions\": %llu,\n", (unsigned long long)g_d->override_decisions);
++    std::fprintf(fjs, "    \"bitl_changed_p16\": %llu,\n", (unsigned long long)g_d->bitl_changed_p16);
++    std::fprintf(fjs, "    \"floor_changed_p32\": %llu,\n", (unsigned long long)g_d->floor_changed_p32);
++    std::fprintf(fjs, "    \"sem_changed_p32\": %llu,\n", (unsigned long long)g_d->sem_changed_p32);
++    std::fprintf(fjs, "    \"trace_p32_fnv1a64\": \"%016llx\"\n", (unsigned long long)g_d->trace_fnv1a64);
++    std::fprintf(fjs, "  }\n");
++    std::fprintf(fjs, "}\n");
++    std::fclose(fjs);
++  }
++
++  std::free(g_d);
++  g_d = nullptr;
++}
++
++}  // namespace neural_diag
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/neural_diag.h /root/cmix-neif-2.0-neural-stage3-diagnostics/src/neural_diag.h
+--- /root/cmix-neif-2.0-neural-stage3/src/neural_diag.h	1970-01-01 00:00:00.000000000 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/neural_diag.h	2026-11-27 20:49:04.919034752 +0000
+@@ -0,0 +1,66 @@
++#ifndef NEURAL_DIAG_H_
++#define NEURAL_DIAG_H_
++
++#include <cstdint>
++
++namespace neural_diag {
++
++struct BitHeadLifecycleInfo {
++  int slot = 0;
++  int cells = 0;
++  int nin = 0;
++  int active_cols = 0;
++  int inw = 0;
++  int n1 = 0;
++  int nparams = 0;
++  int frozen = 0;
++  int prec = 0;
++  int seq = 0;
++  int tbptt = 0;
++  int xscale = 0;
++  float clamp_val = 0.0f;
++  int hid_proj = 0;
++  int aux_n_hid = 0;
++  int aux_n_tf = 0;
++  uint32_t blob_tafel_n = 0;
++  uint32_t live_weights_loaded = 0;
++  uint32_t zero_filled_weights = 0;
++  uint32_t weights_nonfinite = 0;
++  uint64_t weights_fnv1a64 = 0;
++};
++
++void BeginRun(const char* mode, uint64_t stream_bytes);
++void EndRun(bool enabled, bool aux_off, bool meta_off, bool g_aux_val,
++            uint32_t gate_zone, uint64_t gate_pages);
++
++void BeginStreamByte(uint64_t pos);
++void EndStreamByte();
++
++// Workstream A: Lifecycle & flags
++void RecordBitHeadInit(int initial_slot);
++void RecordBitHeadBuild(const BitHeadLifecycleInfo& info);
++void RecordBitHeadSlotAdjust(int slot, int n_stage1, int override_active, int window_reset);
++void RecordBitHeadForward();
++void RecordBitHeadObserve();
++void RecordHidRecompute(uint64_t bit_idx, const float* hidC, int nhid);
++
++// Workstream B: 82 active input dimensions immediately before Forward()
++void RecordBitHeadInputs(const float* x, int n_active);
++
++// Workstream C: BITLSTM raw delta, post-clamp/sigmoid, q, and bit position
++void RecordBitHeadOutput(unsigned int base_p, float t, float delta_raw,
++                         float delta_clamped, float pnew, unsigned int q,
++                         int override_active, int bp);
++
++// Workstream D: Final coder-facing decision (right before floor_stage::Mid)
++void RecordCoderDecision(unsigned int base_p, unsigned int p_after_bitl,
++                         uint32_t p32_floor, uint32_t p32_final,
++                         int adepth_skipped, int override_active,
++                         int bitl_ran, int coded_bit);
++
++void RecordChrForced();
++void RecordKnownBit();
++
++}  // namespace neural_diag
++
++#endif  // NEURAL_DIAG_H_
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/runner.cpp /root/cmix-neif-2.0-neural-stage3-diagnostics/src/runner.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/runner.cpp	2026-11-25 21:18:04.628269924 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/runner.cpp	2026-11-27 20:49:05.038934306 +0000
+@@ -166,6 +166,9 @@
+ #include "console_progress.h"
+ 
+ #include "selfx_clean.h"
++#if NEURAL_DIAGNOSTICS
++#include "neural_diag.h"
++#endif
+ 
+ void WriteHeaderVocfix(unsigned long long length, bool dictionary_used,
+     FILE* os) {
+@@ -596,6 +599,9 @@
+ 
+ void Compress(unsigned long long input_bytes, FILE* is,
+     FILE* os, unsigned long long* output_bytes, Predictor* p) {
++#if NEURAL_DIAGNOSTICS
++  neural_diag::BeginRun("compress", input_bytes);
++#endif
+   Encoder e(os, p);
+ 
+   unsigned long long percent =
+@@ -613,6 +619,9 @@
+     const size_t got = fread(buffer, 1, chunk, is);
+     if (got == 0) break;
+     for (size_t i = 0; i < got; ++i) {
++#if NEURAL_DIAGNOSTICS
++      neural_diag::BeginStreamByte(pos);
++#endif
+       unsigned char c = static_cast<unsigned char>(buffer[i]);
+       p->SemByteStart(sem_pb);
+       sem_pb = c;
+@@ -646,6 +655,9 @@
+       }
+       }
+       AfterStreamByte(p, c);   // the readers of the stream, mirrored in Decompress()
++#if NEURAL_DIAGNOSTICS
++      neural_diag::EndStreamByte();
++#endif
+       if (--prog_left == 0) {
+         prog_left = percent;
+         double frac = 100.0 * pos / input_bytes;
+@@ -657,6 +669,10 @@
+     }
+   }
+   e.Flush();
++#if NEURAL_DIAGNOSTICS
++  neural_diag::EndRun(bit_head::Enabled(), bit_head::AuxOff(), bit_head::MetaOff(),
++                      vocab_frozen::g_aux, tf_gate::ctx.zone, tf_gate::ctx.pages);
++#endif
+   run_mode::gram.Report("compress");
+   if (!MetablockInert()) {
+     metablock::mk.Report("compress");
+@@ -682,12 +698,18 @@
+ 
+ void Decompress(unsigned long long output_length, FILE* is,
+                 FILE* os, Predictor* p) {
++#if NEURAL_DIAGNOSTICS
++  neural_diag::BeginRun("decompress", output_length);
++#endif
+   Decoder d(is, p);
+   unsigned long long percent = 1 + (output_length / 10000);
+   unsigned long long prog_left = 1;
+   ClearOutput();
+   int sem_pb = 0;   // the previous stream byte (0 before the first)
+   for(unsigned long long pos = 0; pos < output_length; ++pos) {
++#if NEURAL_DIAGNOSTICS
++    neural_diag::BeginStreamByte(pos);
++#endif
+     int byte = 1;
+     p->SemByteStart(sem_pb);
+     const int zw = p->Tf1ZwangByte();
+@@ -722,6 +744,9 @@
+     putc(byte, os);
+     sem_pb = byte & 255;   // the stream byte for the next SemByteStart, as in Compress()
+     AfterStreamByte(p, (unsigned char)(byte & 255));   // as in Compress()
++#if NEURAL_DIAGNOSTICS
++    neural_diag::EndStreamByte();
++#endif
+     if (--prog_left == 0) {
+       prog_left = percent;
+       double frac = 100.0 * pos / output_length;
+@@ -729,6 +754,10 @@
+       console_progress::Tick(pos, output_length);
+     }
+   }
++#if NEURAL_DIAGNOSTICS
++  neural_diag::EndRun(bit_head::Enabled(), bit_head::AuxOff(), bit_head::MetaOff(),
++                      vocab_frozen::g_aux, tf_gate::ctx.zone, tf_gate::ctx.pages);
++#endif
+   run_mode::gram.Report("decompress");
+   if (!MetablockInert()) {
+     metablock::mk.Report("decompress");
+diff -ruN /root/cmix-neif-2.0-neural-stage3/src/transformer.h /root/cmix-neif-2.0-neural-stage3-diagnostics/src/transformer.h
+--- /root/cmix-neif-2.0-neural-stage3/src/transformer.h	2026-11-27 16:24:48.013839243 +0000
++++ /root/cmix-neif-2.0-neural-stage3-diagnostics/src/transformer.h	2026-11-27 20:49:05.034858587 +0000
+@@ -179,6 +179,9 @@
+ #if NEURAL_BITLSTM && (!NEURAL_HARNESS || !NEURAL_TF1_ONLY || !NEURAL_FASTWEIGHTS)
+ #error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1, NEURAL_TF1_ONLY=1, and NEURAL_FASTWEIGHTS=1"
+ #endif
++#ifndef NEURAL_DIAGNOSTICS
++#define NEURAL_DIAGNOSTICS 0
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off

@@ -1,0 +1,657 @@
+run_id,fixture,config,operation,feature_index,feature_name,observation_count,min,max,mean,stddev,zero_count,nonfinite_count
+100kb_r2d_comp,100KB,R2D,compression,0,stage1[1] mixer_0[1] (mx10),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,1,stage1[2] mixer_0[2] (recent_bytes[2]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,2,stage1[3] mixer_0[3] (line_break),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,3,stage1[4] mixer_0[4] (longest_match),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,4,stage1[5] mixer_0[5] (mx19cxt),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,5,stage1[6] mixer_0[6] (auxiliary_context),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,6,stage1[7] mixer_0[7] (mx18),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,7,stage1[8] mixer_0[8] (mx7),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,8,stage1[9] mixer_0[9] (wordscxt),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,9,stage1[10] mixer_0[10] (b2streamcxt),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,10,stage1[11] mixer_0[11] (mx5),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,11,stage1[12] mixer_0[12] (mx6),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,12,stage1[13] mixer_0[13] (b3streamcxt),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,13,stage1[14] mixer_0[14] (mx8),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,14,stage1[15] mixer_0[15] (mx17),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,15,stage1[16] mixer_0[16] (mx16),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,16,stage1[17] mixer_0[17] (mx14),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,17,stage1[18] mixer_0[18] (mx15),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,18,stage1[19] mixer_0[19] (lx1_agree),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,19,stage1[20] aux_fxcm_input,0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,20,stage1[21] tf1_slot_output (stretched),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,22,stage1[24] tf_path.ps_0 (fav in interval),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,23,stage1[25] tf_path.ps_1 (rank<=2),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,24,stage1[26] tf_path.ps_2 (rank==3),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,25,stage1[27] tf_path.ps_3 (rank<=5),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,26,stage1[28] tf_path.ps_4 (rank<=10),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,27,stage1[29] tf_path.ps_5 (rank>10),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,28,stage1[30] tf_path.conf_0 (<0.5),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,29,stage1[31] tf_path.conf_1 (<0.9),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,30,stage1[32] tf_path.conf_2 (<0.99),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,31,stage1[33] tf_path.conf_3 (>=0.99),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,32,stage1[34] tf_path.d (bipolar),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,33,stage1[35] SemAppend[0] (sem.rx),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,34,stage1[36] SemAppend[1] (sem.rc),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,35,stage1[37] SemAppend[2] (sem.b_smax),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,36,stage1[38] SemAppend[3] (sem.agr),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,37,m1raw (end_z_),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,38,t / 12.203 (base_p logit scaled),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,39,(t / 12.203)^2,0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,40,Sgn(t),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,41,bpos_onehot[0],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,42,bpos_onehot[1],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,43,bpos_onehot[2],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,44,bpos_onehot[3],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,45,bpos_onehot[4],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,46,bpos_onehot[5],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,47,bpos_onehot[6],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,48,bpos_onehot[7],0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,49,kPrev (prev_bit),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,50,kHid[0] (hidC[0]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,51,kHid[1] (hidC[1]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,52,kHid[2] (hidC[2]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,53,kHid[3] (hidC[3]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,54,kHid[4] (hidC[4]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,55,kHid[5] (hidC[5]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,56,kHid[6] (hidC[6]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,57,kHid[7] (hidC[7]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,58,kHid[8] (hidC[8]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,59,kHid[9] (hidC[9]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,60,kHid[10] (hidC[10]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,61,kHid[11] (hidC[11]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,62,kHid[12] (hidC[12]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,63,kHid[13] (hidC[13]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,64,kHid[14] (hidC[14]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,65,kHid[15] (hidC[15]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,66,kHid[16] (hidC[16]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,67,kHid[17] (hidC[17]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,68,kHid[18] (hidC[18]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,69,kHid[19] (hidC[19]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,70,kHid[20] (hidC[20]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,71,kHid[21] (hidC[21]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,72,kHid[22] (hidC[22]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,73,kHid[23] (hidC[23]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,74,kHid[24] (hidC[24]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,75,kHid[25] (hidC[25]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,76,kHid[26] (hidC[26]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,77,kHid[27] (hidC[27]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,78,kHid[28] (hidC[28]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,79,kHid[29] (hidC[29]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,80,kHid[30] (hidC[30]),0,0,0,0,0,0,0
+100kb_r2d_comp,100KB,R2D,compression,81,kHid[31] (hidC[31]),0,0,0,0,0,0,0
+100kb_r3d_comp,100KB,R3D,compression,0,stage1[1] mixer_0[1] (mx10),268248,-0.593915761,0.861368418,0.000215224747,0.03492321,9380,0
+100kb_r3d_comp,100KB,R3D,compression,1,stage1[2] mixer_0[2] (recent_bytes[2]),268248,-2.47281671,2.86415863,0.0184495003,0.286436765,196,0
+100kb_r3d_comp,100KB,R3D,compression,2,stage1[3] mixer_0[3] (line_break),268248,-2.36985803,2.85520792,0.0239031164,0.33399414,100,0
+100kb_r3d_comp,100KB,R3D,compression,3,stage1[4] mixer_0[4] (longest_match),268248,-5.43784475,5.10023451,0.00269434395,0.470253538,8,0
+100kb_r3d_comp,100KB,R3D,compression,4,stage1[5] mixer_0[5] (mx19cxt),268248,-1.6056788,1.49263299,-0.000512560016,0.111196842,5107,0
+100kb_r3d_comp,100KB,R3D,compression,5,stage1[6] mixer_0[6] (auxiliary_context),268248,-0.679756701,1.79779327,0.0416166344,0.152752988,15,0
+100kb_r3d_comp,100KB,R3D,compression,6,stage1[7] mixer_0[7] (mx18),268248,-3.6458962,2.99821067,0.0133031541,0.392462794,65,0
+100kb_r3d_comp,100KB,R3D,compression,7,stage1[8] mixer_0[8] (mx7),268248,-3.45546174,3.6195569,0.0294777461,0.426513999,177,0
+100kb_r3d_comp,100KB,R3D,compression,8,stage1[9] mixer_0[9] (wordscxt),268248,-8.26853085,9.10627174,0.00326179263,0.272701641,10001,0
+100kb_r3d_comp,100KB,R3D,compression,9,stage1[10] mixer_0[10] (b2streamcxt),268248,-1.43888938,1.23647821,-0.00400033035,0.137149252,758,0
+100kb_r3d_comp,100KB,R3D,compression,10,stage1[11] mixer_0[11] (mx5),268248,-0.727621257,0.739592552,-0.00138160873,0.0572261309,5770,0
+100kb_r3d_comp,100KB,R3D,compression,11,stage1[12] mixer_0[12] (mx6),268248,-5.25199795,5.57560301,0.00673035657,0.360184518,8504,0
+100kb_r3d_comp,100KB,R3D,compression,12,stage1[13] mixer_0[13] (b3streamcxt),268248,-2.52799153,2.76396132,0.00137984534,0.26332407,359,0
+100kb_r3d_comp,100KB,R3D,compression,13,stage1[14] mixer_0[14] (mx8),268248,-0.768092334,0.698918343,-0.00174170786,0.0690674957,4794,0
+100kb_r3d_comp,100KB,R3D,compression,14,stage1[15] mixer_0[15] (mx17),268248,-12.2060776,12.204711,-0.0234925937,0.750190299,5092,0
+100kb_r3d_comp,100KB,R3D,compression,15,stage1[16] mixer_0[16] (mx16),268248,-7.19598103,6.42402172,0.00104671777,0.346480275,10001,0
+100kb_r3d_comp,100KB,R3D,compression,16,stage1[17] mixer_0[17] (mx14),268248,-12.2060776,12.204711,-0.00444850246,0.838861663,5079,0
+100kb_r3d_comp,100KB,R3D,compression,17,stage1[18] mixer_0[18] (mx15),268248,-4.37661123,4.48753834,-0.00282152337,0.346870354,4982,0
+100kb_r3d_comp,100KB,R3D,compression,18,stage1[19] mixer_0[19] (lx1_agree),268248,-7.5737586,8.21957397,-0.00908397593,0.669656717,1759,0
+100kb_r3d_comp,100KB,R3D,compression,19,stage1[20] aux_fxcm_input,268248,-9.16145515,9.26143551,-0.232532547,2.6904654,0,0
+100kb_r3d_comp,100KB,R3D,compression,20,stage1[21] tf1_slot_output (stretched),268248,-12.2060776,12.204711,-0.335491755,4.13017755,12,0
+100kb_r3d_comp,100KB,R3D,compression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),268248,-12.2060776,12.204711,-0.286369286,4.14660238,9,0
+100kb_r3d_comp,100KB,R3D,compression,22,stage1[24] tf_path.ps_0 (fav in interval),268248,0,1,0.713526289,0.452113397,76846,0
+100kb_r3d_comp,100KB,R3D,compression,23,stage1[25] tf_path.ps_1 (rank<=2),268248,0,1,0.103363306,0.304432805,240521,0
+100kb_r3d_comp,100KB,R3D,compression,24,stage1[26] tf_path.ps_2 (rank==3),268248,0,1,0.04799663,0.213759102,255373,0
+100kb_r3d_comp,100KB,R3D,compression,25,stage1[27] tf_path.ps_3 (rank<=5),268248,0,1,0.0467962482,0.211202177,255695,0
+100kb_r3d_comp,100KB,R3D,compression,26,stage1[28] tf_path.ps_4 (rank<=10),268248,0,1,0.0438400286,0.204739055,256488,0
+100kb_r3d_comp,100KB,R3D,compression,27,stage1[29] tf_path.ps_5 (rank>10),268248,0,1,0.0444514032,0.206095793,256324,0
+100kb_r3d_comp,100KB,R3D,compression,28,stage1[30] tf_path.conf_0 (<0.5),268248,0,1,0.5550759,0.496957388,119350,0
+100kb_r3d_comp,100KB,R3D,compression,29,stage1[31] tf_path.conf_1 (<0.9),268248,0,1,0.267647848,0.442732964,196452,0
+100kb_r3d_comp,100KB,R3D,compression,30,stage1[32] tf_path.conf_2 (<0.99),268248,0,1,0.125775402,0.331596065,234509,0
+100kb_r3d_comp,100KB,R3D,compression,31,stage1[33] tf_path.conf_3 (>=0.99),268248,0,1,0.0514747547,0.220964034,254440,0
+100kb_r3d_comp,100KB,R3D,compression,32,stage1[34] tf_path.d (bipolar),268248,-1,1,-0.0765522949,0.997052482,7,0
+100kb_r3d_comp,100KB,R3D,compression,33,stage1[35] SemAppend[0] (sem.rx),268248,0,0,0,0,268248,0
+100kb_r3d_comp,100KB,R3D,compression,34,stage1[36] SemAppend[1] (sem.rc),268248,0,0,0,0,268248,0
+100kb_r3d_comp,100KB,R3D,compression,35,stage1[37] SemAppend[2] (sem.b_smax),268248,0,0,0,0,268248,0
+100kb_r3d_comp,100KB,R3D,compression,36,stage1[38] SemAppend[3] (sem.agr),268248,0,0,0,0,268248,0
+100kb_r3d_comp,100KB,R3D,compression,37,m1raw (end_z_),268248,-12.7045479,12.9698524,-0.294214758,4.01860915,1,0
+100kb_r3d_comp,100KB,R3D,compression,38,t / 12.203 (base_p logit scaled),268248,-0.908820689,0.852018058,-0.0237675989,0.328783953,1,0
+100kb_r3d_comp,100KB,R3D,compression,39,(t / 12.203)^2,268248,0,0.825955033,0.108663786,0.118853742,1,0
+100kb_r3d_comp,100KB,R3D,compression,40,Sgn(t),268248,-1,1,-0.0606714682,0.998155922,1,0
+100kb_r3d_comp,100KB,R3D,compression,41,bpos_onehot[0],268248,0,1,0.0930929588,0.290562661,243276,0
+100kb_r3d_comp,100KB,R3D,compression,42,bpos_onehot[1],268248,0,1,0.162666637,0.369061244,224613,0
+100kb_r3d_comp,100KB,R3D,compression,43,bpos_onehot[2],268248,0,1,0.127971131,0.334057661,233920,0
+100kb_r3d_comp,100KB,R3D,compression,44,bpos_onehot[3],268248,0,1,0.119829412,0.324761949,236104,0
+100kb_r3d_comp,100KB,R3D,compression,45,bpos_onehot[4],268248,0,1,0.156172646,0.36301894,226355,0
+100kb_r3d_comp,100KB,R3D,compression,46,bpos_onehot[5],268248,0,1,0.125958069,0.3318021,234460,0
+100kb_r3d_comp,100KB,R3D,compression,47,bpos_onehot[6],268248,0,1,0.108776207,0.311358224,239069,0
+100kb_r3d_comp,100KB,R3D,compression,48,bpos_onehot[7],268248,0,1,0.10553294,0.307238895,239939,0
+100kb_r3d_comp,100KB,R3D,compression,49,kPrev (prev_bit),268248,0,1,0.474685739,0.499357844,140914,0
+100kb_r3d_comp,100KB,R3D,compression,50,kHid[0] (hidC[0]),268248,-3.55054617,2.61188102,-0.547225391,0.809506723,8,0
+100kb_r3d_comp,100KB,R3D,compression,51,kHid[1] (hidC[1]),268248,-3.28335667,3.29982162,0.262814228,0.729713181,8,0
+100kb_r3d_comp,100KB,R3D,compression,52,kHid[2] (hidC[2]),268248,-3.98042846,3.52692747,0.195407813,0.936861767,8,0
+100kb_r3d_comp,100KB,R3D,compression,53,kHid[3] (hidC[3]),268248,-3.56870174,3.06315207,-0.402264488,0.84365076,8,0
+100kb_r3d_comp,100KB,R3D,compression,54,kHid[4] (hidC[4]),268248,-3.93854618,4.15639591,0.765922753,0.967652658,8,0
+100kb_r3d_comp,100KB,R3D,compression,55,kHid[5] (hidC[5]),268248,-3.95229721,2.5349071,-1.29853306,0.947202015,8,0
+100kb_r3d_comp,100KB,R3D,compression,56,kHid[6] (hidC[6]),268248,-3.56522775,3.72033572,0.518276925,0.932527011,8,0
+100kb_r3d_comp,100KB,R3D,compression,57,kHid[7] (hidC[7]),268248,-3.6467905,3.09600449,-0.733560036,0.810635797,8,0
+100kb_r3d_comp,100KB,R3D,compression,58,kHid[8] (hidC[8]),268248,-3.32077384,3.18597341,-0.130527323,0.785023238,8,0
+100kb_r3d_comp,100KB,R3D,compression,59,kHid[9] (hidC[9]),268248,-3.50500345,3.06952667,-0.0858489766,0.786631081,8,0
+100kb_r3d_comp,100KB,R3D,compression,60,kHid[10] (hidC[10]),268248,-2.6450789,3.31167221,0.400292743,0.790882959,8,0
+100kb_r3d_comp,100KB,R3D,compression,61,kHid[11] (hidC[11]),268248,-3.07732058,3.76000643,0.624191409,0.775248128,8,0
+100kb_r3d_comp,100KB,R3D,compression,62,kHid[12] (hidC[12]),268248,-3.65989447,3.45101857,0.0106197913,0.956880609,8,0
+100kb_r3d_comp,100KB,R3D,compression,63,kHid[13] (hidC[13]),268248,-3.88700366,2.78126287,-0.475330155,0.77436308,8,0
+100kb_r3d_comp,100KB,R3D,compression,64,kHid[14] (hidC[14]),268248,-2.90644169,3.61166358,0.742889437,0.729413729,8,0
+100kb_r3d_comp,100KB,R3D,compression,65,kHid[15] (hidC[15]),268248,-4.09929228,2.55264735,-0.874325652,0.916289992,8,0
+100kb_r3d_comp,100KB,R3D,compression,66,kHid[16] (hidC[16]),268248,-3.89283776,3.19683886,0.272312504,0.894298881,8,0
+100kb_r3d_comp,100KB,R3D,compression,67,kHid[17] (hidC[17]),268248,-2.64687872,3.75910616,-0.0254197601,0.766047271,8,0
+100kb_r3d_comp,100KB,R3D,compression,68,kHid[18] (hidC[18]),268248,-2.7727468,3.7916398,0.591423912,0.791035091,8,0
+100kb_r3d_comp,100KB,R3D,compression,69,kHid[19] (hidC[19]),268248,-3.75626278,2.6584003,-0.464590807,0.891563528,8,0
+100kb_r3d_comp,100KB,R3D,compression,70,kHid[20] (hidC[20]),268248,-3.53679681,2.95473289,-0.556646072,0.87063299,8,0
+100kb_r3d_comp,100KB,R3D,compression,71,kHid[21] (hidC[21]),268248,-3.37464786,3.44331908,0.277520599,0.790685024,8,0
+100kb_r3d_comp,100KB,R3D,compression,72,kHid[22] (hidC[22]),268248,-2.99222398,3.68223143,0.252277782,0.791470513,8,0
+100kb_r3d_comp,100KB,R3D,compression,73,kHid[23] (hidC[23]),268248,-2.25897956,3.47881842,0.390814724,0.797251137,8,0
+100kb_r3d_comp,100KB,R3D,compression,74,kHid[24] (hidC[24]),268248,-2.88368535,4.49325895,0.430676561,0.877902758,8,0
+100kb_r3d_comp,100KB,R3D,compression,75,kHid[25] (hidC[25]),268248,-3.3814168,3.06415939,-0.00269077797,0.768804966,8,0
+100kb_r3d_comp,100KB,R3D,compression,76,kHid[26] (hidC[26]),268248,-4.25983143,3.31288314,-0.404315451,0.795238249,8,0
+100kb_r3d_comp,100KB,R3D,compression,77,kHid[27] (hidC[27]),268248,-2.98909831,3.53625298,0.529512594,0.910077627,8,0
+100kb_r3d_comp,100KB,R3D,compression,78,kHid[28] (hidC[28]),268248,-2.80707312,3.29567838,0.291825377,0.770097057,8,0
+100kb_r3d_comp,100KB,R3D,compression,79,kHid[29] (hidC[29]),268248,-3.74798131,2.96145129,-0.0621550146,0.785966022,8,0
+100kb_r3d_comp,100KB,R3D,compression,80,kHid[30] (hidC[30]),268248,-2.95109534,3.85579348,0.153842342,0.818389404,8,0
+100kb_r3d_comp,100KB,R3D,compression,81,kHid[31] (hidC[31]),268248,-3.36322355,3.76950192,-0.226264396,0.842784867,8,0
+100kb_r2d_dec,100KB,R2D,decompression,0,stage1[1] mixer_0[1] (mx10),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,1,stage1[2] mixer_0[2] (recent_bytes[2]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,2,stage1[3] mixer_0[3] (line_break),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,3,stage1[4] mixer_0[4] (longest_match),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,4,stage1[5] mixer_0[5] (mx19cxt),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,5,stage1[6] mixer_0[6] (auxiliary_context),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,6,stage1[7] mixer_0[7] (mx18),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,7,stage1[8] mixer_0[8] (mx7),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,8,stage1[9] mixer_0[9] (wordscxt),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,9,stage1[10] mixer_0[10] (b2streamcxt),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,10,stage1[11] mixer_0[11] (mx5),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,11,stage1[12] mixer_0[12] (mx6),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,12,stage1[13] mixer_0[13] (b3streamcxt),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,13,stage1[14] mixer_0[14] (mx8),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,14,stage1[15] mixer_0[15] (mx17),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,15,stage1[16] mixer_0[16] (mx16),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,16,stage1[17] mixer_0[17] (mx14),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,17,stage1[18] mixer_0[18] (mx15),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,18,stage1[19] mixer_0[19] (lx1_agree),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,19,stage1[20] aux_fxcm_input,0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,20,stage1[21] tf1_slot_output (stretched),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,22,stage1[24] tf_path.ps_0 (fav in interval),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,23,stage1[25] tf_path.ps_1 (rank<=2),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,24,stage1[26] tf_path.ps_2 (rank==3),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,25,stage1[27] tf_path.ps_3 (rank<=5),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,26,stage1[28] tf_path.ps_4 (rank<=10),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,27,stage1[29] tf_path.ps_5 (rank>10),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,28,stage1[30] tf_path.conf_0 (<0.5),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,29,stage1[31] tf_path.conf_1 (<0.9),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,30,stage1[32] tf_path.conf_2 (<0.99),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,31,stage1[33] tf_path.conf_3 (>=0.99),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,32,stage1[34] tf_path.d (bipolar),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,33,stage1[35] SemAppend[0] (sem.rx),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,34,stage1[36] SemAppend[1] (sem.rc),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,35,stage1[37] SemAppend[2] (sem.b_smax),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,36,stage1[38] SemAppend[3] (sem.agr),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,37,m1raw (end_z_),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,38,t / 12.203 (base_p logit scaled),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,39,(t / 12.203)^2,0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,40,Sgn(t),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,41,bpos_onehot[0],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,42,bpos_onehot[1],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,43,bpos_onehot[2],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,44,bpos_onehot[3],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,45,bpos_onehot[4],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,46,bpos_onehot[5],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,47,bpos_onehot[6],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,48,bpos_onehot[7],0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,49,kPrev (prev_bit),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,50,kHid[0] (hidC[0]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,51,kHid[1] (hidC[1]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,52,kHid[2] (hidC[2]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,53,kHid[3] (hidC[3]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,54,kHid[4] (hidC[4]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,55,kHid[5] (hidC[5]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,56,kHid[6] (hidC[6]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,57,kHid[7] (hidC[7]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,58,kHid[8] (hidC[8]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,59,kHid[9] (hidC[9]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,60,kHid[10] (hidC[10]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,61,kHid[11] (hidC[11]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,62,kHid[12] (hidC[12]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,63,kHid[13] (hidC[13]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,64,kHid[14] (hidC[14]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,65,kHid[15] (hidC[15]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,66,kHid[16] (hidC[16]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,67,kHid[17] (hidC[17]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,68,kHid[18] (hidC[18]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,69,kHid[19] (hidC[19]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,70,kHid[20] (hidC[20]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,71,kHid[21] (hidC[21]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,72,kHid[22] (hidC[22]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,73,kHid[23] (hidC[23]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,74,kHid[24] (hidC[24]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,75,kHid[25] (hidC[25]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,76,kHid[26] (hidC[26]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,77,kHid[27] (hidC[27]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,78,kHid[28] (hidC[28]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,79,kHid[29] (hidC[29]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,80,kHid[30] (hidC[30]),0,0,0,0,0,0,0
+100kb_r2d_dec,100KB,R2D,decompression,81,kHid[31] (hidC[31]),0,0,0,0,0,0,0
+100kb_r3d_dec,100KB,R3D,decompression,0,stage1[1] mixer_0[1] (mx10),268248,-0.593915761,0.861368418,0.000215224747,0.03492321,9380,0
+100kb_r3d_dec,100KB,R3D,decompression,1,stage1[2] mixer_0[2] (recent_bytes[2]),268248,-2.47281671,2.86415863,0.0184495003,0.286436765,196,0
+100kb_r3d_dec,100KB,R3D,decompression,2,stage1[3] mixer_0[3] (line_break),268248,-2.36985803,2.85520792,0.0239031164,0.33399414,100,0
+100kb_r3d_dec,100KB,R3D,decompression,3,stage1[4] mixer_0[4] (longest_match),268248,-5.43784475,5.10023451,0.00269434395,0.470253538,8,0
+100kb_r3d_dec,100KB,R3D,decompression,4,stage1[5] mixer_0[5] (mx19cxt),268248,-1.6056788,1.49263299,-0.000512560016,0.111196842,5107,0
+100kb_r3d_dec,100KB,R3D,decompression,5,stage1[6] mixer_0[6] (auxiliary_context),268248,-0.679756701,1.79779327,0.0416166344,0.152752988,15,0
+100kb_r3d_dec,100KB,R3D,decompression,6,stage1[7] mixer_0[7] (mx18),268248,-3.6458962,2.99821067,0.0133031541,0.392462794,65,0
+100kb_r3d_dec,100KB,R3D,decompression,7,stage1[8] mixer_0[8] (mx7),268248,-3.45546174,3.6195569,0.0294777461,0.426513999,177,0
+100kb_r3d_dec,100KB,R3D,decompression,8,stage1[9] mixer_0[9] (wordscxt),268248,-8.26853085,9.10627174,0.00326179263,0.272701641,10001,0
+100kb_r3d_dec,100KB,R3D,decompression,9,stage1[10] mixer_0[10] (b2streamcxt),268248,-1.43888938,1.23647821,-0.00400033035,0.137149252,758,0
+100kb_r3d_dec,100KB,R3D,decompression,10,stage1[11] mixer_0[11] (mx5),268248,-0.727621257,0.739592552,-0.00138160873,0.0572261309,5770,0
+100kb_r3d_dec,100KB,R3D,decompression,11,stage1[12] mixer_0[12] (mx6),268248,-5.25199795,5.57560301,0.00673035657,0.360184518,8504,0
+100kb_r3d_dec,100KB,R3D,decompression,12,stage1[13] mixer_0[13] (b3streamcxt),268248,-2.52799153,2.76396132,0.00137984534,0.26332407,359,0
+100kb_r3d_dec,100KB,R3D,decompression,13,stage1[14] mixer_0[14] (mx8),268248,-0.768092334,0.698918343,-0.00174170786,0.0690674957,4794,0
+100kb_r3d_dec,100KB,R3D,decompression,14,stage1[15] mixer_0[15] (mx17),268248,-12.2060776,12.204711,-0.0234925937,0.750190299,5092,0
+100kb_r3d_dec,100KB,R3D,decompression,15,stage1[16] mixer_0[16] (mx16),268248,-7.19598103,6.42402172,0.00104671777,0.346480275,10001,0
+100kb_r3d_dec,100KB,R3D,decompression,16,stage1[17] mixer_0[17] (mx14),268248,-12.2060776,12.204711,-0.00444850246,0.838861663,5079,0
+100kb_r3d_dec,100KB,R3D,decompression,17,stage1[18] mixer_0[18] (mx15),268248,-4.37661123,4.48753834,-0.00282152337,0.346870354,4982,0
+100kb_r3d_dec,100KB,R3D,decompression,18,stage1[19] mixer_0[19] (lx1_agree),268248,-7.5737586,8.21957397,-0.00908397593,0.669656717,1759,0
+100kb_r3d_dec,100KB,R3D,decompression,19,stage1[20] aux_fxcm_input,268248,-9.16145515,9.26143551,-0.232532547,2.6904654,0,0
+100kb_r3d_dec,100KB,R3D,decompression,20,stage1[21] tf1_slot_output (stretched),268248,-12.2060776,12.204711,-0.335491755,4.13017755,12,0
+100kb_r3d_dec,100KB,R3D,decompression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),268248,-12.2060776,12.204711,-0.286369286,4.14660238,9,0
+100kb_r3d_dec,100KB,R3D,decompression,22,stage1[24] tf_path.ps_0 (fav in interval),268248,0,1,0.713526289,0.452113397,76846,0
+100kb_r3d_dec,100KB,R3D,decompression,23,stage1[25] tf_path.ps_1 (rank<=2),268248,0,1,0.103363306,0.304432805,240521,0
+100kb_r3d_dec,100KB,R3D,decompression,24,stage1[26] tf_path.ps_2 (rank==3),268248,0,1,0.04799663,0.213759102,255373,0
+100kb_r3d_dec,100KB,R3D,decompression,25,stage1[27] tf_path.ps_3 (rank<=5),268248,0,1,0.0467962482,0.211202177,255695,0
+100kb_r3d_dec,100KB,R3D,decompression,26,stage1[28] tf_path.ps_4 (rank<=10),268248,0,1,0.0438400286,0.204739055,256488,0
+100kb_r3d_dec,100KB,R3D,decompression,27,stage1[29] tf_path.ps_5 (rank>10),268248,0,1,0.0444514032,0.206095793,256324,0
+100kb_r3d_dec,100KB,R3D,decompression,28,stage1[30] tf_path.conf_0 (<0.5),268248,0,1,0.5550759,0.496957388,119350,0
+100kb_r3d_dec,100KB,R3D,decompression,29,stage1[31] tf_path.conf_1 (<0.9),268248,0,1,0.267647848,0.442732964,196452,0
+100kb_r3d_dec,100KB,R3D,decompression,30,stage1[32] tf_path.conf_2 (<0.99),268248,0,1,0.125775402,0.331596065,234509,0
+100kb_r3d_dec,100KB,R3D,decompression,31,stage1[33] tf_path.conf_3 (>=0.99),268248,0,1,0.0514747547,0.220964034,254440,0
+100kb_r3d_dec,100KB,R3D,decompression,32,stage1[34] tf_path.d (bipolar),268248,-1,1,-0.0765522949,0.997052482,7,0
+100kb_r3d_dec,100KB,R3D,decompression,33,stage1[35] SemAppend[0] (sem.rx),268248,0,0,0,0,268248,0
+100kb_r3d_dec,100KB,R3D,decompression,34,stage1[36] SemAppend[1] (sem.rc),268248,0,0,0,0,268248,0
+100kb_r3d_dec,100KB,R3D,decompression,35,stage1[37] SemAppend[2] (sem.b_smax),268248,0,0,0,0,268248,0
+100kb_r3d_dec,100KB,R3D,decompression,36,stage1[38] SemAppend[3] (sem.agr),268248,0,0,0,0,268248,0
+100kb_r3d_dec,100KB,R3D,decompression,37,m1raw (end_z_),268248,-12.7045479,12.9698524,-0.294214758,4.01860915,1,0
+100kb_r3d_dec,100KB,R3D,decompression,38,t / 12.203 (base_p logit scaled),268248,-0.908820689,0.852018058,-0.0237675989,0.328783953,1,0
+100kb_r3d_dec,100KB,R3D,decompression,39,(t / 12.203)^2,268248,0,0.825955033,0.108663786,0.118853742,1,0
+100kb_r3d_dec,100KB,R3D,decompression,40,Sgn(t),268248,-1,1,-0.0606714682,0.998155922,1,0
+100kb_r3d_dec,100KB,R3D,decompression,41,bpos_onehot[0],268248,0,1,0.0930929588,0.290562661,243276,0
+100kb_r3d_dec,100KB,R3D,decompression,42,bpos_onehot[1],268248,0,1,0.162666637,0.369061244,224613,0
+100kb_r3d_dec,100KB,R3D,decompression,43,bpos_onehot[2],268248,0,1,0.127971131,0.334057661,233920,0
+100kb_r3d_dec,100KB,R3D,decompression,44,bpos_onehot[3],268248,0,1,0.119829412,0.324761949,236104,0
+100kb_r3d_dec,100KB,R3D,decompression,45,bpos_onehot[4],268248,0,1,0.156172646,0.36301894,226355,0
+100kb_r3d_dec,100KB,R3D,decompression,46,bpos_onehot[5],268248,0,1,0.125958069,0.3318021,234460,0
+100kb_r3d_dec,100KB,R3D,decompression,47,bpos_onehot[6],268248,0,1,0.108776207,0.311358224,239069,0
+100kb_r3d_dec,100KB,R3D,decompression,48,bpos_onehot[7],268248,0,1,0.10553294,0.307238895,239939,0
+100kb_r3d_dec,100KB,R3D,decompression,49,kPrev (prev_bit),268248,0,1,0.474685739,0.499357844,140914,0
+100kb_r3d_dec,100KB,R3D,decompression,50,kHid[0] (hidC[0]),268248,-3.55054617,2.61188102,-0.547225391,0.809506723,8,0
+100kb_r3d_dec,100KB,R3D,decompression,51,kHid[1] (hidC[1]),268248,-3.28335667,3.29982162,0.262814228,0.729713181,8,0
+100kb_r3d_dec,100KB,R3D,decompression,52,kHid[2] (hidC[2]),268248,-3.98042846,3.52692747,0.195407813,0.936861767,8,0
+100kb_r3d_dec,100KB,R3D,decompression,53,kHid[3] (hidC[3]),268248,-3.56870174,3.06315207,-0.402264488,0.84365076,8,0
+100kb_r3d_dec,100KB,R3D,decompression,54,kHid[4] (hidC[4]),268248,-3.93854618,4.15639591,0.765922753,0.967652658,8,0
+100kb_r3d_dec,100KB,R3D,decompression,55,kHid[5] (hidC[5]),268248,-3.95229721,2.5349071,-1.29853306,0.947202015,8,0
+100kb_r3d_dec,100KB,R3D,decompression,56,kHid[6] (hidC[6]),268248,-3.56522775,3.72033572,0.518276925,0.932527011,8,0
+100kb_r3d_dec,100KB,R3D,decompression,57,kHid[7] (hidC[7]),268248,-3.6467905,3.09600449,-0.733560036,0.810635797,8,0
+100kb_r3d_dec,100KB,R3D,decompression,58,kHid[8] (hidC[8]),268248,-3.32077384,3.18597341,-0.130527323,0.785023238,8,0
+100kb_r3d_dec,100KB,R3D,decompression,59,kHid[9] (hidC[9]),268248,-3.50500345,3.06952667,-0.0858489766,0.786631081,8,0
+100kb_r3d_dec,100KB,R3D,decompression,60,kHid[10] (hidC[10]),268248,-2.6450789,3.31167221,0.400292743,0.790882959,8,0
+100kb_r3d_dec,100KB,R3D,decompression,61,kHid[11] (hidC[11]),268248,-3.07732058,3.76000643,0.624191409,0.775248128,8,0
+100kb_r3d_dec,100KB,R3D,decompression,62,kHid[12] (hidC[12]),268248,-3.65989447,3.45101857,0.0106197913,0.956880609,8,0
+100kb_r3d_dec,100KB,R3D,decompression,63,kHid[13] (hidC[13]),268248,-3.88700366,2.78126287,-0.475330155,0.77436308,8,0
+100kb_r3d_dec,100KB,R3D,decompression,64,kHid[14] (hidC[14]),268248,-2.90644169,3.61166358,0.742889437,0.729413729,8,0
+100kb_r3d_dec,100KB,R3D,decompression,65,kHid[15] (hidC[15]),268248,-4.09929228,2.55264735,-0.874325652,0.916289992,8,0
+100kb_r3d_dec,100KB,R3D,decompression,66,kHid[16] (hidC[16]),268248,-3.89283776,3.19683886,0.272312504,0.894298881,8,0
+100kb_r3d_dec,100KB,R3D,decompression,67,kHid[17] (hidC[17]),268248,-2.64687872,3.75910616,-0.0254197601,0.766047271,8,0
+100kb_r3d_dec,100KB,R3D,decompression,68,kHid[18] (hidC[18]),268248,-2.7727468,3.7916398,0.591423912,0.791035091,8,0
+100kb_r3d_dec,100KB,R3D,decompression,69,kHid[19] (hidC[19]),268248,-3.75626278,2.6584003,-0.464590807,0.891563528,8,0
+100kb_r3d_dec,100KB,R3D,decompression,70,kHid[20] (hidC[20]),268248,-3.53679681,2.95473289,-0.556646072,0.87063299,8,0
+100kb_r3d_dec,100KB,R3D,decompression,71,kHid[21] (hidC[21]),268248,-3.37464786,3.44331908,0.277520599,0.790685024,8,0
+100kb_r3d_dec,100KB,R3D,decompression,72,kHid[22] (hidC[22]),268248,-2.99222398,3.68223143,0.252277782,0.791470513,8,0
+100kb_r3d_dec,100KB,R3D,decompression,73,kHid[23] (hidC[23]),268248,-2.25897956,3.47881842,0.390814724,0.797251137,8,0
+100kb_r3d_dec,100KB,R3D,decompression,74,kHid[24] (hidC[24]),268248,-2.88368535,4.49325895,0.430676561,0.877902758,8,0
+100kb_r3d_dec,100KB,R3D,decompression,75,kHid[25] (hidC[25]),268248,-3.3814168,3.06415939,-0.00269077797,0.768804966,8,0
+100kb_r3d_dec,100KB,R3D,decompression,76,kHid[26] (hidC[26]),268248,-4.25983143,3.31288314,-0.404315451,0.795238249,8,0
+100kb_r3d_dec,100KB,R3D,decompression,77,kHid[27] (hidC[27]),268248,-2.98909831,3.53625298,0.529512594,0.910077627,8,0
+100kb_r3d_dec,100KB,R3D,decompression,78,kHid[28] (hidC[28]),268248,-2.80707312,3.29567838,0.291825377,0.770097057,8,0
+100kb_r3d_dec,100KB,R3D,decompression,79,kHid[29] (hidC[29]),268248,-3.74798131,2.96145129,-0.0621550146,0.785966022,8,0
+100kb_r3d_dec,100KB,R3D,decompression,80,kHid[30] (hidC[30]),268248,-2.95109534,3.85579348,0.153842342,0.818389404,8,0
+100kb_r3d_dec,100KB,R3D,decompression,81,kHid[31] (hidC[31]),268248,-3.36322355,3.76950192,-0.226264396,0.842784867,8,0
+1mb_r2d_comp,1MB,R2D,compression,0,stage1[1] mixer_0[1] (mx10),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,1,stage1[2] mixer_0[2] (recent_bytes[2]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,2,stage1[3] mixer_0[3] (line_break),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,3,stage1[4] mixer_0[4] (longest_match),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,4,stage1[5] mixer_0[5] (mx19cxt),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,5,stage1[6] mixer_0[6] (auxiliary_context),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,6,stage1[7] mixer_0[7] (mx18),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,7,stage1[8] mixer_0[8] (mx7),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,8,stage1[9] mixer_0[9] (wordscxt),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,9,stage1[10] mixer_0[10] (b2streamcxt),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,10,stage1[11] mixer_0[11] (mx5),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,11,stage1[12] mixer_0[12] (mx6),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,12,stage1[13] mixer_0[13] (b3streamcxt),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,13,stage1[14] mixer_0[14] (mx8),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,14,stage1[15] mixer_0[15] (mx17),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,15,stage1[16] mixer_0[16] (mx16),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,16,stage1[17] mixer_0[17] (mx14),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,17,stage1[18] mixer_0[18] (mx15),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,18,stage1[19] mixer_0[19] (lx1_agree),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,19,stage1[20] aux_fxcm_input,0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,20,stage1[21] tf1_slot_output (stretched),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,22,stage1[24] tf_path.ps_0 (fav in interval),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,23,stage1[25] tf_path.ps_1 (rank<=2),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,24,stage1[26] tf_path.ps_2 (rank==3),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,25,stage1[27] tf_path.ps_3 (rank<=5),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,26,stage1[28] tf_path.ps_4 (rank<=10),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,27,stage1[29] tf_path.ps_5 (rank>10),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,28,stage1[30] tf_path.conf_0 (<0.5),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,29,stage1[31] tf_path.conf_1 (<0.9),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,30,stage1[32] tf_path.conf_2 (<0.99),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,31,stage1[33] tf_path.conf_3 (>=0.99),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,32,stage1[34] tf_path.d (bipolar),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,33,stage1[35] SemAppend[0] (sem.rx),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,34,stage1[36] SemAppend[1] (sem.rc),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,35,stage1[37] SemAppend[2] (sem.b_smax),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,36,stage1[38] SemAppend[3] (sem.agr),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,37,m1raw (end_z_),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,38,t / 12.203 (base_p logit scaled),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,39,(t / 12.203)^2,0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,40,Sgn(t),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,41,bpos_onehot[0],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,42,bpos_onehot[1],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,43,bpos_onehot[2],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,44,bpos_onehot[3],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,45,bpos_onehot[4],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,46,bpos_onehot[5],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,47,bpos_onehot[6],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,48,bpos_onehot[7],0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,49,kPrev (prev_bit),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,50,kHid[0] (hidC[0]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,51,kHid[1] (hidC[1]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,52,kHid[2] (hidC[2]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,53,kHid[3] (hidC[3]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,54,kHid[4] (hidC[4]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,55,kHid[5] (hidC[5]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,56,kHid[6] (hidC[6]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,57,kHid[7] (hidC[7]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,58,kHid[8] (hidC[8]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,59,kHid[9] (hidC[9]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,60,kHid[10] (hidC[10]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,61,kHid[11] (hidC[11]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,62,kHid[12] (hidC[12]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,63,kHid[13] (hidC[13]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,64,kHid[14] (hidC[14]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,65,kHid[15] (hidC[15]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,66,kHid[16] (hidC[16]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,67,kHid[17] (hidC[17]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,68,kHid[18] (hidC[18]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,69,kHid[19] (hidC[19]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,70,kHid[20] (hidC[20]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,71,kHid[21] (hidC[21]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,72,kHid[22] (hidC[22]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,73,kHid[23] (hidC[23]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,74,kHid[24] (hidC[24]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,75,kHid[25] (hidC[25]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,76,kHid[26] (hidC[26]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,77,kHid[27] (hidC[27]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,78,kHid[28] (hidC[28]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,79,kHid[29] (hidC[29]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,80,kHid[30] (hidC[30]),0,0,0,0,0,0,0
+1mb_r2d_comp,1MB,R2D,compression,81,kHid[31] (hidC[31]),0,0,0,0,0,0,0
+1mb_r3d_comp,1MB,R3D,compression,0,stage1[1] mixer_0[1] (mx10),2331534,-2.42428184,2.90296412,-0.00146303578,0.139845716,10001,0
+1mb_r3d_comp,1MB,R3D,compression,1,stage1[2] mixer_0[2] (recent_bytes[2]),2331534,-5.10143805,5.41145515,0.00762820049,0.477334866,204,0
+1mb_r3d_comp,1MB,R3D,compression,2,stage1[3] mixer_0[3] (line_break),2331534,-3.87588143,4.05253887,0.0152436582,0.318399095,100,0
+1mb_r3d_comp,1MB,R3D,compression,3,stage1[4] mixer_0[4] (longest_match),2331534,-7.70577955,7.07556725,0.00902583425,0.74652361,8,0
+1mb_r3d_comp,1MB,R3D,compression,4,stage1[5] mixer_0[5] (mx19cxt),2331534,-9.47502804,10.4433727,-3.30922568e-05,0.507778026,10001,0
+1mb_r3d_comp,1MB,R3D,compression,5,stage1[6] mixer_0[6] (auxiliary_context),2331534,-3.53397369,4.37394047,0.0455078723,0.392434901,15,0
+1mb_r3d_comp,1MB,R3D,compression,6,stage1[7] mixer_0[7] (mx18),2331534,-4.34315777,4.7308054,0.02042651,0.483433589,81,0
+1mb_r3d_comp,1MB,R3D,compression,7,stage1[8] mixer_0[8] (mx7),2331534,-9.16557121,9.52775192,0.0364518393,0.832581762,227,0
+1mb_r3d_comp,1MB,R3D,compression,8,stage1[9] mixer_0[9] (wordscxt),2331534,-8.51159286,9.25388241,0.0112225239,0.480650242,10001,0
+1mb_r3d_comp,1MB,R3D,compression,9,stage1[10] mixer_0[10] (b2streamcxt),2331534,-3.30243874,3.23351002,-0.00736346308,0.323648573,980,0
+1mb_r3d_comp,1MB,R3D,compression,10,stage1[11] mixer_0[11] (mx5),2331534,-2.4905684,2.13446403,-0.00235506365,0.152548255,10001,0
+1mb_r3d_comp,1MB,R3D,compression,11,stage1[12] mixer_0[12] (mx6),2331534,-7.02975035,7.54700232,0.0169595925,0.611243299,10001,0
+1mb_r3d_comp,1MB,R3D,compression,12,stage1[13] mixer_0[13] (b3streamcxt),2331534,-7.29241371,7.58508778,0.00400375871,0.589692667,455,0
+1mb_r3d_comp,1MB,R3D,compression,13,stage1[14] mixer_0[14] (mx8),2331534,-2.59172201,2.73852205,-0.000346468311,0.219542333,10001,0
+1mb_r3d_comp,1MB,R3D,compression,14,stage1[15] mixer_0[15] (mx17),2331534,-12.2060776,12.204711,-0.00120932975,1.28918879,7651,0
+1mb_r3d_comp,1MB,R3D,compression,15,stage1[16] mixer_0[16] (mx16),2331534,-7.75095081,8.02578545,0.0151341429,0.644380485,10001,0
+1mb_r3d_comp,1MB,R3D,compression,16,stage1[17] mixer_0[17] (mx14),2331534,-12.2060776,12.204711,0.0123253703,1.23025244,9951,0
+1mb_r3d_comp,1MB,R3D,compression,17,stage1[18] mixer_0[18] (mx15),2331534,-10.6242208,11.1683636,-0.00234647334,0.658889817,9830,0
+1mb_r3d_comp,1MB,R3D,compression,18,stage1[19] mixer_0[19] (lx1_agree),2331534,-11.649642,12.204711,-0.00650317249,1.02822278,1810,0
+1mb_r3d_comp,1MB,R3D,compression,19,stage1[20] aux_fxcm_input,2331534,-9.16145515,9.26143551,-0.178009106,2.87273473,0,0
+1mb_r3d_comp,1MB,R3D,compression,20,stage1[21] tf1_slot_output (stretched),2331534,-12.2060776,12.204711,-0.203211105,3.67586941,87,0
+1mb_r3d_comp,1MB,R3D,compression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),2331534,-12.2060776,12.204711,-0.179075678,3.85547785,96,0
+1mb_r3d_comp,1MB,R3D,compression,22,stage1[24] tf_path.ps_0 (fav in interval),2331534,0,1,0.709884994,0.453815259,676413,0
+1mb_r3d_comp,1MB,R3D,compression,23,stage1[25] tf_path.ps_1 (rank<=2),2331534,0,1,0.106796212,0.308853981,2082535,0
+1mb_r3d_comp,1MB,R3D,compression,24,stage1[26] tf_path.ps_2 (rank==3),2331534,0,1,0.048815072,0.215481231,2217720,0
+1mb_r3d_comp,1MB,R3D,compression,25,stage1[27] tf_path.ps_3 (rank<=5),2331534,0,1,0.0483608646,0.2145276,2218779,0
+1mb_r3d_comp,1MB,R3D,compression,26,stage1[28] tf_path.ps_4 (rank<=10),2331534,0,1,0.0436429407,0.204299374,2229779,0
+1mb_r3d_comp,1MB,R3D,compression,27,stage1[29] tf_path.ps_5 (rank>10),2331534,0,1,0.042496914,0.201719921,2232451,0
+1mb_r3d_comp,1MB,R3D,compression,28,stage1[30] tf_path.conf_0 (<0.5),2331534,0,1,0.571084531,0.494921195,1000031,0
+1mb_r3d_comp,1MB,R3D,compression,29,stage1[31] tf_path.conf_1 (<0.9),2331534,0,1,0.272536879,0.44526456,1696105,0
+1mb_r3d_comp,1MB,R3D,compression,30,stage1[32] tf_path.conf_2 (<0.99),2331534,0,1,0.119871724,0.324811474,2052049,0
+1mb_r3d_comp,1MB,R3D,compression,31,stage1[33] tf_path.conf_3 (>=0.99),2331534,0,1,0.036503864,0.187540214,2246424,0
+1mb_r3d_comp,1MB,R3D,compression,32,stage1[34] tf_path.d (bipolar),2331534,-1,1,-0.0619656415,0.998076779,7,0
+1mb_r3d_comp,1MB,R3D,compression,33,stage1[35] SemAppend[0] (sem.rx),2331534,0,0,0,0,2331534,0
+1mb_r3d_comp,1MB,R3D,compression,34,stage1[36] SemAppend[1] (sem.rc),2331534,0,0,0,0,2331534,0
+1mb_r3d_comp,1MB,R3D,compression,35,stage1[37] SemAppend[2] (sem.b_smax),2331534,0,0,0,0,2331534,0
+1mb_r3d_comp,1MB,R3D,compression,36,stage1[38] SemAppend[3] (sem.agr),2331534,0,0,0,0,2331534,0
+1mb_r3d_comp,1MB,R3D,compression,37,m1raw (end_z_),2331534,-16.8574791,18.1197968,-0.178656735,3.91393655,1,0
+1mb_r3d_comp,1MB,R3D,compression,38,t / 12.203 (base_p logit scaled),2331534,-0.908820689,0.852018058,-0.0141778929,0.317952897,15,0
+1mb_r3d_comp,1MB,R3D,compression,39,(t / 12.203)^2,2331534,0,0.825955033,0.101295057,0.116298823,15,0
+1mb_r3d_comp,1MB,R3D,compression,40,Sgn(t),2331534,-1,1,-0.044579663,0.999002613,15,0
+1mb_r3d_comp,1MB,R3D,compression,41,bpos_onehot[0],2331534,0,1,0.0855183755,0.279651538,2132145,0
+1mb_r3d_comp,1MB,R3D,compression,42,bpos_onehot[1],2331534,0,1,0.163166396,0.369517419,1951106,0
+1mb_r3d_comp,1MB,R3D,compression,43,bpos_onehot[2],2331534,0,1,0.126605488,0.332530508,2036349,0
+1mb_r3d_comp,1MB,R3D,compression,44,bpos_onehot[3],2331534,0,1,0.123226597,0.328697129,2044227,0
+1mb_r3d_comp,1MB,R3D,compression,45,bpos_onehot[4],2331534,0,1,0.160549235,0.367114666,1957208,0
+1mb_r3d_comp,1MB,R3D,compression,46,bpos_onehot[5],2331534,0,1,0.123152826,0.328612549,2044399,0
+1mb_r3d_comp,1MB,R3D,compression,47,bpos_onehot[6],2331534,0,1,0.110794438,0.313877414,2073213,0
+1mb_r3d_comp,1MB,R3D,compression,48,bpos_onehot[7],2331534,0,1,0.106986645,0.309096268,2082091,0
+1mb_r3d_comp,1MB,R3D,compression,49,kPrev (prev_bit),2331534,0,1,0.482642115,0.499698506,1206237,0
+1mb_r3d_comp,1MB,R3D,compression,50,kHid[0] (hidC[0]),2331534,-3.64437819,3.70805454,-0.494826481,0.816775284,8,0
+1mb_r3d_comp,1MB,R3D,compression,51,kHid[1] (hidC[1]),2331534,-3.60099506,3.55265594,0.22362868,0.75756625,8,0
+1mb_r3d_comp,1MB,R3D,compression,52,kHid[2] (hidC[2]),2331534,-3.83731246,3.85012865,0.147524488,0.93814982,8,0
+1mb_r3d_comp,1MB,R3D,compression,53,kHid[3] (hidC[3]),2331534,-3.77993917,3.66867566,-0.359078135,0.855920271,8,0
+1mb_r3d_comp,1MB,R3D,compression,54,kHid[4] (hidC[4]),2331534,-4.2706542,4.18918753,0.687942553,0.988720161,8,0
+1mb_r3d_comp,1MB,R3D,compression,55,kHid[5] (hidC[5]),2331534,-4.8053441,3.45733714,-1.15487204,0.965006969,8,0
+1mb_r3d_comp,1MB,R3D,compression,56,kHid[6] (hidC[6]),2331534,-3.58677673,4.22920418,0.572262447,0.950393447,8,0
+1mb_r3d_comp,1MB,R3D,compression,57,kHid[7] (hidC[7]),2331534,-3.94910336,4.13735819,-0.643688755,0.827713034,8,0
+1mb_r3d_comp,1MB,R3D,compression,58,kHid[8] (hidC[8]),2331534,-3.71032763,4.15735865,-0.104346047,0.837184065,8,0
+1mb_r3d_comp,1MB,R3D,compression,59,kHid[9] (hidC[9]),2331534,-3.45017982,3.94410753,-0.0363469179,0.777225747,8,0
+1mb_r3d_comp,1MB,R3D,compression,60,kHid[10] (hidC[10]),2331534,-3.85258245,3.90363693,0.421255523,0.828888499,8,0
+1mb_r3d_comp,1MB,R3D,compression,61,kHid[11] (hidC[11]),2331534,-3.05603385,4.05265665,0.563769463,0.785320484,8,0
+1mb_r3d_comp,1MB,R3D,compression,62,kHid[12] (hidC[12]),2331534,-4.35096884,3.86400366,0.0888895249,0.959452493,8,0
+1mb_r3d_comp,1MB,R3D,compression,63,kHid[13] (hidC[13]),2331534,-3.88699937,3.5867641,-0.412892901,0.789266248,8,0
+1mb_r3d_comp,1MB,R3D,compression,64,kHid[14] (hidC[14]),2331534,-3.42251825,4.08906317,0.722344899,0.777137425,8,0
+1mb_r3d_comp,1MB,R3D,compression,65,kHid[15] (hidC[15]),2331534,-4.50906277,2.72486591,-0.885236459,0.898498772,8,0
+1mb_r3d_comp,1MB,R3D,compression,66,kHid[16] (hidC[16]),2331534,-4.00474834,4.12550354,0.201705474,0.87714257,8,0
+1mb_r3d_comp,1MB,R3D,compression,67,kHid[17] (hidC[17]),2331534,-3.32551384,3.89269352,-0.0286377813,0.769198593,8,0
+1mb_r3d_comp,1MB,R3D,compression,68,kHid[18] (hidC[18]),2331534,-3.5645659,3.871701,0.523416143,0.817643257,8,0
+1mb_r3d_comp,1MB,R3D,compression,69,kHid[19] (hidC[19]),2331534,-4.08616209,2.96531081,-0.414895726,0.875399051,8,0
+1mb_r3d_comp,1MB,R3D,compression,70,kHid[20] (hidC[20]),2331534,-4.17616367,3.33633614,-0.512953628,0.88525256,8,0
+1mb_r3d_comp,1MB,R3D,compression,71,kHid[21] (hidC[21]),2331534,-3.96862864,3.75233722,0.32611054,0.808317339,8,0
+1mb_r3d_comp,1MB,R3D,compression,72,kHid[22] (hidC[22]),2331534,-3.91433072,3.88537264,0.195299271,0.854538514,8,0
+1mb_r3d_comp,1MB,R3D,compression,73,kHid[23] (hidC[23]),2331534,-2.77864909,4.28041315,0.509157491,0.82209133,8,0
+1mb_r3d_comp,1MB,R3D,compression,74,kHid[24] (hidC[24]),2331534,-3.49840021,4.4863863,0.432625935,0.904549312,8,0
+1mb_r3d_comp,1MB,R3D,compression,75,kHid[25] (hidC[25]),2331534,-3.69851398,3.1415503,-0.0194122441,0.786070914,8,0
+1mb_r3d_comp,1MB,R3D,compression,76,kHid[26] (hidC[26]),2331534,-4.28315926,3.24259996,-0.456449374,0.839196921,8,0
+1mb_r3d_comp,1MB,R3D,compression,77,kHid[27] (hidC[27]),2331534,-3.80274653,3.97535324,0.537761089,0.895335229,8,0
+1mb_r3d_comp,1MB,R3D,compression,78,kHid[28] (hidC[28]),2331534,-3.61402965,3.65247655,0.211256056,0.795972771,8,0
+1mb_r3d_comp,1MB,R3D,compression,79,kHid[29] (hidC[29]),2331534,-4.04257393,3.38594079,0.0407146127,0.843110979,8,0
+1mb_r3d_comp,1MB,R3D,compression,80,kHid[30] (hidC[30]),2331534,-3.09938002,4.12073946,0.135067334,0.800131244,8,0
+1mb_r3d_comp,1MB,R3D,compression,81,kHid[31] (hidC[31]),2331534,-3.67424059,4.21694851,-0.123946626,0.858012219,8,0
+1mb_r2d_dec,1MB,R2D,decompression,0,stage1[1] mixer_0[1] (mx10),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,1,stage1[2] mixer_0[2] (recent_bytes[2]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,2,stage1[3] mixer_0[3] (line_break),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,3,stage1[4] mixer_0[4] (longest_match),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,4,stage1[5] mixer_0[5] (mx19cxt),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,5,stage1[6] mixer_0[6] (auxiliary_context),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,6,stage1[7] mixer_0[7] (mx18),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,7,stage1[8] mixer_0[8] (mx7),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,8,stage1[9] mixer_0[9] (wordscxt),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,9,stage1[10] mixer_0[10] (b2streamcxt),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,10,stage1[11] mixer_0[11] (mx5),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,11,stage1[12] mixer_0[12] (mx6),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,12,stage1[13] mixer_0[13] (b3streamcxt),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,13,stage1[14] mixer_0[14] (mx8),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,14,stage1[15] mixer_0[15] (mx17),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,15,stage1[16] mixer_0[16] (mx16),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,16,stage1[17] mixer_0[17] (mx14),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,17,stage1[18] mixer_0[18] (mx15),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,18,stage1[19] mixer_0[19] (lx1_agree),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,19,stage1[20] aux_fxcm_input,0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,20,stage1[21] tf1_slot_output (stretched),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,22,stage1[24] tf_path.ps_0 (fav in interval),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,23,stage1[25] tf_path.ps_1 (rank<=2),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,24,stage1[26] tf_path.ps_2 (rank==3),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,25,stage1[27] tf_path.ps_3 (rank<=5),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,26,stage1[28] tf_path.ps_4 (rank<=10),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,27,stage1[29] tf_path.ps_5 (rank>10),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,28,stage1[30] tf_path.conf_0 (<0.5),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,29,stage1[31] tf_path.conf_1 (<0.9),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,30,stage1[32] tf_path.conf_2 (<0.99),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,31,stage1[33] tf_path.conf_3 (>=0.99),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,32,stage1[34] tf_path.d (bipolar),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,33,stage1[35] SemAppend[0] (sem.rx),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,34,stage1[36] SemAppend[1] (sem.rc),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,35,stage1[37] SemAppend[2] (sem.b_smax),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,36,stage1[38] SemAppend[3] (sem.agr),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,37,m1raw (end_z_),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,38,t / 12.203 (base_p logit scaled),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,39,(t / 12.203)^2,0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,40,Sgn(t),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,41,bpos_onehot[0],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,42,bpos_onehot[1],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,43,bpos_onehot[2],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,44,bpos_onehot[3],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,45,bpos_onehot[4],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,46,bpos_onehot[5],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,47,bpos_onehot[6],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,48,bpos_onehot[7],0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,49,kPrev (prev_bit),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,50,kHid[0] (hidC[0]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,51,kHid[1] (hidC[1]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,52,kHid[2] (hidC[2]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,53,kHid[3] (hidC[3]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,54,kHid[4] (hidC[4]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,55,kHid[5] (hidC[5]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,56,kHid[6] (hidC[6]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,57,kHid[7] (hidC[7]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,58,kHid[8] (hidC[8]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,59,kHid[9] (hidC[9]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,60,kHid[10] (hidC[10]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,61,kHid[11] (hidC[11]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,62,kHid[12] (hidC[12]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,63,kHid[13] (hidC[13]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,64,kHid[14] (hidC[14]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,65,kHid[15] (hidC[15]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,66,kHid[16] (hidC[16]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,67,kHid[17] (hidC[17]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,68,kHid[18] (hidC[18]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,69,kHid[19] (hidC[19]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,70,kHid[20] (hidC[20]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,71,kHid[21] (hidC[21]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,72,kHid[22] (hidC[22]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,73,kHid[23] (hidC[23]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,74,kHid[24] (hidC[24]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,75,kHid[25] (hidC[25]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,76,kHid[26] (hidC[26]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,77,kHid[27] (hidC[27]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,78,kHid[28] (hidC[28]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,79,kHid[29] (hidC[29]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,80,kHid[30] (hidC[30]),0,0,0,0,0,0,0
+1mb_r2d_dec,1MB,R2D,decompression,81,kHid[31] (hidC[31]),0,0,0,0,0,0,0
+1mb_r3d_dec,1MB,R3D,decompression,0,stage1[1] mixer_0[1] (mx10),2331534,-2.42428184,2.90296412,-0.00146303578,0.139845716,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,1,stage1[2] mixer_0[2] (recent_bytes[2]),2331534,-5.10143805,5.41145515,0.00762820049,0.477334866,204,0
+1mb_r3d_dec,1MB,R3D,decompression,2,stage1[3] mixer_0[3] (line_break),2331534,-3.87588143,4.05253887,0.0152436582,0.318399095,100,0
+1mb_r3d_dec,1MB,R3D,decompression,3,stage1[4] mixer_0[4] (longest_match),2331534,-7.70577955,7.07556725,0.00902583425,0.74652361,8,0
+1mb_r3d_dec,1MB,R3D,decompression,4,stage1[5] mixer_0[5] (mx19cxt),2331534,-9.47502804,10.4433727,-3.30922568e-05,0.507778026,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,5,stage1[6] mixer_0[6] (auxiliary_context),2331534,-3.53397369,4.37394047,0.0455078723,0.392434901,15,0
+1mb_r3d_dec,1MB,R3D,decompression,6,stage1[7] mixer_0[7] (mx18),2331534,-4.34315777,4.7308054,0.02042651,0.483433589,81,0
+1mb_r3d_dec,1MB,R3D,decompression,7,stage1[8] mixer_0[8] (mx7),2331534,-9.16557121,9.52775192,0.0364518393,0.832581762,227,0
+1mb_r3d_dec,1MB,R3D,decompression,8,stage1[9] mixer_0[9] (wordscxt),2331534,-8.51159286,9.25388241,0.0112225239,0.480650242,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,9,stage1[10] mixer_0[10] (b2streamcxt),2331534,-3.30243874,3.23351002,-0.00736346308,0.323648573,980,0
+1mb_r3d_dec,1MB,R3D,decompression,10,stage1[11] mixer_0[11] (mx5),2331534,-2.4905684,2.13446403,-0.00235506365,0.152548255,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,11,stage1[12] mixer_0[12] (mx6),2331534,-7.02975035,7.54700232,0.0169595925,0.611243299,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,12,stage1[13] mixer_0[13] (b3streamcxt),2331534,-7.29241371,7.58508778,0.00400375871,0.589692667,455,0
+1mb_r3d_dec,1MB,R3D,decompression,13,stage1[14] mixer_0[14] (mx8),2331534,-2.59172201,2.73852205,-0.000346468311,0.219542333,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,14,stage1[15] mixer_0[15] (mx17),2331534,-12.2060776,12.204711,-0.00120932975,1.28918879,7651,0
+1mb_r3d_dec,1MB,R3D,decompression,15,stage1[16] mixer_0[16] (mx16),2331534,-7.75095081,8.02578545,0.0151341429,0.644380485,10001,0
+1mb_r3d_dec,1MB,R3D,decompression,16,stage1[17] mixer_0[17] (mx14),2331534,-12.2060776,12.204711,0.0123253703,1.23025244,9951,0
+1mb_r3d_dec,1MB,R3D,decompression,17,stage1[18] mixer_0[18] (mx15),2331534,-10.6242208,11.1683636,-0.00234647334,0.658889817,9830,0
+1mb_r3d_dec,1MB,R3D,decompression,18,stage1[19] mixer_0[19] (lx1_agree),2331534,-11.649642,12.204711,-0.00650317249,1.02822278,1810,0
+1mb_r3d_dec,1MB,R3D,decompression,19,stage1[20] aux_fxcm_input,2331534,-9.16145515,9.26143551,-0.178009106,2.87273473,0,0
+1mb_r3d_dec,1MB,R3D,decompression,20,stage1[21] tf1_slot_output (stretched),2331534,-12.2060776,12.204711,-0.203211105,3.67586941,87,0
+1mb_r3d_dec,1MB,R3D,decompression,21,stage1[22] fw_slot_output (FwSetStage1 stretched),2331534,-12.2060776,12.204711,-0.179075678,3.85547785,96,0
+1mb_r3d_dec,1MB,R3D,decompression,22,stage1[24] tf_path.ps_0 (fav in interval),2331534,0,1,0.709884994,0.453815259,676413,0
+1mb_r3d_dec,1MB,R3D,decompression,23,stage1[25] tf_path.ps_1 (rank<=2),2331534,0,1,0.106796212,0.308853981,2082535,0
+1mb_r3d_dec,1MB,R3D,decompression,24,stage1[26] tf_path.ps_2 (rank==3),2331534,0,1,0.048815072,0.215481231,2217720,0
+1mb_r3d_dec,1MB,R3D,decompression,25,stage1[27] tf_path.ps_3 (rank<=5),2331534,0,1,0.0483608646,0.2145276,2218779,0
+1mb_r3d_dec,1MB,R3D,decompression,26,stage1[28] tf_path.ps_4 (rank<=10),2331534,0,1,0.0436429407,0.204299374,2229779,0
+1mb_r3d_dec,1MB,R3D,decompression,27,stage1[29] tf_path.ps_5 (rank>10),2331534,0,1,0.042496914,0.201719921,2232451,0
+1mb_r3d_dec,1MB,R3D,decompression,28,stage1[30] tf_path.conf_0 (<0.5),2331534,0,1,0.571084531,0.494921195,1000031,0
+1mb_r3d_dec,1MB,R3D,decompression,29,stage1[31] tf_path.conf_1 (<0.9),2331534,0,1,0.272536879,0.44526456,1696105,0
+1mb_r3d_dec,1MB,R3D,decompression,30,stage1[32] tf_path.conf_2 (<0.99),2331534,0,1,0.119871724,0.324811474,2052049,0
+1mb_r3d_dec,1MB,R3D,decompression,31,stage1[33] tf_path.conf_3 (>=0.99),2331534,0,1,0.036503864,0.187540214,2246424,0
+1mb_r3d_dec,1MB,R3D,decompression,32,stage1[34] tf_path.d (bipolar),2331534,-1,1,-0.0619656415,0.998076779,7,0
+1mb_r3d_dec,1MB,R3D,decompression,33,stage1[35] SemAppend[0] (sem.rx),2331534,0,0,0,0,2331534,0
+1mb_r3d_dec,1MB,R3D,decompression,34,stage1[36] SemAppend[1] (sem.rc),2331534,0,0,0,0,2331534,0
+1mb_r3d_dec,1MB,R3D,decompression,35,stage1[37] SemAppend[2] (sem.b_smax),2331534,0,0,0,0,2331534,0
+1mb_r3d_dec,1MB,R3D,decompression,36,stage1[38] SemAppend[3] (sem.agr),2331534,0,0,0,0,2331534,0
+1mb_r3d_dec,1MB,R3D,decompression,37,m1raw (end_z_),2331534,-16.8574791,18.1197968,-0.178656735,3.91393655,1,0
+1mb_r3d_dec,1MB,R3D,decompression,38,t / 12.203 (base_p logit scaled),2331534,-0.908820689,0.852018058,-0.0141778929,0.317952897,15,0
+1mb_r3d_dec,1MB,R3D,decompression,39,(t / 12.203)^2,2331534,0,0.825955033,0.101295057,0.116298823,15,0
+1mb_r3d_dec,1MB,R3D,decompression,40,Sgn(t),2331534,-1,1,-0.044579663,0.999002613,15,0
+1mb_r3d_dec,1MB,R3D,decompression,41,bpos_onehot[0],2331534,0,1,0.0855183755,0.279651538,2132145,0
+1mb_r3d_dec,1MB,R3D,decompression,42,bpos_onehot[1],2331534,0,1,0.163166396,0.369517419,1951106,0
+1mb_r3d_dec,1MB,R3D,decompression,43,bpos_onehot[2],2331534,0,1,0.126605488,0.332530508,2036349,0
+1mb_r3d_dec,1MB,R3D,decompression,44,bpos_onehot[3],2331534,0,1,0.123226597,0.328697129,2044227,0
+1mb_r3d_dec,1MB,R3D,decompression,45,bpos_onehot[4],2331534,0,1,0.160549235,0.367114666,1957208,0
+1mb_r3d_dec,1MB,R3D,decompression,46,bpos_onehot[5],2331534,0,1,0.123152826,0.328612549,2044399,0
+1mb_r3d_dec,1MB,R3D,decompression,47,bpos_onehot[6],2331534,0,1,0.110794438,0.313877414,2073213,0
+1mb_r3d_dec,1MB,R3D,decompression,48,bpos_onehot[7],2331534,0,1,0.106986645,0.309096268,2082091,0
+1mb_r3d_dec,1MB,R3D,decompression,49,kPrev (prev_bit),2331534,0,1,0.482642115,0.499698506,1206237,0
+1mb_r3d_dec,1MB,R3D,decompression,50,kHid[0] (hidC[0]),2331534,-3.64437819,3.70805454,-0.494826481,0.816775284,8,0
+1mb_r3d_dec,1MB,R3D,decompression,51,kHid[1] (hidC[1]),2331534,-3.60099506,3.55265594,0.22362868,0.75756625,8,0
+1mb_r3d_dec,1MB,R3D,decompression,52,kHid[2] (hidC[2]),2331534,-3.83731246,3.85012865,0.147524488,0.93814982,8,0
+1mb_r3d_dec,1MB,R3D,decompression,53,kHid[3] (hidC[3]),2331534,-3.77993917,3.66867566,-0.359078135,0.855920271,8,0
+1mb_r3d_dec,1MB,R3D,decompression,54,kHid[4] (hidC[4]),2331534,-4.2706542,4.18918753,0.687942553,0.988720161,8,0
+1mb_r3d_dec,1MB,R3D,decompression,55,kHid[5] (hidC[5]),2331534,-4.8053441,3.45733714,-1.15487204,0.965006969,8,0
+1mb_r3d_dec,1MB,R3D,decompression,56,kHid[6] (hidC[6]),2331534,-3.58677673,4.22920418,0.572262447,0.950393447,8,0
+1mb_r3d_dec,1MB,R3D,decompression,57,kHid[7] (hidC[7]),2331534,-3.94910336,4.13735819,-0.643688755,0.827713034,8,0
+1mb_r3d_dec,1MB,R3D,decompression,58,kHid[8] (hidC[8]),2331534,-3.71032763,4.15735865,-0.104346047,0.837184065,8,0
+1mb_r3d_dec,1MB,R3D,decompression,59,kHid[9] (hidC[9]),2331534,-3.45017982,3.94410753,-0.0363469179,0.777225747,8,0
+1mb_r3d_dec,1MB,R3D,decompression,60,kHid[10] (hidC[10]),2331534,-3.85258245,3.90363693,0.421255523,0.828888499,8,0
+1mb_r3d_dec,1MB,R3D,decompression,61,kHid[11] (hidC[11]),2331534,-3.05603385,4.05265665,0.563769463,0.785320484,8,0
+1mb_r3d_dec,1MB,R3D,decompression,62,kHid[12] (hidC[12]),2331534,-4.35096884,3.86400366,0.0888895249,0.959452493,8,0
+1mb_r3d_dec,1MB,R3D,decompression,63,kHid[13] (hidC[13]),2331534,-3.88699937,3.5867641,-0.412892901,0.789266248,8,0
+1mb_r3d_dec,1MB,R3D,decompression,64,kHid[14] (hidC[14]),2331534,-3.42251825,4.08906317,0.722344899,0.777137425,8,0
+1mb_r3d_dec,1MB,R3D,decompression,65,kHid[15] (hidC[15]),2331534,-4.50906277,2.72486591,-0.885236459,0.898498772,8,0
+1mb_r3d_dec,1MB,R3D,decompression,66,kHid[16] (hidC[16]),2331534,-4.00474834,4.12550354,0.201705474,0.87714257,8,0
+1mb_r3d_dec,1MB,R3D,decompression,67,kHid[17] (hidC[17]),2331534,-3.32551384,3.89269352,-0.0286377813,0.769198593,8,0
+1mb_r3d_dec,1MB,R3D,decompression,68,kHid[18] (hidC[18]),2331534,-3.5645659,3.871701,0.523416143,0.817643257,8,0
+1mb_r3d_dec,1MB,R3D,decompression,69,kHid[19] (hidC[19]),2331534,-4.08616209,2.96531081,-0.414895726,0.875399051,8,0
+1mb_r3d_dec,1MB,R3D,decompression,70,kHid[20] (hidC[20]),2331534,-4.17616367,3.33633614,-0.512953628,0.88525256,8,0
+1mb_r3d_dec,1MB,R3D,decompression,71,kHid[21] (hidC[21]),2331534,-3.96862864,3.75233722,0.32611054,0.808317339,8,0
+1mb_r3d_dec,1MB,R3D,decompression,72,kHid[22] (hidC[22]),2331534,-3.91433072,3.88537264,0.195299271,0.854538514,8,0
+1mb_r3d_dec,1MB,R3D,decompression,73,kHid[23] (hidC[23]),2331534,-2.77864909,4.28041315,0.509157491,0.82209133,8,0
+1mb_r3d_dec,1MB,R3D,decompression,74,kHid[24] (hidC[24]),2331534,-3.49840021,4.4863863,0.432625935,0.904549312,8,0
+1mb_r3d_dec,1MB,R3D,decompression,75,kHid[25] (hidC[25]),2331534,-3.69851398,3.1415503,-0.0194122441,0.786070914,8,0
+1mb_r3d_dec,1MB,R3D,decompression,76,kHid[26] (hidC[26]),2331534,-4.28315926,3.24259996,-0.456449374,0.839196921,8,0
+1mb_r3d_dec,1MB,R3D,decompression,77,kHid[27] (hidC[27]),2331534,-3.80274653,3.97535324,0.537761089,0.895335229,8,0
+1mb_r3d_dec,1MB,R3D,decompression,78,kHid[28] (hidC[28]),2331534,-3.61402965,3.65247655,0.211256056,0.795972771,8,0
+1mb_r3d_dec,1MB,R3D,decompression,79,kHid[29] (hidC[29]),2331534,-4.04257393,3.38594079,0.0407146127,0.843110979,8,0
+1mb_r3d_dec,1MB,R3D,decompression,80,kHid[30] (hidC[30]),2331534,-3.09938002,4.12073946,0.135067334,0.800131244,8,0
+1mb_r3d_dec,1MB,R3D,decompression,81,kHid[31] (hidC[31]),2331534,-3.67424059,4.21694851,-0.123946626,0.858012219,8,0
