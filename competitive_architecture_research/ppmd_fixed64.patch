@@ -1,0 +1,32 @@
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd.cpp /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64/src/models/ppmd.cpp
+--- /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd.cpp	2026-11-24 19:56:50.482936696 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64/src/models/ppmd.cpp	2026-11-29 22:54:20.673655609 +0000
+@@ -164,8 +164,13 @@
+   qword t = SASize << 20U;
+ 
+   {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++    const unsigned long long puf =
++      (unsigned long long)(64) * 1024ULL * 1024ULL;
++#else
+     const unsigned long long puf =
+       (unsigned long long)(1024) * 1024ULL * 1024ULL;
++#endif
+     const int rc = ppmd_page::start(t, puf, "ppm.page");
+     if( rc ) {
+       msg_note(36);
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.cpp /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64/src/models/ppmd_page.cpp
+--- /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.cpp	2026-11-24 19:56:50.482936696 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64/src/models/ppmd_page.cpp	2026-11-29 22:54:20.675812417 +0000
+@@ -258,7 +258,11 @@
+     const unsigned long long ber_kib = (V.fehlgriff * SEITE) >> 10;
+     if (frei_kib > ber_kib) frei_kib = ber_kib;
+   }
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  const unsigned long long max_kib = (unsigned long long)64 << 10;
++#else
+   const unsigned long long max_kib = (unsigned long long)4096 << 10;
++#endif
+   const unsigned long long min_kib =
+       DYN_MIN_MIB << 10;
+   // The upper bound limits the POOL (in frames), not the room; the pool is

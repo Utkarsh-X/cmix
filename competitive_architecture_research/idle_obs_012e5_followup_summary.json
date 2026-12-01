@@ -1,0 +1,15 @@
+{
+  "duration_s": 600.0,
+  "samples": 61,
+  "mem_avail_min_kb": 9538804,
+  "mem_avail_max_kb": 9640024,
+  "swap_total_kb": 3145728,
+  "swap_free_min_kb": 3145728,
+  "swap_used_max_kb": 0,
+  "swap_cached_max_kb": 0,
+  "pswpin_min": 0,
+  "pswpin_max": 0,
+  "pswpout_min": 0,
+  "pswpout_max": 0,
+  "nonzero_vmswap_events": []
+}
