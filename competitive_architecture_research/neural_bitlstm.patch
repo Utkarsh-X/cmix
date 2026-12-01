@@ -1,0 +1,127 @@
+--- a/src/transformer.h
++++ b/src/transformer.h
+@@ -173,6 +173,12 @@
+ #if NEURAL_FASTWEIGHTS && !NEURAL_TF1_ONLY
+ #error "NEURAL_FASTWEIGHTS=1 requires NEURAL_TF1_ONLY=1"
+ #endif
++#ifndef NEURAL_BITLSTM
++#define NEURAL_BITLSTM 0
++#endif
++#if NEURAL_BITLSTM && (!NEURAL_HARNESS || !NEURAL_TF1_ONLY || !NEURAL_FASTWEIGHTS)
++#error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1, NEURAL_TF1_ONLY=1, and NEURAL_FASTWEIGHTS=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
+--- a/src/bit_head.h
++++ b/src/bit_head.h
+@@ -112,9 +112,15 @@
+ #ifndef NEURAL_HARNESS
+ #define NEURAL_HARNESS 0
+ #endif
++#ifndef NEURAL_BITLSTM
++#define NEURAL_BITLSTM 0
++#endif
++#if NEURAL_BITLSTM && !NEURAL_HARNESS
++#error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1"
++#endif
+ 
+-#if NEURAL_HARNESS
+-// Stage 0 neural-off: keep BITLSTM disabled independently of g_aux.
++#if NEURAL_HARNESS && !NEURAL_BITLSTM
++// Stage 0/1/2: keep BITLSTM disabled independently of g_aux.
+ inline constexpr bool Enabled() { return false; }
+ inline constexpr bool AuxOff() { return true; }
+ #else
+--- a/src/bit_head.cpp
++++ b/src/bit_head.cpp
+@@ -438,7 +438,9 @@
+   int seen3 = 0;                    // slot 0: a HDRBLOCK bit was coded
+   unsigned long long trig = 0;      // 1 + head bit index where the next slot's zone began, 0 = not yet
+   static constexpr bool SlotHas(int k) { return kBlobTafelN[k] != 0; }
++#if !NEURAL_BITLSTM
+   void NextSlot();
++#endif
+ 
+   // ---- SSE-correction window ----
+   float* sd_ring = nullptr;
+@@ -599,7 +601,11 @@
+   // with are the same.
+ 
+   nparams = C * (nin + 1) + C + 8 * C * C + 4 * C + C + 1;
++#if NEURAL_BITLSTM
++  if (SlotHas(slot)) LoadBlob();
++#else
+   if (SlotHas(0)) LoadBlob();   // slot 0 runs its blob frozen or learns online from the draw
++#endif
+ }
+ 
+ COLD_SIZE_ATTR __attribute__((noinline)) void Head::LoadBlob() {
+@@ -637,6 +643,7 @@
+ // slot with a blob loads it frozen; a slot without one learns on from the
+ // weights in force, after a blob with fresh optimiser state (online to online
+ // keeps weights and optimiser).
++#if !NEURAL_BITLSTM
+ COLD_SIZE_ATTR __attribute__((noinline)) void Head::NextSlot() {
+   ++slot;
+   trig = 0;
+@@ -645,6 +652,7 @@
+     LoadBlob();
+   }
+ }
++#endif
+ 
+ void Head::Forward() {
+   const int C = cells;
+@@ -913,6 +921,10 @@
+   if (g_init_done) return true;
+   g_init_done = true;
+   Head& s = g_head;
++#if NEURAL_BITLSTM
++  // Stage 3: initialize directly into Text 1 (Slot 1: 32 cells, 82 inputs).
++  s.slot = 1;
++#endif
+   s.prev_bit = 0.5f;
+   s.hid_byte = ~0ULL;
+   s.Build();
+@@ -959,6 +971,7 @@
+   // first bit of the first calendar page of the order); the switch waits for
+   // the window boundary, so the state reset below follows it.  Gate state is
+   // causal per byte.
++#if !NEURAL_BITLSTM
+   if (s.slot == 0) {
+     if (tf_gate::ctx.zone == 3u) s.seen3 = 1;
+     else if (s.seen3 && s.trig == 0) s.trig = s.i + 1;
+@@ -967,6 +980,7 @@
+     s.trig = s.i + 1;
+   }
+   if (s.trig != 0 && s.nbuf == 0) s.NextSlot();
++#endif
+ 
+   // Sequence reset, as in the reference head: the recurrent state is zeroed
+   // at the start of every window of seq bits (seq == 0 would mean never).
+--- a/makefile
++++ b/makefile
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -221,3 +221,13 @@
+ cmix_neural_r2: LFLAGS                            += -flto
+ cmix_neural_r2: cmix
+ 	mv cmix cmix_neural_r2
++
++# Stage-3 target: TF1 + FastWeights + BITLSTM32 ON; SEMCACHE and enwik9 Gate/Prompt/Z3 OFF.
++cmix_neural_r3: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1
++cmix_neural_r3: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1
++cmix_neural_r3: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1
++cmix_neural_r3: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1
++cmix_neural_r3: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1
++cmix_neural_r3: LFLAGS                            += -flto
++cmix_neural_r3: cmix
++	mv cmix cmix_neural_r3
