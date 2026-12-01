@@ -1,0 +1,303 @@
+diff --git a/makefile b/makefile
+index af97da4..f39d841 100644
+--- a/makefile
++++ b/makefile
+@@ -169,7 +169,7 @@ clean:
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -183,3 +183,12 @@ cmix_aux: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1
+ cmix_aux: LFLAGS                            += -fprofile-use=$(ROOT_DIR)/pgo_data -flto
+ cmix_aux: clean cmix
+ 	mv cmix cmix_aux
++
++cmix_neural: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1
++cmix_neural: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1
++cmix_neural: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1
++cmix_neural: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1
++cmix_neural: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1
++cmix_neural: LFLAGS                            += -flto
++cmix_neural: clean cmix
++	mv cmix cmix_neural
+diff --git a/src/bit_head.h b/src/bit_head.h
+index 96186a9..681aa1d 100644
+--- a/src/bit_head.h
++++ b/src/bit_head.h
+@@ -109,9 +109,19 @@ enum { kFeatSse = 1 };
+ // Constructed once per compression/decompression run.
+ bool Init();
+ 
++#ifndef NEURAL_HARNESS
++#define NEURAL_HARNESS 0
++#endif
++
++#if NEURAL_HARNESS
++// Stage 0 neural-off: keep BITLSTM disabled independently of g_aux.
++inline constexpr bool Enabled() { return false; }
++inline constexpr bool AuxOff() { return true; }
++#else
+ inline constexpr bool Enabled() { return true; }
+ 
+ inline bool AuxOff() { return vocab_frozen::g_aux; }
++#endif
+ 
+ inline constexpr bool MetaOff() { return false; }
+ 
+diff --git a/src/coder/decoder.cpp b/src/coder/decoder.cpp
+index 58f5d01..403a6ed 100644
+--- a/src/coder/decoder.cpp
++++ b/src/coder/decoder.cpp
+@@ -4,10 +4,12 @@ __attribute__((cold)) Decoder::Decoder(FILE* is, Predictor* p) : is_(is), x1_(0)
+     x2_(0xffffffff), x_(0), p_(p) {
+   // Identical registration to Encoder::Encoder: same pointers, same
+   // widths, same order, and before Init().  See there.
+-  bit_head::SetAux(p_->bitl_hid_, p_->bitl_n_hid_);
+-  bit_head::SetTf(p_->bitl_tf_, p_->bitl_n_tf_);
+-  bit_head::SetZone(p_->bitl_zone_);
+-  bit_head::Init();
++  if (bit_head::Enabled()) {
++    bit_head::SetAux(p_->bitl_hid_, p_->bitl_n_hid_);
++    bit_head::SetTf(p_->bitl_tf_, p_->bitl_n_tf_);
++    bit_head::SetZone(p_->bitl_zone_);
++    bit_head::Init();
++  }
+   for (int i = 0; i < 4; ++i) {
+     x_ = (x_ << 8) + (ReadByte() & 0xff);
+   }
+diff --git a/src/coder/encoder.cpp b/src/coder/encoder.cpp
+index c729966..84e0b6d 100644
+--- a/src/coder/encoder.cpp
++++ b/src/coder/encoder.cpp
+@@ -8,10 +8,12 @@ __attribute__((cold)) Encoder::Encoder(FILE* os, Predictor* p) : os_(os), x1_(0)
+   // call per coded bit, across a translation-unit boundary, into a unit built
+   // without -flto.  Encoder and Decoder register the identical things, which
+   // is what keeps the head in lockstep.
+-  bit_head::SetAux(p_->bitl_hid_, p_->bitl_n_hid_);
+-  bit_head::SetTf(p_->bitl_tf_, p_->bitl_n_tf_);
+-  bit_head::SetZone(p_->bitl_zone_);
+-  bit_head::Init();
++  if (bit_head::Enabled()) {
++    bit_head::SetAux(p_->bitl_hid_, p_->bitl_n_hid_);
++    bit_head::SetTf(p_->bitl_tf_, p_->bitl_n_tf_);
++    bit_head::SetZone(p_->bitl_zone_);
++    bit_head::Init();
++  }
+ }
+ 
+ // cold: once per coded byte, off the bit path; the PGO profile has no record
+diff --git a/src/console_progress.h b/src/console_progress.h
+index 9a8f47e..80a2515 100644
+--- a/src/console_progress.h
++++ b/src/console_progress.h
+@@ -19,9 +19,13 @@ inline unsigned long long next_pos = 0;   // stream position of the next line
+ 
+ // Embedded blocks of the self-extraction and the build helper print nothing.
+ inline bool Quiet() {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  return true;
++#else
+   if (transformer::BlobForm()) return true;
+   if (vocab_frozen::g_aux) return true;
+   return false;
++#endif
+ }
+ 
+ // Called from the progress tick of Compress() and Decompress().
+diff --git a/src/predictor.cpp b/src/predictor.cpp
+index e2af0ed..1dfb25c 100644
+--- a/src/predictor.cpp
++++ b/src/predictor.cpp
+@@ -856,6 +856,10 @@ __attribute__((noinline)) COLD_SIZE_ATTR void Predictor::SemInit() {
+ }
+ 
+ __attribute__((noinline)) void Predictor::SemByteStart(int strom_pb) {
++#if NEURAL_HARNESS
++  (void)strom_pb;
++  return;
++#endif
+   using namespace semantic_cache;
+   semantic_cache::State& s = sem_;
+   strom_pb &= 0xFF;   // the previous stream byte; recent_bytes_[0] is the last injected one behind an injection
+@@ -1395,6 +1399,9 @@ __attribute__((noinline)) void Predictor::SemUtLearn(int bit) {
+ // (P >= kSureE3 / 1000 for one value) keeps its probability, and the end
+ // stage does not learn on it (cell stays -1); the top-1 path stage runs.
+ __attribute__((noinline)) uint32_t Predictor::SemCorrect(uint32_t p32) {
++#if NEURAL_HARNESS
++  return p32;
++#endif
+   semantic_cache::State& s = sem_;
+   s.cell = -1;
+   constexpr uint32_t kSure = (uint32_t)((1000 - semantic_cache::kSureE3) * 4294967.296);
+@@ -1404,6 +1411,10 @@ __attribute__((noinline)) uint32_t Predictor::SemCorrect(uint32_t p32) {
+ }
+ 
+ __attribute__((noinline)) void Predictor::SemLearn(int bit) {
++#if NEURAL_HARNESS
++  (void)bit;
++  return;
++#endif
+   SemUtLearn(bit);
+   TreffLearn(bit);
+ }
+@@ -1414,6 +1425,12 @@ __attribute__((noinline)) void Predictor::SemLearn(int bit) {
+ // neighbours, on a byte injected behind the stream byte (observed without
+ // coding) and without a consistent neighbour
+ __attribute__((noinline)) void Predictor::SemPredBit() {
++#if NEURAL_HARNESS
++  sem_.ux = 0.0;
++  sem_.rok = 0;
++  sem_.rx = sem_.rc = 0.0;
++  return;
++#endif
+   semantic_cache::State& s = sem_;
+   s.ux = 0.0;
+   if (manager_.bit_context_ == 1u) {   // first bit of a byte
+diff --git a/src/runner.cpp b/src/runner.cpp
+index 4f9ee4a..2751f96 100644
+--- a/src/runner.cpp
++++ b/src/runner.cpp
+@@ -198,22 +198,38 @@ void ReadHeaderVocfix(FILE* is, unsigned long long* length,
+   vocab_frozen::FillVocab(vocab);
+ }
+ 
++#ifndef NEURAL_HARNESS
++#define NEURAL_HARNESS 0
++#endif
++
+ static inline bool AuthorBlockInert() {
++#if NEURAL_HARNESS
++  return true;
++#else
+   if (transformer::BlobForm()) return true;
+   if (vocab_frozen::g_aux) return true;
+   return false;
++#endif
+ }
+ 
+ static inline bool MetablockInert() {
++#if NEURAL_HARNESS
++  return true;
++#else
+   if (transformer::BlobForm()) return true;
+   if (vocab_frozen::g_aux) return true;
+   return false;
++#endif
+ }
+ 
+ static inline bool TimestampProgressInert() {
++#if NEURAL_HARNESS
++  return true;
++#else
+   if (transformer::BlobForm()) return true;
+   if (vocab_frozen::g_aux) return true;
+   return false;
++#endif
+ }
+ 
+ // The known bytes b[0..n) of the model side, coder and decoder alike: every
+@@ -537,8 +553,8 @@ __attribute__((noinline)) static void AfterStreamByte(Predictor* p, unsigned cha
+   // title span, the alias rows of this article are pushed through the
+   // transformer here, and through no other model: observed, never coded.
+   // Beginn/Ende (begin/end) bracket them for it.  Mirrored in Decompress().
+-  alias_context::aut.Observe(c);
+-  {
++  if (!MetablockInert()) {
++    alias_context::aut.Observe(c);
+     const unsigned char* blk = nullptr;
+     const int n = alias_context::aut.TakeBlock(&blk);
+     if (n) alias_prompt::Beginn(n);
+@@ -547,8 +563,8 @@ __attribute__((noinline)) static void AfterStreamByte(Predictor* p, unsigned cha
+     alias_prompt::Ende();
+     alias_title_subst::Ende();
+   }
+-  if (!AuthorBlockInert()) author_block::aut.Observe(c);
+-  {
++  if (!AuthorBlockInert()) {
++    author_block::aut.Observe(c);
+     const unsigned char* ab = nullptr;
+     const int an = author_block::aut.TakeBlock(&ab);
+     // The transformer must classify these bytes as a PROMPT block (feed 1
+@@ -644,10 +660,12 @@ void Compress(unsigned long long input_bytes, FILE* is,
+     census_block::aut.Report("compress");
+     metablock::mk.ByteWacht("compress", pos);
+   }
+-  redirect_table::tab.Schluss();
+-  alias_table::tab.Schluss();
+-  alias_context::aut.Finish();
+-  alias_context::aut.Report("compress");
++  if (!MetablockInert()) {
++    redirect_table::tab.Schluss();
++    alias_table::tab.Schluss();
++    alias_context::aut.Finish();
++    alias_context::aut.Report("compress");
++  }
+   if (!AuthorBlockInert()) {
+     author_block::aut.Finish();
+     author_block::aut.Report("compress");
+@@ -714,10 +732,12 @@ void Decompress(unsigned long long output_length, FILE* is,
+     census_block::aut.Report("decompress");
+     metablock::mk.ByteWacht("decompress", output_length);
+   }
+-  redirect_table::tab.Schluss();
+-  alias_table::tab.Schluss();
+-  alias_context::aut.Finish();
+-  alias_context::aut.Report("decompress");
++  if (!MetablockInert()) {
++    redirect_table::tab.Schluss();
++    alias_table::tab.Schluss();
++    alias_context::aut.Finish();
++    alias_context::aut.Report("decompress");
++  }
+   if (!AuthorBlockInert()) {
+     author_block::aut.Finish();
+     author_block::aut.Report("decompress");
+@@ -808,7 +828,19 @@ bool RunCompression(bool enable_preprocess, const std::string& input_path,
+   fseek(temp_in, 0L, SEEK_SET);
+ 
+   std::vector<bool> vocab(256, false);
+-#if AUX_BUILD
++#if NEURAL_HARNESS
++  {
++    const char* m = getenv("CMIX_NEURAL_VOCAB");
++    if (m && (strcmp(m, "256") == 0 || strcmp(m, "r0m") == 0 || strcmp(m, "R0m") == 0)) {
++      vocab_frozen::g_aux = true;
++    } else if (!m || strcmp(m, "208") == 0 || strcmp(m, "r0b") == 0 || strcmp(m, "R0b") == 0) {
++      vocab_frozen::g_aux = false;
++    } else {
++      fprintf(stderr, "invalid CMIX_NEURAL_VOCAB=%s (expected 208/r0b or 256/r0m)\n", m);
++      return false;
++    }
++  }
++#elif AUX_BUILD
+   vocab_frozen::g_aux = true;
+ #endif
+   vocab_frozen::FillVocab(&vocab);
+diff --git a/src/transformer.h b/src/transformer.h
+index 149329b..7852b6a 100644
+--- a/src/transformer.h
++++ b/src/transformer.h
+@@ -161,8 +161,19 @@ inline bool AuxStream() {
+   return vocab_frozen::g_aux;
+ }
+ 
++#ifndef NEURAL_HARNESS
++#define NEURAL_HARNESS 0
++#endif
++
++#if NEURAL_HARNESS
++// Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
++// independently of vocab_frozen::g_aux.
++inline constexpr bool Active() { return false; }
++inline constexpr bool Running() { return false; }
++#else
+ inline bool Active() { return !BlobForm() && !AuxStream(); }
+ inline bool Running() { return !BlobForm() && !AuxStream(); }
++#endif
+ 
+ // Output paths of the training-data dumps (link-context stream, prompt rows,
+ // match channel).  The release configuration writes no dumps.

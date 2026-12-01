@@ -1,0 +1,161 @@
+--- a/makefile
++++ b/makefile
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -194,20 +194,30 @@
+ 	mv cmix cmix_neural
+ 
+ # Matched Stage-1 experimental targets (invoke `make clean` before each sequential build).
+-cmix_neural_r0b: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
+-cmix_neural_r0b: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
+-cmix_neural_r0b: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
+-cmix_neural_r0b: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
+-cmix_neural_r0b: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r0b: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r0b: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r0b: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r0b: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0 -DNEURAL_FASTWEIGHTS=0
+ cmix_neural_r0b: LFLAGS                            += -flto
+ cmix_neural_r0b: cmix
+ 	mv cmix cmix_neural_r0b
+ 
+-cmix_neural_r1: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
+-cmix_neural_r1: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
+-cmix_neural_r1: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
+-cmix_neural_r1: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
+-cmix_neural_r1: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r1: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r1: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r1: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0
++cmix_neural_r1: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0
+ cmix_neural_r1: LFLAGS                            += -flto
+ cmix_neural_r1: cmix
+ 	mv cmix cmix_neural_r1
++
++# Stage-2 target: TF1 + FastWeights ON; BITLSTM, SEMCACHE, and enwik9 Gate/Prompt/Z3 OFF.
++cmix_neural_r2: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1
++cmix_neural_r2: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1
++cmix_neural_r2: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1
++cmix_neural_r2: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1
++cmix_neural_r2: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1
++cmix_neural_r2: LFLAGS                            += -flto
++cmix_neural_r2: cmix
++	mv cmix cmix_neural_r2
+--- a/src/transformer.h
++++ b/src/transformer.h
+@@ -167,6 +167,12 @@
+ #ifndef NEURAL_TF1_ONLY
+ #define NEURAL_TF1_ONLY 0
+ #endif
++#ifndef NEURAL_FASTWEIGHTS
++#define NEURAL_FASTWEIGHTS 0
++#endif
++#if NEURAL_FASTWEIGHTS && !NEURAL_TF1_ONLY
++#error "NEURAL_FASTWEIGHTS=1 requires NEURAL_TF1_ONLY=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
+--- a/src/tf1/tf1_engine.cpp
++++ b/src/tf1/tf1_engine.cpp
+@@ -485,7 +485,7 @@
+   }
+   // The fast-weight target is this stream token, if it was coded
+   // with a second-head row.
+-#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY || (defined(NEURAL_FASTWEIGHTS) && NEURAL_FASTWEIGHTS)
+   if (s.fw_have && s.fw_live && s.opt) {
+     s.opt->fw_update((uint8_t)token);
+   }
+@@ -752,7 +752,7 @@
+ // GPL-3.0-only): see tf1_engine.h.
+ const float* Tf1Engine::FwRow() {
+   Impl& s = *impl_;
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+   memcpy(s.fw_row.data(), s.probs.data(), sizeof(float) * 208);
+   s.fw_live = false;
+   return s.fw_row.data();
+--- a/src/tf1/opt/model_opt.cpp
++++ b/src/tf1/opt/model_opt.cpp
+@@ -25,6 +25,15 @@
+ 
+ #include "../../meld.h"
+ #include "model_opt.h"
++#ifndef NEURAL_TF1_ONLY
++#define NEURAL_TF1_ONLY 0
++#endif
++#ifndef NEURAL_FASTWEIGHTS
++#define NEURAL_FASTWEIGHTS 0
++#endif
++#if NEURAL_FASTWEIGHTS && !NEURAL_TF1_ONLY
++#error "NEURAL_FASTWEIGHTS=1 requires NEURAL_TF1_ONLY=1"
++#endif
+ #include "../../cold_size.h"
+ #include "../../semantic_cache.h"
+ 
+@@ -497,7 +506,7 @@
+ 
+   COLD_SIZE_ATTR explicit TransformerOptImpl(const char* path, AttnKind k) : kind(k) {
+     gelesen = true;
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+     fw_gel = false;
+ #else
+     fw_gel = true;
+@@ -976,7 +985,7 @@
+   // step on all dW_b with per-feature RMS preconditioning and the step
+   // schedule kappa_t = 1.5e-3 + 4.5e-3 / (1 + t / 8000).
+   __attribute__((noinline)) void fw_update(uint8_t y) {
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+     (void)y;
+     return;
+ #endif
+@@ -1188,7 +1197,7 @@
+       return;
+     }
+     zb_run();
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+     fw_gel = false;
+ #else
+     fw_gel = true;
+@@ -1214,7 +1223,7 @@
+       PSCOPE(PS_EL_HEAD);
+       head_plm_softcap_softmax(logits, prior_f32, dot192(M.plm_w, xn), probs208);
+       std::memcpy(probs_out, probs208, sizeof(float) * V);
+-#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY || (defined(NEURAL_FASTWEIGHTS) && NEURAL_FASTWEIGHTS)
+       fw_head();
+ #endif
+     }
+--- a/src/predictor.cpp
++++ b/src/predictor.cpp
+@@ -1785,7 +1785,7 @@
+           || timestamp_skip::Laeuft()
+          ) {
+         tf1_slot_->SetProbsNeutral();
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+         FwSetOff();
+ #else
+         FwSetNeutral();
+@@ -1793,7 +1793,7 @@
+       } else
+       {
+         tf1_slot_->SetProbs(tf1_row);
+-#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+         FwSetOff();
+ #else
+         FwSetRow();

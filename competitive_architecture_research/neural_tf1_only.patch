@@ -1,0 +1,442 @@
+--- a/makefile
++++ b/makefile
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -192,3 +192,22 @@
+ cmix_neural: LFLAGS                            += -flto
+ cmix_neural: clean cmix
+ 	mv cmix cmix_neural
++
++# Matched Stage-1 experimental targets (invoke `make clean` before each sequential build).
++cmix_neural_r0b: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=0
++cmix_neural_r0b: LFLAGS                            += -flto
++cmix_neural_r0b: cmix
++	mv cmix cmix_neural_r0b
++
++cmix_neural_r1: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1
++cmix_neural_r1: LFLAGS                            += -flto
++cmix_neural_r1: cmix
++	mv cmix cmix_neural_r1
+--- a/src/transformer.h
++++ b/src/transformer.h
+@@ -164,8 +164,11 @@
+ #ifndef NEURAL_HARNESS
+ #define NEURAL_HARNESS 0
+ #endif
++#ifndef NEURAL_TF1_ONLY
++#define NEURAL_TF1_ONLY 0
++#endif
+ 
+-#if NEURAL_HARNESS
++#if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
+ // independently of vocab_frozen::g_aux.
+ inline constexpr bool Active() { return false; }
+--- a/src/runner.cpp
++++ b/src/runner.cpp
+@@ -201,6 +201,9 @@
+ #ifndef NEURAL_HARNESS
+ #define NEURAL_HARNESS 0
+ #endif
++#ifndef NEURAL_TF1_ONLY
++#define NEURAL_TF1_ONLY 0
++#endif
+ 
+ static inline bool AuthorBlockInert() {
+ #if NEURAL_HARNESS
+@@ -831,6 +834,15 @@
+ #if NEURAL_HARNESS
+   {
+     const char* m = getenv("CMIX_NEURAL_VOCAB");
++#if NEURAL_TF1_ONLY
++    if (!m || strcmp(m, "208") == 0 || strcmp(m, "r0b") == 0 || strcmp(m, "R0b") == 0 ||
++        strcmp(m, "r1") == 0 || strcmp(m, "R1") == 0) {
++      vocab_frozen::g_aux = false;
++    } else {
++      fprintf(stderr, "invalid CMIX_NEURAL_VOCAB=%s under NEURAL_TF1_ONLY (g_aux must remain false)\n", m);
++      return false;
++    }
++#else
+     if (m && (strcmp(m, "256") == 0 || strcmp(m, "r0m") == 0 || strcmp(m, "R0m") == 0)) {
+       vocab_frozen::g_aux = true;
+     } else if (!m || strcmp(m, "208") == 0 || strcmp(m, "r0b") == 0 || strcmp(m, "R0b") == 0) {
+@@ -839,6 +851,7 @@
+       fprintf(stderr, "invalid CMIX_NEURAL_VOCAB=%s (expected 208/r0b or 256/r0m)\n", m);
+       return false;
+     }
++#endif
+   }
+ #elif AUX_BUILD
+   vocab_frozen::g_aux = true;
+--- a/src/tf1/tf1_gate.cpp
++++ b/src/tf1/tf1_gate.cpp
+@@ -45,7 +45,13 @@
+       , mb_nach_(false)
+       {
+   for (int i = 0; i < kZoneCount; ++i) arm_[i] = false;
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  ctx.zone = 0;
++  ctx.masked = 0;
++  ctx.pages = 0;
++#else
+   arm_[kZoneHdrblock] = true;
++#endif
+   r_anker_.Init(kAnker, 8);
+ }
+ 
+@@ -63,6 +69,13 @@
+ void CoderGate::Observe(unsigned char token) {
+   // book the token that was just processed
+   ++st_.tokens;
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)token;
++  zone_ = kZoneNone;
++  ctx.zone = 0;
++  ctx.masked = 0;
++  return;
++#endif
+   if (zone_ != kZoneNone) {}
+   G1Observe(token);
+ }
+@@ -205,6 +218,14 @@
+ }
+ 
+ void CoderGate::SetArms(const bool* arms, int cmtidx_form) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)arms; (void)cmtidx_form;
++  for (int i = 0; i < kZoneCount; ++i) arm_[i] = false;
++  zone_ = kZoneNone;
++  ctx.zone = 0;
++  ctx.masked = 0;
++  return;
++#endif
+   for (int i = 0; i < kZoneCount; ++i) arm_[i] = arms[i];
+   cmtidx_form_ = cmtidx_form;
+   if (!mf_raus_ && arm_[kZoneHdrblock]) {
+--- a/src/tf1/tf1_prompt.h
++++ b/src/tf1/tf1_prompt.h
+@@ -56,12 +56,16 @@
+ 
+ // The arms of the build: ArmsFromEnv() returns these.
+ constexpr Arms FesteArme() {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  return Arms{};
++#else
+   Arms a;
+   a.syn = true;
+   a.a2 = true;
+   a.a2n = true;
+   a.meta = true;
+   return a;
++#endif
+ }
+ 
+ // The coder fixes the prompt form at build time.  Its arms are
+@@ -165,8 +169,12 @@
+   int PreMetaFrom() const { return meta_pre_von_; }
+   int PreMetaTo() const { return meta_pre_bis_; }
+   bool ImRedirectBlock() const {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++    return false;
++#else
+     return PROMPT_ARM(meta) && page_ + (0)
+                           < 71148;
++#endif
+   }
+   void BlockZeile();
+   int ZwangByte() const;
+--- a/src/tf1/tf1_prompt.cpp
++++ b/src/tf1/tf1_prompt.cpp
+@@ -355,6 +355,9 @@
+ }
+ 
+ void CoderPrompt::PageBoundary() {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  return;
++#endif
+   redir_last_ = redir_now_;
+   NeueSeite();         // the resets of StartArticle(), then no prompt in the run
+   no_prompt_ = true;
+@@ -363,6 +366,22 @@
+ 
+ // ---- Observe --------------------------------------------------------------
+ void CoderPrompt::Observe(unsigned char token, bool piece_end) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)token;
++  have_pre_ = false;
++  have_post_ = false;
++  prior_next_ = false;
++  redir_now_ = false;
++  redir_last_ = false;
++  ++pos_;
++  if (piece_end) {
++    ++article_;
++    ++page_;
++    article_start_ = pos_;
++  }
++  LeerePre();
++  return;
++#endif
+   if (metablock::mk.ImTextanfang()) {
+     (void)piece_end;
+     prior_next_ = false;
+@@ -544,6 +563,10 @@
+ 
+ bool CoderPrompt::TakeSeitenVorblock(const unsigned char** toks, int* n,
+     int* meta_von, int* meta_bis) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)toks; (void)n; (void)meta_von; (void)meta_bis;
++  return false;
++#endif
+   if (!PROMPT_ARM(meta) || pos_ != article_start_) return false;
+   LeerePre();
+   SeitenVorblock(pos_);
+@@ -639,6 +662,9 @@
+ }
+ 
+ int CoderPrompt::ZwangByte() const {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  return -1;
++#endif
+   static const int32_t kVon[4] = { 220685, 234593, 234595, 234596 };
+   static const int32_t kBis[4] = { 234592, 234594, 234595, 235499 };
+   static const unsigned char kLen[4] = { 3, 4, 7, 4 };
+@@ -655,10 +681,17 @@
+ }
+ 
+ void CoderPrompt::PieceCut() {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  return;
++#endif
+   piece_rest_ = true;
+ }
+ 
+ bool CoderPrompt::TakePre(const unsigned char** toks, int* n) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)toks; (void)n;
++  return false;
++#endif
+   if (!have_pre_) return false;
+   have_pre_ = false;
+   *toks = pre_.data();
+@@ -667,6 +700,10 @@
+ }
+ 
+ bool CoderPrompt::TakePost(const unsigned char** toks, int* n) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)toks; (void)n;
++  return false;
++#endif
+   if (!have_post_) return false;
+   have_post_ = false;
+   *toks = post_.data();
+--- a/src/tf1/tf1_z3.cpp
++++ b/src/tf1/tf1_z3.cpp
+@@ -307,6 +307,12 @@
+ // CoderZ3: the coder side of the causal form
+ // ===========================================================================
+ COLD_SIZE_ATTR CoderZ3::CoderZ3(const Params& p) : p_(p) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  file_ = nullptr;
++  memset(tail_, 0xFF, sizeof(tail_));
++  prior0_given_ = true;
++  return;
++#endif
+   file_ = tmpfile();
+   if (!file_) __builtin_unreachable();
+   memset(tail_, 0xFF, sizeof(tail_));
+@@ -456,6 +462,10 @@
+ }
+ 
+ void CoderZ3::Observe(unsigned char token, bool piece_end) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)token; (void)piece_end;
++  return;
++#endif
+   Append(token);
+   for (int i = 0; i + 1 < (int)sizeof(tail_); ++i) tail_[i] = tail_[i + 1];
+   tail_[sizeof(tail_) - 1] = token;
+@@ -515,6 +525,10 @@
+ }
+ 
+ void CoderZ3::PageEnd(bool redirect) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)redirect;
++  return;
++#endif
+   if (s_lauf_ab_ > 0xFFFFFFFFLL) {
+     __builtin_unreachable();
+   }
+@@ -741,6 +755,10 @@
+ }
+ 
+ bool CoderZ3::TakePrefix(const unsigned char** toks, int* n) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  (void)toks; (void)n;
++  return false;
++#endif
+   if (!have_prefix_) return false;
+   have_prefix_ = false;
+   *toks = prefix_.data();
+--- a/src/tf1/tf1_engine.cpp
++++ b/src/tf1/tf1_engine.cpp
+@@ -485,17 +485,23 @@
+   }
+   // The fast-weight target is this stream token, if it was coded
+   // with a second-head row.
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (s.fw_have && s.fw_live && s.opt) {
+     s.opt->fw_update((uint8_t)token);
+   }
++#endif
+   s.fw_have = false;
+   s.fw_live = false;
+   const bool ta_tok = metablock::mk.ImTextanfang();
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (!ta_tok) rule_view::Byte((unsigned char)byte);
+   redirect_table::tab.Byte((unsigned char)byte);
+   if (ta_tok) alias_table::tab.Pause();
+   else
+   alias_table::tab.Byte((unsigned char)byte);
++#else
++  (void)ta_tok;
++#endif
+   // Gate: the flag for this token was fixed after the previous one; the
+   // automaton never looks forward.  feed = false means the transformer does
+   // not get the token as input at all: no step, KV cache and context stay
+@@ -519,6 +525,7 @@
+   const bool at_separator =
+       memcmp(s.window, SeparatorIndices(), s.sep_len) == 0;
+   bool redir_merge = false;
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (at_separator && s.prompt && s.prompt->InRedirect()) {
+     redir_merge = true;
+     s.prompt->CountMerge(!s.in_redir_run);
+@@ -526,16 +533,22 @@
+   } else if (at_separator) {
+     s.in_redir_run = false;
+   }
++#else
++  if (at_separator) s.in_redir_run = false;
++#endif
+   const bool doc_break = at_separator && !redir_merge;
+-    const unsigned long long piece_zaehler = s.doc_rows;
++  const unsigned long long piece_zaehler = s.doc_rows;
+   bool teilb_docbreak = false;
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (metablock::mk.SchliesstMit((unsigned char)byte) ||
+       metablock::mk.TaEndmarke((unsigned char)byte))
+     teilb_docbreak = true;
++#endif
+   bool piece_faellig = piece_zaehler >= kPieceGrenze;
+   const bool last_of_piece = doc_break || teilb_docbreak || piece_faellig;
+   const bool piece_cut = last_of_piece && !doc_break && !teilb_docbreak;
+   if (piece_cut) {}
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (!ta_tok)
+   if (rule_view::z3_orig) {
+     const unsigned char* fr = nullptr;
+@@ -552,6 +565,7 @@
+     if (redirect_table::tab.FromBytes() && byte == 0x0a) rule_view::z3_orig = true;
+   }
+   if (at_separator) s.z3->PageEnd(s.prompt->InRedirect());
++#endif
+   // Show the coded token to the gate automaton (same sequence on both sides).
+   // After this call the automaton answers for the next token.
+   if (s.gate) {
+@@ -738,6 +752,11 @@
+ // GPL-3.0-only): see tf1_engine.h.
+ const float* Tf1Engine::FwRow() {
+   Impl& s = *impl_;
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  memcpy(s.fw_row.data(), s.probs.data(), sizeof(float) * 208);
++  s.fw_live = false;
++  return s.fw_row.data();
++#endif
+   if (s.probs_from_tf && s.opt) {
+     // the same float16 rounding and 1e-6 floor as the transformer row
+     RowToHalves(s.opt->fw_probs(), s.fw_half.data());
+--- a/src/tf1/opt/model_opt.cpp
++++ b/src/tf1/opt/model_opt.cpp
+@@ -497,7 +497,11 @@
+ 
+   COLD_SIZE_ATTR explicit TransformerOptImpl(const char* path, AttnKind k) : kind(k) {
+     gelesen = true;
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++    fw_gel = false;
++#else
+     fw_gel = true;
++#endif
+     M.load(path);
+     const size_t kda_sz = sizeof(KdaState) * NKIMI;
+     const size_t kv_sz =
+@@ -972,6 +976,10 @@
+   // step on all dW_b with per-feature RMS preconditioning and the step
+   // schedule kappa_t = 1.5e-3 + 4.5e-3 / (1 + t / 8000).
+   __attribute__((noinline)) void fw_update(uint8_t y) {
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++    (void)y;
++    return;
++#endif
+     // The ring slot of this update; steps of update u - FWR
+     // that are still pending need its gx, so they go now.
+     const int32_t u = fw_u++;
+@@ -1180,7 +1188,11 @@
+       return;
+     }
+     zb_run();
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++    fw_gel = false;
++#else
+     fw_gel = true;
++#endif
+     tok = token;
+     zb_embed(*this);
+     zb_layers(this, 1, false, 0, NL, t);
+@@ -1202,7 +1214,9 @@
+       PSCOPE(PS_EL_HEAD);
+       head_plm_softcap_softmax(logits, prior_f32, dot192(M.plm_w, xn), probs208);
+       std::memcpy(probs_out, probs208, sizeof(float) * V);
++#if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+       fw_head();
++#endif
+     }
+     t++;
+   }
+--- a/src/predictor.cpp
++++ b/src/predictor.cpp
+@@ -1785,11 +1785,19 @@
+           || timestamp_skip::Laeuft()
+          ) {
+         tf1_slot_->SetProbsNeutral();
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++        FwSetOff();
++#else
+         FwSetNeutral();
++#endif
+       } else
+       {
+         tf1_slot_->SetProbs(tf1_row);
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++        FwSetOff();
++#else
+         FwSetRow();
++#endif
+       }
+     } else {
+       // no transformer: abstention row, arithmetically no slot at all.

@@ -1,0 +1,1521 @@
+--- a/makefile	2026-11-26 09:23:16.523301747 +0000
++++ b/makefile	2026-11-26 11:59:13.021549742 +0000
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r1_diag cmix_neural_r2_diag fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -221,3 +221,22 @@
+ cmix_neural_r2: LFLAGS                            += -flto
+ cmix_neural_r2: cmix
+ 	mv cmix cmix_neural_r2
++
++# Stage-2 passive diagnostic builds (NEURAL_DIAGNOSTICS=1 only on *_diag targets).
++cmix_neural_r1_diag: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r1_diag: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r1_diag: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r1_diag: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r1_diag: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=0 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r1_diag: LFLAGS                            += -flto
++cmix_neural_r1_diag: cmix
++	mv cmix cmix_neural_r1_diag
++
++cmix_neural_r2_diag: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2_diag: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2_diag: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2_diag: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2_diag: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_DIAGNOSTICS=1
++cmix_neural_r2_diag: LFLAGS                            += -flto
++cmix_neural_r2_diag: cmix
++	mv cmix cmix_neural_r2_diag
+diff -ruN a/src/coder/decoder.cpp b/src/coder/decoder.cpp
+--- a/src/coder/decoder.cpp	2026-11-25 19:16:25.040504481 +0000
++++ b/src/coder/decoder.cpp	2026-11-26 11:59:13.028906199 +0000
+@@ -1,5 +1,6 @@
+ #include "../invariants.h"
+ #include "decoder.h"
++#include "../stage2_diag.h"
+ __attribute__((cold)) Decoder::Decoder(FILE* is, Predictor* p) : is_(is), x1_(0),
+     x2_(0xffffffff), x_(0), p_(p) {
+   // Identical registration to Encoder::Encoder: same pointers, same
+@@ -30,6 +31,10 @@
+   {
+     const int forced = p_->ChrForced();
+     if (forced) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      stage2_diag::g_state.forced_bits++;
++      stage2_diag::g_state.total_bits++;
++#endif
+       p_->Predict();
+       const int bit = (forced > 0) ? 1 : 0;
+       p_->Perceive(bit);
+@@ -43,15 +48,23 @@
+       && !bit_head::MetaOff()
+       && !p_->AdepthSkipped()
+       ) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.iso_bitl_adjust_calls++;
++#endif
+     p = bit_head::Adjust(p, p_->bitl_stage1_, p_->bitl_n_stage1_,
+                           p_->bitl_m1raw_, p_->bitl_override_);
+     bb_bitl = p_->bitl_override_ ? 0 : 1;
+   }
+-  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p_->SemCorrect(floor_.P32(p,
++  const unsigned int p32_post = p_->SemCorrect(floor_.P32(p,
+       p_->bitl_override_,
+       p_->AdepthSkipped() ? 1 : 0,
+       bb_bitl, p_->bb_z_, p_->bitl_m1raw_, bit_head::MetaOff() ? 1 : 0,
+-      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7)));
++      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7));
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  if (bb_bitl) stage2_diag::g_state.iso_bb_bitl_nz++;
++  stage2_diag::RecordP32(p32_post);
++#endif
++  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p32_post);
+   int bit = 0;
+   if (x_ <= xmid) {
+     bit = 1;
+@@ -65,7 +78,12 @@
+       && !bit_head::AuxOff()
+       && !bit_head::MetaOff()
+       && !p_->AdepthSkipped()
+-      ) bit_head::Observe(bit);
++      ) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.iso_bitl_observe_calls++;
++#endif
++    bit_head::Observe(bit);
++  }
+   p_->Perceive(bit);
+ 
+   while (((x1_^x2_) & 0xff000000) == 0) {
+diff -ruN a/src/coder/encoder.cpp b/src/coder/encoder.cpp
+--- a/src/coder/encoder.cpp	2026-11-25 19:16:25.040233939 +0000
++++ b/src/coder/encoder.cpp	2026-11-26 11:59:13.028729234 +0000
+@@ -1,5 +1,6 @@
+ #include "../invariants.h"
+ #include "encoder.h"
++#include "../stage2_diag.h"
+ __attribute__((cold)) Encoder::Encoder(FILE* os, Predictor* p) : os_(os), x1_(0),
+     x2_(0xffffffff), p_(p) {
+   // Register the per-byte channel BEFORE Init(): Init() builds the
+@@ -33,6 +34,10 @@
+ 
+ void Encoder::Encode(int bit) {
+   if (p_->ChrForced()) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.forced_bits++;
++    stage2_diag::g_state.total_bits++;
++#endif
+     p_->Predict();
+     p_->Perceive(bit);
+     return;
+@@ -44,15 +49,23 @@
+       && !bit_head::MetaOff()
+       && !p_->AdepthSkipped()
+       ) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.iso_bitl_adjust_calls++;
++#endif
+     p = bit_head::Adjust(p, p_->bitl_stage1_, p_->bitl_n_stage1_,
+                           p_->bitl_m1raw_, p_->bitl_override_);
+     bb_bitl = p_->bitl_override_ ? 0 : 1;
+   }
+-  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p_->SemCorrect(floor_.P32(p,
++  const unsigned int p32_post = p_->SemCorrect(floor_.P32(p,
+       p_->bitl_override_,
+       p_->AdepthSkipped() ? 1 : 0,
+       bb_bitl, p_->bb_z_, p_->bitl_m1raw_, bit_head::MetaOff() ? 1 : 0,
+-      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7)));
++      (31 - __builtin_clz(p_->BbBitCtx() | 1u)) & 7));
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  if (bb_bitl) stage2_diag::g_state.iso_bb_bitl_nz++;
++  stage2_diag::RecordP32(p32_post);
++#endif
++  const unsigned int xmid = floor_stage::Mid(x1_, x2_, p32_post);
+   if (bit) {
+     x2_ = xmid;
+   } else {
+@@ -64,7 +77,12 @@
+       && !bit_head::AuxOff()
+       && !bit_head::MetaOff()
+       && !p_->AdepthSkipped()
+-      ) bit_head::Observe(bit);
++      ) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.iso_bitl_observe_calls++;
++#endif
++    bit_head::Observe(bit);
++  }
+   p_->Perceive(bit);
+ 
+   while (((x1_^x2_) & 0xff000000) == 0) {
+diff -ruN a/src/predictor.cpp b/src/predictor.cpp
+--- a/src/predictor.cpp	2026-11-26 09:23:16.531469853 +0000
++++ b/src/predictor.cpp	2026-11-26 11:59:13.027704157 +0000
+@@ -12,6 +12,7 @@
+ #include "vocab_frozen.h"
+ #include "mix_select.h"
+ #include "final_mix.h"
++#include "stage2_diag.h"
+ #include <cmath>
+ 
+ #include "transformer_gate_ctx.h"
+@@ -251,6 +252,10 @@
+   mixer_1_[0].E2ESeedHead(
+       (unsigned int)mixer_0_.size(),
+       (float)(mixer_chain::kSeed) * 0.001f / (float)mixer_0_.size());
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.pred_n0 = (uint64_t)mixer_0_.size();
++  stage2_diag::g_state.pred_aux_sz = (uint64_t)auxiliary_size_;
++#endif
+ 
+ }
+ 
+@@ -271,10 +276,43 @@
+ __attribute__((noinline)) void Predictor::FwSetInput(unsigned int i) {
+   fw_index_ = i;
+   layers_[0].SetInput(i, fw_slot_output);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    d.pred_fw_idx = (uint64_t)i;
++    const float v = layers_[0].Inputs()[i];
++    d.fw_l0_calls++;
++    d.fw_l0_abs_sum += std::fabs((double)v);
++    if (v != 0.0f) {
++      d.fw_l0_nz++;
++      if (d.first_fw_l0_nz_bit < 0) {
++        d.first_fw_l0_nz_bit = (int64_t)(d.fw_l0_calls - 1);
++        d.first_fw_l0_nz_byte = (int64_t)d.byte_updates;
++      }
++    }
++  }
++#endif
+ }
+ __attribute__((noinline)) void Predictor::FwSetStage1() {
+   layers_[1].SetStretchedInput(mixer_0_.size() + auxiliary_size_ + 1
+                                , layers_[0].Inputs()[fw_index_]);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    const unsigned int s1_idx = (unsigned int)(mixer_0_.size() + auxiliary_size_ + 1);
++    d.pred_s1_fw_idx = (uint64_t)s1_idx;
++    const float v = layers_[1].Inputs()[s1_idx];
++    d.fw_s1_calls++;
++    d.fw_s1_abs_sum += std::fabs((double)v);
++    if (v != 0.0f) {
++      d.fw_s1_nz++;
++      if (d.first_fw_s1_nz_bit < 0) {
++        d.first_fw_s1_nz_bit = (int64_t)(d.fw_s1_calls - 1);
++        d.first_fw_s1_nz_byte = (int64_t)d.byte_updates;
++      }
++    }
++  }
++#endif
+ }
+ __attribute__((noinline)) void Predictor::FwPerceive(int bit) {
+   fw_slot_->Perceive(bit);
+@@ -292,6 +330,20 @@
+ }
+ __attribute__((noinline)) void Predictor::FwPredictBit() {
+   fw_slot_output = fw_slot_->Predict()[0];
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    d.fw_predict_bit_calls++;
++    if (fw_slot_output != 0.0f) {
++      d.fw_slot_out_nz++;
++      if (d.first_fw_bit_nz_bit < 0) {
++        d.first_fw_bit_nz_bit = (int64_t)(d.fw_predict_bit_calls - 1);
++        d.first_fw_bit_nz_byte = (int64_t)d.byte_updates;
++      }
++    }
++    if (fw_slot_output != tf1_slot_output) d.fw_slot_diff_tf1_out++;
++  }
++#endif
+ }
+ // The selector of the layer-0 mixer lx1_agree with a transformer slot: the
+ // mass class of the favourite of the transformer row while that byte is still
+@@ -435,7 +487,21 @@
+   const float* s1 = &layers_[1].Inputs()[0];
+   // stage-1 row: fxcm at n0, transformer at n0 + 1, fast-weight row at n0 + 2
+   const float s4[final_mix::kExperts] = {s1[n0 + 1], s1[n0 + 2], layers_[0].Inputs()[mxs_ppmd_ix_], s1[n0]};
+-  return final_mix::BayMix(g_mxs_bay, zrow, s4);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    d.bay_calls++;
++    for (int k = 0; k < 4; ++k) {
++      d.bay_s4_abs_sum[k] += std::fabs((double)s4[k]);
++      if (s4[k] != 0.0f) d.bay_s4_nz[k]++;
++    }
++  }
++#endif
++  const float out_z = final_mix::BayMix(g_mxs_bay, zrow, s4);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.bay_z_abs_sum += std::fabs((double)out_z);
++#endif
++  return out_z;
+ }
+ static_assert(400 > 0 && 400 < 1000, "is a per-mille weight below 1000");
+ 
+@@ -450,6 +516,13 @@
+   const float e = final_mix::BayLearn(g_mxs_bay, bit, lr0);
+   mixer_1_[0].E2ESetErr(e);
+   mixer_1_[mix_select::kIa].E2ESetErr(e);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    for (int k = 0; k < 4; ++k) d.bay_pk_last[k] = g_mxs_bay.pk[k];
++    d.bay_w_last = (double)g_mxs_bay.w;
++  }
++#endif
+ }
+  float Predictor::Predict() {
+   fxcm_model_.PredictHalf();
+@@ -553,6 +626,9 @@
+   }
+   layers_[0].SetInput(input_index++, tf1_slot_output);
+   auto tf1_slot_index = input_index - 1;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.pred_tf1_idx = (uint64_t)tf1_slot_index;
++#endif
+ 
+   layers_[0].SetStretchedInput(input_index, word_label::Forward(wordlbl_));
+   ++input_index;
+@@ -624,6 +700,9 @@
+   bitl_n_stage1_ = (int)(mixer_0_.size() + auxiliary_size_);
+   ++bitl_n_stage1_;
+   MlAppend();   // the 13 columns behind the row (FW logit, bit position, path state)
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.pred_bitl_n_stage1 = (uint64_t)bitl_n_stage1_;
++#endif
+   SemAppend();   // the semantic-cache columns behind the row
+   bitl_m1raw_ = m1raw;
+   p = Sigmoid::Logistic(m1raw);
+@@ -860,6 +939,9 @@
+   (void)strom_pb;
+   return;
+ #endif
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_sem_bytestart_active++;
++#endif
+   using namespace semantic_cache;
+   semantic_cache::State& s = sem_;
+   strom_pb &= 0xFF;   // the previous stream byte; recent_bytes_[0] is the last injected one behind an injection
+@@ -1399,9 +1481,15 @@
+ // (P >= kSureE3 / 1000 for one value) keeps its probability, and the end
+ // stage does not learn on it (cell stays -1); the top-1 path stage runs.
+ __attribute__((noinline)) uint32_t Predictor::SemCorrect(uint32_t p32) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_sem_correct_calls++;
++#endif
+ #if NEURAL_HARNESS
+   return p32;
+ #endif
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_sem_override_calls++;
++#endif
+   semantic_cache::State& s = sem_;
+   s.cell = -1;
+   constexpr uint32_t kSure = (uint32_t)((1000 - semantic_cache::kSureE3) * 4294967.296);
+@@ -1415,6 +1503,9 @@
+   (void)bit;
+   return;
+ #endif
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_sem_learn_active++;
++#endif
+   SemUtLearn(bit);
+   TreffLearn(bit);
+ }
+@@ -1431,6 +1522,9 @@
+   sem_.rx = sem_.rc = 0.0;
+   return;
+ #endif
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_sem_pred_active++;
++#endif
+   semantic_cache::State& s = sem_;
+   s.ux = 0.0;
+   if (manager_.bit_context_ == 1u) {   // first bit of a byte
+@@ -1786,22 +1880,37 @@
+          ) {
+         tf1_slot_->SetProbsNeutral();
+ #if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++        stage2_diag::g_state.slot_fw_off_calls++;
++#endif
+         FwSetOff();
+ #else
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++        stage2_diag::g_state.slot_fw_neutral_calls++;
++#endif
+         FwSetNeutral();
+ #endif
+       } else
+       {
+         tf1_slot_->SetProbs(tf1_row);
+ #if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++        stage2_diag::g_state.slot_fw_off_calls++;
++#endif
+         FwSetOff();
+ #else
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++        stage2_diag::g_state.slot_fw_row_calls++;
++#endif
+         FwSetRow();
+ #endif
+       }
+     } else {
+       // no transformer: abstention row, arithmetically no slot at all.
+       tf1_slot_->SetProbsOff();
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      stage2_diag::g_state.slot_fw_off_calls++;
++#endif
+       FwSetOff();
+     }
+   }
+@@ -1810,6 +1919,9 @@
+   MlPath(byte_update);   // path state of the next bit (selector of the add rows)
+   fxcm_model_.Perceive(bit);
+   if (byte_update)manager_.bit_context_ = 1;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  if (byte_update) stage2_diag::g_state.byte_updates++;
++#endif
+ }
+ 
+  void Predictor::ObserveKnownBit(int bit) {
+diff -ruN a/src/runner.cpp b/src/runner.cpp
+--- a/src/runner.cpp	2026-11-25 21:18:04.628269924 +0000
++++ b/src/runner.cpp	2026-11-26 11:59:13.029742846 +0000
+@@ -37,6 +37,7 @@
+ #include "mixer_weights.h"
+ #include "vocab_frozen.h"
+ #include "run_mode.h"
++#include "stage2_diag.h"
+ 
+ static_assert(54857 <= 65360,
+     "exceeds the capacity of the code plan "
+@@ -167,6 +168,234 @@
+ 
+ #include "selfx_clean.h"
+ 
++
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++namespace stage2_diag {
++
++State g_state;
++
++void BeginRun(bool is_compress) {
++  std::memset(&g_state, 0, sizeof(g_state));
++  g_state.init_is_compress = is_compress ? 1ULL : 0ULL;
++#if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY
++  g_state.init_tf1_only = 1;
++#endif
++#if defined(NEURAL_FASTWEIGHTS) && NEURAL_FASTWEIGHTS
++  g_state.init_fastweights = 1;
++#endif
++  g_state.fw_apply_nnz_min = 0xFFFFFFFFULL;
++  g_state.fw_head_first_div_step = -1;
++  g_state.fw_probs_min = 1e30;
++  g_state.fw_denom_min = 1e30;
++  g_state.first_tf1_live_byte = -1;
++  g_state.first_fw_row_live_byte = -1;
++  g_state.first_fw_row_diff_tf1_byte = -1;
++  g_state.first_fw_bit_nz_bit = -1;
++  g_state.first_fw_bit_nz_byte = -1;
++  g_state.first_fw_l0_nz_bit = -1;
++  g_state.first_fw_l0_nz_byte = -1;
++  g_state.first_fw_s1_nz_bit = -1;
++  g_state.first_fw_s1_nz_byte = -1;
++  g_state.p32_fnv1a = 14695981039346656037ULL;
++  g_state.trace_fnv1a = 14695981039346656037ULL;
++  g_state.wrt_fnv1a = 14695981039346656037ULL;
++  const char* p32p = getenv("CMIX_DIAG_P32_OUT");
++  if (p32p && p32p[0]) g_state.p32_fp = fopen(p32p, "wb");
++  const char* trp = getenv("CMIX_DIAG_TRACE_OUT");
++  if (trp && trp[0]) g_state.trace_fp = fopen(trp, "w");
++}
++
++void RecordWrtFile(const char* path) {
++  FILE* fp = fopen(path, "rb");
++  if (!fp) return;
++  uint8_t buf[4096];
++  uint64_t h = 14695981039346656037ULL;
++  uint64_t total = 0;
++  const char* outp = getenv("CMIX_DIAG_WRT_OUT");
++  FILE* ofp = (outp && outp[0]) ? fopen(outp, "wb") : nullptr;
++  for (;;) {
++    size_t n = fread(buf, 1, sizeof(buf), fp);
++    if (n == 0) break;
++    total += (uint64_t)n;
++    for (size_t i = 0; i < n; ++i) h = FnvMixByte(h, buf[i]);
++    if (ofp) fwrite(buf, 1, n, ofp);
++  }
++  fclose(fp);
++  if (ofp) fclose(ofp);
++  g_state.wrt_bytes = total;
++  g_state.wrt_fnv1a = h;
++}
++
++void RecordP32(uint32_t p32) {
++  g_state.coded_bits++;
++  g_state.total_bits++;
++  g_state.p32_fnv1a = FnvMixU32(g_state.p32_fnv1a, p32);
++  if (g_state.p32_fp) fwrite(&p32, sizeof(uint32_t), 1, g_state.p32_fp);
++}
++
++void TraceLine(const char* line) {
++  for (const unsigned char* p = (const unsigned char*)line; *p; ++p) {
++    g_state.trace_fnv1a = FnvMixByte(g_state.trace_fnv1a, *p);
++  }
++  g_state.trace_fnv1a = FnvMixByte(g_state.trace_fnv1a, '\n');
++  if (g_state.trace_fp) {
++    fputs(line, g_state.trace_fp);
++    fputc('\n', g_state.trace_fp);
++  }
++}
++
++void PrintSummaryAndClose() {
++  const auto& d = g_state;
++  const auto& es = d.end_fw_snap;
++  if (d.p32_fp) { fflush(d.p32_fp); fclose(d.p32_fp); g_state.p32_fp = nullptr; }
++  if (d.trace_fp) { fflush(d.trace_fp); fclose(d.trace_fp); g_state.trace_fp = nullptr; }
++
++  fprintf(stderr,
++      "[DIAG_INIT] mode=%s tf1_only=%llu fastweights=%llu g_aux=%llu init_called=%llu "
++      "dW_nz=%llu pt_neg1=%llu pt_nonneg=%llu fw_t=%d fw_u=%d fw_gel=%llu "
++      "spool=%llu dW_off=%llu dW_bytes=%llu kda=%llu kv=%llu kst_nz=%llu\n",
++      d.init_is_compress ? "compress" : "decompress",
++      (unsigned long long)d.init_tf1_only,
++      (unsigned long long)d.init_fastweights,
++      (unsigned long long)d.init_g_aux,
++      (unsigned long long)d.init_called,
++      (unsigned long long)d.init_fw_dW_nz,
++      (unsigned long long)d.init_fw_pt_neg1,
++      (unsigned long long)d.init_fw_pt_nonneg,
++      d.init_fw_t, d.init_fw_u,
++      (unsigned long long)d.init_fw_gel,
++      (unsigned long long)d.init_spool_bytes,
++      (unsigned long long)d.init_fw_dW_off,
++      (unsigned long long)d.init_fw_dW_bytes,
++      (unsigned long long)d.init_bytes_kda,
++      (unsigned long long)d.init_bytes_kv,
++      (unsigned long long)d.init_kst_nz_bytes);
++
++  const uint64_t nnz_min = d.fw_apply_calls ? d.fw_apply_nnz_min : 0ULL;
++  const double nnz_mean = d.fw_apply_calls ? (double)d.fw_apply_nnz_sum / (double)d.fw_apply_calls : 0.0;
++  const double dx_mean = d.fw_head_calls ? d.fw_head_dx_l2_sum / (double)d.fw_head_calls : 0.0;
++  const double pmin = d.fw_head_calls ? d.fw_probs_min : 0.0;
++  const double dmin = d.opt_fw_update_calls ? d.fw_denom_min : 0.0;
++  const double hsh_mean = d.opt_fw_update_calls ? d.fw_hsh_sum / (double)d.opt_fw_update_calls : 0.0;
++
++  fprintf(stderr,
++      "[DIAG_EXEC] zb_run=%llu zb_fw_gel_nz=%llu step_tot=%llu step_read=%llu step_unread=%llu "
++      "fw_apply=%llu apply_layers=%llu,%llu,%llu,%llu nnz_min=%llu nnz_max=%llu nnz_mean=%.4f nnz_zero=%llu nnz_cap32=%llu "
++      "fw_head=%llu dx_nz=%llu dx_l2_mean=%.6g dx_l2_max=%.6g head_nan=%llu head_inf=%llu "
++      "diff1e6=%llu diff1e4=%llu first_div=%lld head_max_diff=%.6g pmin=%.6g pmax=%.6g sum_err=%.6g\n",
++      (unsigned long long)d.zb_run_calls, (unsigned long long)d.zb_run_fw_gel_nz,
++      (unsigned long long)d.opt_step_total, (unsigned long long)d.opt_step_read, (unsigned long long)d.opt_step_unread,
++      (unsigned long long)d.fw_apply_calls,
++      (unsigned long long)d.fw_apply_layer[0], (unsigned long long)d.fw_apply_layer[1],
++      (unsigned long long)d.fw_apply_layer[2], (unsigned long long)d.fw_apply_layer[3],
++      (unsigned long long)nnz_min, (unsigned long long)d.fw_apply_nnz_max, nnz_mean,
++      (unsigned long long)d.fw_apply_nnz_zero, (unsigned long long)d.fw_apply_nnz_cap32,
++      (unsigned long long)d.fw_head_calls, (unsigned long long)d.fw_head_dx_nz,
++      dx_mean, d.fw_head_dx_l2_max, (unsigned long long)d.fw_head_nan, (unsigned long long)d.fw_head_inf,
++      (unsigned long long)d.fw_head_diff_gt_1e6, (unsigned long long)d.fw_head_diff_gt_1e4,
++      (long long)d.fw_head_first_div_step, d.fw_head_max_abs_diff, pmin, d.fw_probs_max, d.fw_probs_sum_max_err);
++
++  fprintf(stderr,
++      "[DIAG_TF1] tf1_steps=%llu tf1_probs_tf=%llu tf1_probs_ppmd=%llu alias=%llu "
++      "tf1_fw_upd=%llu opt_fw_upd=%llu upd_on_break=%llu upd_on_tok0=%llu upd_skip_live0=%llu "
++      "slot_row=%llu slot_neut=%llu slot_off=%llu fwrow_live=%llu fwrow_fb=%llu fwrow_nan=%llu fwrow_floor_hits=%llu\n",
++      (unsigned long long)d.tf1_step_calls, (unsigned long long)d.tf1_step_probs_tf, (unsigned long long)d.tf1_step_probs_ppmd,
++      (unsigned long long)d.tf1_step_alias_calls,
++      (unsigned long long)d.tf1_fw_update_calls, (unsigned long long)d.opt_fw_update_calls,
++      (unsigned long long)d.fw_update_on_doc_break, (unsigned long long)d.fw_update_on_art_tok0,
++      (unsigned long long)d.fw_update_skipped_live0,
++      (unsigned long long)d.slot_fw_row_calls, (unsigned long long)d.slot_fw_neutral_calls, (unsigned long long)d.slot_fw_off_calls,
++      (unsigned long long)d.tf1_fw_row_live_calls, (unsigned long long)d.tf1_fw_row_fallback_calls,
++      (unsigned long long)d.tf1_fw_row_nan, (unsigned long long)d.tf1_fw_row_floor_hits);
++
++  const double v_mean = es.v_sum / 4096.0;
++  const double sq_mean = es.sq_sum / 4096.0;
++  const double es_vmin = d.has_end_fw_snap ? es.v_min : 0.0;
++  const double es_sqmin = d.has_end_fw_snap ? es.sq_min : 0.0;
++  fprintf(stderr,
++      "[DIAG_LEARN] col_step_fn=%llu col_ring=%llu col_over=%llu col_apply=%llu "
++      "kap_first=%.8g kap_last=%.8g step_first=%.8g step_last=%.8g denom_min=%.6g denom_max=%.6g denom_last=%.6g "
++      "hsh_mean=%.6g hsh_max=%.6g msd=%.6g,%.6g,%.6g,%.6g "
++      "end_opt_t=%lld end_fw_t=%d end_fw_u=%d end_pend=%llu end_pend_layers=%llu,%llu,%llu,%llu "
++      "mat_nz_el=%llu mat_nz_col=%llu mat_l2=%.6g mat_linf=%.6g "
++      "eff_nz_col=%llu eff_l2=%.6g eff_linf=%.6g "
++      "v_nz=%llu v_min=%.6g v_max=%.6g v_mean=%.6g sq_nz=%llu sq_min=%.6g sq_max=%.6g sq_mean=%.6g "
++      "gxr_nz=%llu gxr_max_l2=%.6g dW_nan=%llu dW_inf=%llu v_nan=%llu sq_nan=%llu\n",
++      (unsigned long long)d.fw_col_step_fn_calls, (unsigned long long)d.fw_col_step_ring_flush,
++      (unsigned long long)d.fw_col_step_overwrite, (unsigned long long)d.fw_col_step_apply_flush,
++      d.fw_kap_first, d.fw_kap_last, d.fw_step_first, d.fw_step_last,
++      dmin, d.fw_denom_max, d.fw_denom_last,
++      hsh_mean, d.fw_hsh_max,
++      d.fw_msd_last[0], d.fw_msd_last[1], d.fw_msd_last[2], d.fw_msd_last[3],
++      (long long)es.opt_t, es.fw_t, es.fw_u, (unsigned long long)es.pending_cols,
++      (unsigned long long)es.pending_by_layer[0], (unsigned long long)es.pending_by_layer[1],
++      (unsigned long long)es.pending_by_layer[2], (unsigned long long)es.pending_by_layer[3],
++      (unsigned long long)es.mat_nz_elems, (unsigned long long)es.mat_nz_cols, es.mat_l2, es.mat_linf,
++      (unsigned long long)es.eff_nz_cols, es.eff_l2, es.eff_linf,
++      (unsigned long long)es.v_nz, es_vmin, es.v_max, v_mean,
++      (unsigned long long)es.sq_nz, es_sqmin, es.sq_max, sq_mean,
++      (unsigned long long)es.gxr_nz_slots, es.gxr_max_l2,
++      (unsigned long long)es.dW_nan, (unsigned long long)es.dW_inf,
++      (unsigned long long)es.v_nan, (unsigned long long)es.sq_nan);
++
++  const double row_l1_mean = d.tf1_fw_row_live_calls ? d.fw_vs_tf1_row_l1_sum / (double)d.tf1_fw_row_live_calls : 0.0;
++  const double l0_mean = d.fw_l0_calls ? d.fw_l0_abs_sum / (double)d.fw_l0_calls : 0.0;
++  const double s1_mean = d.fw_s1_calls ? d.fw_s1_abs_sum / (double)d.fw_s1_calls : 0.0;
++  const double bay_n = d.bay_calls ? (double)d.bay_calls : 1.0;
++  fprintf(stderr,
++      "[DIAG_CONTRIB] n0=%llu aux_sz=%llu tf1_idx=%llu fw_idx=%llu s1_fw_idx=%llu bitl_s1=%llu "
++      "first_tf1_b=%lld first_fwrow_b=%lld first_fwdiff_b=%lld fw_tf1_diff=%llu row_l1_mean=%.6g row_l1_max=%.6g "
++      "fw_bit_calls=%llu fw_bit_nz=%llu fw_bit_diff_tf1=%llu first_bit_nz=%lld,%lld "
++      "l0_calls=%llu l0_nz=%llu l0_mean_abs=%.6g first_l0_nz=%lld,%lld "
++      "s1_calls=%llu s1_nz=%llu s1_mean_abs=%.6g first_s1_nz=%lld,%lld "
++      "bay_calls=%llu s4_mean=%.6g,%.6g,%.6g,%.6g s4_nz=%llu,%llu,%llu,%llu "
++      "bay_pk=%.6g,%.6g,%.6g,%.6g bay_w=%.6g bay_z_mean=%.6g\n",
++      (unsigned long long)d.pred_n0, (unsigned long long)d.pred_aux_sz,
++      (unsigned long long)d.pred_tf1_idx, (unsigned long long)d.pred_fw_idx,
++      (unsigned long long)d.pred_s1_fw_idx, (unsigned long long)d.pred_bitl_n_stage1,
++      (long long)d.first_tf1_live_byte, (long long)d.first_fw_row_live_byte, (long long)d.first_fw_row_diff_tf1_byte,
++      (unsigned long long)d.fw_vs_tf1_row_diff_count, row_l1_mean, d.fw_vs_tf1_row_l1_max,
++      (unsigned long long)d.fw_predict_bit_calls, (unsigned long long)d.fw_slot_out_nz,
++      (unsigned long long)d.fw_slot_diff_tf1_out,
++      (long long)d.first_fw_bit_nz_bit, (long long)d.first_fw_bit_nz_byte,
++      (unsigned long long)d.fw_l0_calls, (unsigned long long)d.fw_l0_nz, l0_mean,
++      (long long)d.first_fw_l0_nz_bit, (long long)d.first_fw_l0_nz_byte,
++      (unsigned long long)d.fw_s1_calls, (unsigned long long)d.fw_s1_nz, s1_mean,
++      (long long)d.first_fw_s1_nz_bit, (long long)d.first_fw_s1_nz_byte,
++      (unsigned long long)d.bay_calls,
++      d.bay_s4_abs_sum[0] / bay_n, d.bay_s4_abs_sum[1] / bay_n,
++      d.bay_s4_abs_sum[2] / bay_n, d.bay_s4_abs_sum[3] / bay_n,
++      (unsigned long long)d.bay_s4_nz[0], (unsigned long long)d.bay_s4_nz[1],
++      (unsigned long long)d.bay_s4_nz[2], (unsigned long long)d.bay_s4_nz[3],
++      d.bay_pk_last[0], d.bay_pk_last[1], d.bay_pk_last[2], d.bay_pk_last[3],
++      d.bay_w_last, d.bay_z_abs_sum / bay_n);
++
++  fprintf(stderr,
++      "[DIAG_SYNC_ISO] coded_bits=%llu forced_bits=%llu total_bits=%llu byte_updates=%llu "
++      "p32_fnv1a=%016llx trace_fnv1a=%016llx wrt_bytes=%llu wrt_fnv1a=%016llx "
++      "doc_breaks=%llu piece_cuts=%llu teilb=%llu begin_art=%llu ba_break=%llu ba_tok1=%llu "
++      "fw_ret_viol=%llu kv_clr_viol=%llu "
++      "iso_bitl_adj=%llu iso_bitl_obs=%llu iso_bb_bitl=%llu "
++      "iso_sem_calls=%llu iso_sem_ov=%llu iso_sem_lrn=%llu iso_sem_prd=%llu iso_sem_bs=%llu "
++      "iso_gate_msk=%llu iso_gate_nofeed=%llu iso_z3=%llu iso_prompt=%llu\n",
++      (unsigned long long)d.coded_bits, (unsigned long long)d.forced_bits, (unsigned long long)d.total_bits,
++      (unsigned long long)d.byte_updates,
++      (unsigned long long)d.p32_fnv1a, (unsigned long long)d.trace_fnv1a,
++      (unsigned long long)d.wrt_bytes, (unsigned long long)d.wrt_fnv1a,
++      (unsigned long long)d.doc_breaks_total, (unsigned long long)d.piece_cuts_total, (unsigned long long)d.teilb_docbreaks_total,
++      (unsigned long long)d.begin_article_calls, (unsigned long long)d.begin_article_on_doc_break, (unsigned long long)d.begin_article_on_tok1,
++      (unsigned long long)d.fw_retention_violations, (unsigned long long)d.kv_kda_clear_violations,
++      (unsigned long long)d.iso_bitl_adjust_calls, (unsigned long long)d.iso_bitl_observe_calls, (unsigned long long)d.iso_bb_bitl_nz,
++      (unsigned long long)d.iso_sem_correct_calls, (unsigned long long)d.iso_sem_override_calls,
++      (unsigned long long)d.iso_sem_learn_active, (unsigned long long)d.iso_sem_pred_active, (unsigned long long)d.iso_sem_bytestart_active,
++      (unsigned long long)d.iso_gate_masked, (unsigned long long)d.iso_gate_feed_false,
++      (unsigned long long)d.iso_z3_active, (unsigned long long)d.iso_prompt_active);
++  fflush(stderr);
++}
++
++}  // namespace stage2_diag
++#endif
++
+ void WriteHeaderVocfix(unsigned long long length, bool dictionary_used,
+     FILE* os) {
+   for (int i = 4; i >= 0; --i) {
+@@ -857,6 +1086,10 @@
+   vocab_frozen::g_aux = true;
+ #endif
+   vocab_frozen::FillVocab(&vocab);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.init_g_aux = vocab_frozen::g_aux ? 1ULL : 0ULL;
++  stage2_diag::RecordWrtFile(temp_path.c_str());
++#endif
+   WriteHeaderVocfix(temp_bytes, dictionary != NULL, data_out);
+ 
+   dict_article::strom = temp_bytes;
+@@ -909,6 +1142,10 @@
+     fclose(data_in);
+     fclose(temp_out);
+   }
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.init_g_aux = vocab_frozen::g_aux ? 1ULL : 0ULL;
++  stage2_diag::RecordWrtFile(temp_path.c_str());
++#endif
+   malloc_trim(0);
+   if (!text_start::Unpack(temp_path, !MetablockInert())) {
+     msg_note(537);
+@@ -1046,6 +1283,9 @@
+ 
+   std::string temp_path = output_path + ".cmix.temp";
+   const bool progress_encoding = argc > 1 && (argv[1][1] == 'c' || argv[1][1] == 'e');
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::BeginRun(progress_encoding);
++#endif
+   console_progress::Start(progress_encoding, output_path.c_str());
+ 
+   unsigned long long input_bytes = 0, output_bytes = 0;
+@@ -1225,6 +1465,9 @@
+   }
+ 
+ print_end_message:
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::PrintSummaryAndClose();
++#endif
+ #if !AUX_BUILD
+   {
+     const double progress_s = console_progress::End(progress_encoding);
+diff -ruN a/src/stage2_diag.h b/src/stage2_diag.h
+--- a/src/stage2_diag.h	1970-01-01 00:00:00.000000000 +0000
++++ b/src/stage2_diag.h	2026-11-26 11:59:13.021309245 +0000
+@@ -0,0 +1,241 @@
++#ifndef STAGE2_DIAG_H_
++#define STAGE2_DIAG_H_
++
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++
++#include <cmath>
++#include <cstdio>
++#include <cstring>
++#include <stdint.h>
++#include <stdio.h>
++
++namespace stage2_diag {
++
++struct FwSnapshot {
++  int64_t opt_t;
++  int32_t fw_t;
++  int32_t fw_u;
++  uint64_t pending_cols;
++  uint64_t pending_by_layer[4];
++  uint64_t mat_nz_elems;
++  uint64_t mat_nz_cols;
++  double mat_l2;
++  double mat_linf;
++  uint64_t eff_nz_cols;
++  double eff_l2;
++  double eff_linf;
++  uint64_t v_nz;
++  double v_min;
++  double v_max;
++  double v_sum;
++  uint64_t sq_nz;
++  double sq_min;
++  double sq_max;
++  double sq_sum;
++  uint64_t gxr_nz_slots;
++  double gxr_max_l2;
++  uint64_t kst_nz_bytes;
++  uint64_t dW_nan;
++  uint64_t dW_inf;
++  uint64_t v_nan;
++  uint64_t sq_nan;
++};
++
++struct State {
++  // Initialization (7.1.A)
++  uint64_t init_called;
++  uint64_t init_fw_dW_nz;
++  uint64_t init_fw_pt_neg1;
++  uint64_t init_fw_pt_nonneg;
++  int32_t init_fw_t;
++  int32_t init_fw_u;
++  uint64_t init_fw_gel;
++  uint64_t init_spool_bytes;
++  uint64_t init_fw_dW_off;
++  uint64_t init_fw_dW_bytes;
++  uint64_t init_bytes_kda;
++  uint64_t init_bytes_kv;
++  uint64_t init_kst_nz_bytes;
++  uint64_t init_g_aux;
++  uint64_t init_tf1_only;
++  uint64_t init_fastweights;
++  uint64_t init_is_compress;
++
++  // Execution (7.1.B)
++  uint64_t zb_run_calls;
++  uint64_t zb_run_in_scope;
++  uint64_t zb_run_fw_gel_nz;
++  uint64_t opt_step_total;
++  uint64_t opt_step_read;
++  uint64_t opt_step_unread;
++  uint64_t fw_apply_calls;
++  uint64_t fw_apply_layer[4];
++  uint64_t fw_apply_nnz_sum;
++  uint64_t fw_apply_nnz_min;
++  uint64_t fw_apply_nnz_max;
++  uint64_t fw_apply_nnz_zero;
++  uint64_t fw_apply_nnz_cap32;
++  uint64_t fw_head_calls;
++  uint64_t fw_head_dx_nz;
++  double fw_head_dx_l2_sum;
++  double fw_head_dx_l2_max;
++  uint64_t fw_head_nan;
++  uint64_t fw_head_inf;
++  uint64_t fw_head_diff_gt_1e6;
++  uint64_t fw_head_diff_gt_1e4;
++  int64_t fw_head_first_div_step;
++  double fw_head_max_abs_diff;
++  double fw_probs_min;
++  double fw_probs_max;
++  double fw_probs_sum_max_err;
++
++  uint64_t tf1_step_calls;
++  uint64_t tf1_step_probs_tf;
++  uint64_t tf1_step_probs_ppmd;
++  uint64_t tf1_step_alias_calls;
++  uint64_t tf1_fw_update_calls;
++  uint64_t opt_fw_update_calls;
++  uint64_t fw_update_on_doc_break;
++  uint64_t fw_update_on_art_tok0;
++  uint64_t fw_update_skipped_live0;
++
++  uint64_t slot_fw_row_calls;
++  uint64_t slot_fw_neutral_calls;
++  uint64_t slot_fw_off_calls;
++  uint64_t tf1_fw_row_live_calls;
++  uint64_t tf1_fw_row_fallback_calls;
++  uint64_t tf1_fw_row_nan;
++  uint64_t tf1_fw_row_floor_hits;
++
++  // Online learning (7.1.C)
++  uint64_t fw_col_step_fn_calls;
++  uint64_t fw_col_step_ring_flush;
++  uint64_t fw_col_step_overwrite;
++  uint64_t fw_col_step_apply_flush;
++  double fw_kap_first;
++  double fw_kap_last;
++  double fw_step_first;
++  double fw_step_last;
++  double fw_denom_min;
++  double fw_denom_max;
++  double fw_denom_last;
++  double fw_msd_last[4];
++  double fw_hsh_sum;
++  double fw_hsh_max;
++  FwSnapshot end_fw_snap;
++  uint64_t has_end_fw_snap;
++
++  // Prediction contribution & divergence (7.1.D)
++  uint64_t pred_n0;
++  uint64_t pred_aux_sz;
++  uint64_t pred_tf1_idx;
++  uint64_t pred_fw_idx;
++  uint64_t pred_s1_fw_idx;
++  uint64_t pred_bitl_n_stage1;
++  int64_t first_tf1_live_byte;
++  int64_t first_fw_row_live_byte;
++  int64_t first_fw_row_diff_tf1_byte;
++  uint64_t fw_vs_tf1_row_diff_count;
++  double fw_vs_tf1_row_l1_sum;
++  double fw_vs_tf1_row_l1_max;
++  uint64_t fw_predict_bit_calls;
++  uint64_t fw_slot_out_nz;
++  uint64_t fw_slot_diff_tf1_out;
++  int64_t first_fw_bit_nz_bit;
++  int64_t first_fw_bit_nz_byte;
++  uint64_t fw_l0_calls;
++  uint64_t fw_l0_nz;
++  double fw_l0_abs_sum;
++  int64_t first_fw_l0_nz_bit;
++  int64_t first_fw_l0_nz_byte;
++  uint64_t fw_s1_calls;
++  uint64_t fw_s1_nz;
++  double fw_s1_abs_sum;
++  int64_t first_fw_s1_nz_bit;
++  int64_t first_fw_s1_nz_byte;
++  uint64_t bay_calls;
++  double bay_s4_abs_sum[4];
++  uint64_t bay_s4_nz[4];
++  double bay_pk_last[4];
++  double bay_w_last;
++  double bay_z_abs_sum;
++
++  // Sync, boundaries, WRT & bit stream (7.1.E & 7.1.F)
++  uint64_t coded_bits;
++  uint64_t forced_bits;
++  uint64_t total_bits;
++  uint64_t byte_updates;
++  uint64_t p32_fnv1a;
++  uint64_t trace_fnv1a;
++  uint64_t wrt_bytes;
++  uint64_t wrt_fnv1a;
++
++  uint64_t doc_breaks_total;
++  uint64_t piece_cuts_total;
++  uint64_t teilb_docbreaks_total;
++  uint64_t begin_article_calls;
++  uint64_t begin_article_on_doc_break;
++  uint64_t begin_article_on_tok1;
++  uint64_t begin_article_on_alias;
++  uint64_t fw_retention_violations;
++  uint64_t kv_kda_clear_violations;
++  uint64_t prev_step_last_of_piece;
++  uint64_t pending_after_break_log;
++  uint64_t after_break_seq;
++
++  // Isolation verification
++  uint64_t iso_bitl_adjust_calls;
++  uint64_t iso_bitl_observe_calls;
++  uint64_t iso_bb_bitl_nz;
++  uint64_t iso_sem_correct_calls;
++  uint64_t iso_sem_override_calls;
++  uint64_t iso_sem_learn_active;
++  uint64_t iso_sem_pred_active;
++  uint64_t iso_sem_bytestart_active;
++  uint64_t iso_gate_masked;
++  uint64_t iso_gate_feed_false;
++  uint64_t iso_z3_active;
++  uint64_t iso_prompt_active;
++
++  FILE* p32_fp;
++  FILE* trace_fp;
++};
++
++extern State g_state;
++
++inline bool IsNanF32(float x) {
++  uint32_t u = 0;
++  __builtin_memcpy(&u, &x, 4);
++  return (u & 0x7f800000u) == 0x7f800000u && (u & 0x007fffffu) != 0;
++}
++
++inline bool IsInfF32(float x) {
++  uint32_t u = 0;
++  __builtin_memcpy(&u, &x, 4);
++  return (u & 0x7fffffffu) == 0x7f800000u;
++}
++
++inline uint64_t FnvMixByte(uint64_t h, uint8_t b) {
++  h ^= (uint64_t)b;
++  h *= 1099511628211ULL;
++  return h;
++}
++
++inline uint64_t FnvMixU32(uint64_t h, uint32_t v) {
++  h = FnvMixByte(h, (uint8_t)(v & 0xFFu));
++  h = FnvMixByte(h, (uint8_t)((v >> 8) & 0xFFu));
++  h = FnvMixByte(h, (uint8_t)((v >> 16) & 0xFFu));
++  h = FnvMixByte(h, (uint8_t)((v >> 24) & 0xFFu));
++  return h;
++}
++
++void BeginRun(bool is_compress);
++void RecordWrtFile(const char* path);
++void RecordP32(uint32_t p32);
++void TraceLine(const char* line);
++void PrintSummaryAndClose();
++
++}  // namespace stage2_diag
++
++#endif
++#endif
+diff -ruN a/src/tf1/opt/model_opt.cpp b/src/tf1/opt/model_opt.cpp
+--- a/src/tf1/opt/model_opt.cpp	2026-11-26 09:23:16.530483636 +0000
++++ b/src/tf1/opt/model_opt.cpp	2026-11-26 11:59:13.023300246 +0000
+@@ -25,6 +25,7 @@
+ 
+ #include "../../meld.h"
+ #include "model_opt.h"
++#include "../../stage2_diag.h"
+ #ifndef NEURAL_TF1_ONLY
+ #define NEURAL_TF1_ONLY 0
+ #endif
+@@ -528,6 +529,34 @@
+     else
+       kvi = reinterpret_cast<AttnKV*>(spool.p + kda_sz);
+     for (int i = 0; i < NKIMI; i++) kda_layer_reset(kst[i]);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    {
++      auto& d = stage2_diag::g_state;
++      d.init_called = 1;
++      d.init_spool_bytes = (uint64_t)(kda_sz + kv_sz + fw_sz);
++      d.init_bytes_kda = (uint64_t)kda_sz;
++      d.init_bytes_kv = (uint64_t)kv_sz;
++      d.init_fw_dW_off = (uint64_t)(kda_sz + kv_sz);
++      d.init_fw_dW_bytes = (uint64_t)fw_sz;
++      d.init_fw_t = fw_t;
++      d.init_fw_u = fw_u;
++      d.init_fw_gel = fw_gel ? 1ULL : 0ULL;
++      const size_t total_fw = size_t(FWK) * DMLP * D;
++      for (size_t i = 0; i < total_fw; ++i) {
++        if (fw_dW[i] != 0.0f) d.init_fw_dW_nz++;
++      }
++      for (int b = 0; b < FWK; ++b) {
++        for (int j = 0; j < DMLP; ++j) {
++          if (fw_pt[b][j] == -1) d.init_fw_pt_neg1++;
++          else d.init_fw_pt_nonneg++;
++        }
++      }
++      const uint8_t* kp = reinterpret_cast<const uint8_t*>(kst);
++      for (size_t i = 0; i < kda_sz; ++i) {
++        if (kp[i] != 0) d.init_kst_nz_bytes++;
++      }
++    }
++#endif
+   }
+ 
+   void begin(int64_t rope_position_offset) {
+@@ -772,8 +801,15 @@
+     }
+     // The relu^2 code of the last FWK MLPs, on read rows only (fw_gel; then
+     // r is this object, n = 1, and fw_apply reads its q768 and idx768).
+-    if (fw_gel && l >= NL - FWK)
++    if (fw_gel && l >= NL - FWK) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      auto& d = stage2_diag::g_state;
++      if (d.zb_run_in_scope) d.zb_run_fw_gel_nz++;
++      const int fwb = l - (NL - FWK);
++      if (fwb >= 0 && fwb < 4) d.fw_apply_layer[fwb]++;
++#endif
+       fw_apply(l - (NL - FWK), r->nnz, mm.down_s_act);
++    }
+   }
+ 
+   // the embedding of row r (token r.tok, prior row r.prior_f32, side channels
+@@ -875,6 +911,10 @@
+     const int n = zn;
+     if (n == 0) return;
+     zn = 0;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.zb_run_calls++;
++    stage2_diag::g_state.zb_run_in_scope = 1;
++#endif
+ #ifdef FX2_PROF
+     PSCOPE(PS_ZB_RUN);
+ #endif
+@@ -888,6 +928,9 @@
+     zb_layers(zr, n, true, 0, NL, t);
+     std::memcpy(xn, zr[n - 1].xn, sizeof(float) * D);
+     t += n;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.zb_run_in_scope = 0;
++#endif
+   }
+ 
+   // Only the FW_TOPK largest codes of a block take part
+@@ -910,6 +953,9 @@
+ 
+   // One column's pending dW step, col -= c * gx.
+   __attribute__((noinline)) void fw_col_step(float* col, float c, const float* gx) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.fw_col_step_fn_calls++;
++#endif
+     const __m256 vc = _mm256_set1_ps(c);
+     for (int j = 0; j < D; j += 8)
+       _mm256_store_ps(col + j, _mm256_sub_ps(_mm256_load_ps(col + j),
+@@ -930,6 +976,20 @@
+     for (int k = 0; k < nnz; k++) h[k] = float(q768[lst[k]]) * s;
+     float* const dWb = fw_dW + size_t(b) * DMLP * D;
+     int32_t* const pt = fw_pt[b];
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    {
++      auto& d = stage2_diag::g_state;
++      d.fw_apply_calls++;
++      d.fw_apply_nnz_sum += (uint64_t)nnz;
++      if ((uint64_t)nnz < d.fw_apply_nnz_min) d.fw_apply_nnz_min = (uint64_t)nnz;
++      if ((uint64_t)nnz > d.fw_apply_nnz_max) d.fw_apply_nnz_max = (uint64_t)nnz;
++      if (nnz == 0) d.fw_apply_nnz_zero++;
++      if (nnz == 32) d.fw_apply_nnz_cap32++;
++      for (int k = 0; k < nnz; ++k) {
++        if (pt[lst[k]] >= 0) d.fw_col_step_apply_flush++;
++      }
++    }
++#endif
+     const float* const pc = fw_pc[b];
+     for (int jc = 0; jc < D; jc += 64) {
+       __m256 a[8];
+@@ -977,6 +1037,39 @@
+     std::memcpy(raw, fw_logits, sizeof(raw));
+     head_softcap_softmax(fw_logits, fw_probs208);  // fw_logits -> 15 tanh(l/15)
+     head_plm_softcap_softmax(raw, prior_f32, dot192(M.plm_w, fw_xn), fw_probs208);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    {
++      auto& d = stage2_diag::g_state;
++      const int64_t step_idx = (int64_t)d.fw_head_calls;
++      d.fw_head_calls++;
++      double dx_sq = 0.0;
++      for (int i = 0; i < D; ++i) dx_sq += (double)fw_dx[i] * (double)fw_dx[i];
++      const double dx_l2 = std::sqrt(dx_sq);
++      if (dx_l2 > 0.0) d.fw_head_dx_nz++;
++      d.fw_head_dx_l2_sum += dx_l2;
++      if (dx_l2 > d.fw_head_dx_l2_max) d.fw_head_dx_l2_max = dx_l2;
++      double sum_p = 0.0;
++      double max_diff = 0.0;
++      for (int i = 0; i < V; ++i) {
++        const float fp = fw_probs208[i];
++        if (stage2_diag::IsNanF32(fp)) d.fw_head_nan++;
++        if (stage2_diag::IsInfF32(fp)) d.fw_head_inf++;
++        sum_p += (double)fp;
++        if ((double)fp < d.fw_probs_min) d.fw_probs_min = (double)fp;
++        if ((double)fp > d.fw_probs_max) d.fw_probs_max = (double)fp;
++        const double ad = std::fabs((double)fp - (double)probs208[i]);
++        if (ad > max_diff) max_diff = ad;
++      }
++      const double serr = std::fabs(sum_p - 1.0);
++      if (serr > d.fw_probs_sum_max_err) d.fw_probs_sum_max_err = serr;
++      if (max_diff > d.fw_head_max_abs_diff) d.fw_head_max_abs_diff = max_diff;
++      if (max_diff > 1.0e-6) {
++        d.fw_head_diff_gt_1e6++;
++        if (d.fw_head_first_div_step < 0) d.fw_head_first_div_step = step_idx;
++      }
++      if (max_diff > 1.0e-4) d.fw_head_diff_gt_1e4++;
++    }
++#endif
+   }
+ 
+   // Backward and update on the last read row's second-head prediction with
+@@ -991,6 +1084,9 @@
+ #endif
+     // The ring slot of this update; steps of update u - FWR
+     // that are still pending need its gx, so they go now.
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.opt_fw_update_calls++;
++#endif
+     const int32_t u = fw_u++;
+     float* const gx = fw_gxr[u & (FWR - 1)];
+     if (u >= FWR) {
+@@ -1002,6 +1098,9 @@
+           while (mk) {
+             const int j = j0 + __builtin_ctz(mk);
+             mk &= mk - 1;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++            stage2_diag::g_state.fw_col_step_ring_flush++;
++#endif
+             fw_col_step(fw_dW + (size_t(b) * DMLP + j) * D, fw_pc[b][j], gx);
+             fw_pt[b][j] = -1;
+           }
+@@ -1082,15 +1181,36 @@
+       }
+     }
+     const float step = float(kap) / (1.0f + hsh);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    {
++      auto& d = stage2_diag::g_state;
++      if (d.opt_fw_update_calls == 1) {
++        d.fw_kap_first = kap;
++        d.fw_step_first = (double)step;
++      }
++      d.fw_kap_last = kap;
++      d.fw_step_last = (double)step;
++      d.fw_denom_last = (double)fw_denom;
++      if ((double)fw_denom < d.fw_denom_min) d.fw_denom_min = (double)fw_denom;
++      if ((double)fw_denom > d.fw_denom_max) d.fw_denom_max = (double)fw_denom;
++      d.fw_hsh_sum += (double)hsh;
++      if ((double)hsh > d.fw_hsh_max) d.fw_hsh_max = (double)hsh;
++      for (int b = 0; b < FWK; ++b) d.fw_msd_last[b] = (double)fw_msd[b];
++    }
++#endif
+     // the dW step itself stays pending (see the members)
+     for (int b = 0; b < FWK; b++) {
+       const uint16_t* const idx = fw_idx[b];
+       const float* const sh = fw_sh[b];
+       for (int k = 0; k < fw_nnz[b]; k++) {
+         const int j = idx[k];
+-        if (fw_pt[b][j] >= 0)   // an update without a read row in between
++        if (fw_pt[b][j] >= 0) {  // an update without a read row in between
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++          stage2_diag::g_state.fw_col_step_overwrite++;
++#endif
+           fw_col_step(fw_dW + (size_t(b) * DMLP + j) * D, fw_pc[b][j],
+                       fw_gxr[fw_pt[b][j] & (FWR - 1)]);
++        }
+         fw_pt[b][j] = u;
+         fw_pc[b][j] = step * sh[k];
+       }
+@@ -1191,11 +1311,20 @@
+ 
+   // prior must be the cap-208 internal buffer with pads [205..208) zeroed
+   void step(uint8_t token, float* probs_out) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.opt_step_total++;
++#endif
+     if (!gelesen) {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      stage2_diag::g_state.opt_step_unread++;
++#endif
+       gelesen = true;
+       zb_push(token);
+       return;
+     }
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.opt_step_read++;
++#endif
+     zb_run();
+ #if defined(NEURAL_TF1_ONLY) && NEURAL_TF1_ONLY && (!defined(NEURAL_FASTWEIGHTS) || !NEURAL_FASTWEIGHTS)
+     fw_gel = false;
+@@ -1241,6 +1370,94 @@
+   impl->begin(rope_position_offset);
+ }
+ 
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++void TransformerOpt::diag_snapshot_fw(void* out_snap) const {
++  auto* s = reinterpret_cast<stage2_diag::FwSnapshot*>(out_snap);
++  std::memset(s, 0, sizeof(*s));
++  s->opt_t = impl->t;
++  s->fw_t = impl->fw_t;
++  s->fw_u = impl->fw_u;
++  s->v_min = 1e30;
++  s->sq_min = 1e30;
++  constexpr int kFwk = TransformerOptImpl::FWK;
++  constexpr int kFwr = TransformerOptImpl::FWR;
++  const size_t n_col = size_t(kFwk) * DMLP;
++  double mat_sq = 0.0, eff_sq = 0.0;
++  float col_eff[D];
++  for (int b = 0; b < kFwk; ++b) {
++    for (int j = 0; j < DMLP; ++j) {
++      const float* col = impl->fw_dW + (size_t(b) * DMLP + j) * D;
++      const int32_t pt = impl->fw_pt[b][j];
++      const float pc = impl->fw_pc[b][j];
++      const float* gx = (pt >= 0) ? impl->fw_gxr[pt & (kFwr - 1)] : nullptr;
++      if (pt >= 0) {
++        s->pending_cols++;
++        if (b < 4) s->pending_by_layer[b]++;
++      }
++      bool mat_col_nz = false;
++      bool eff_col_nz = false;
++      for (int i = 0; i < D; ++i) {
++        const float w = col[i];
++        if (stage2_diag::IsNanF32(w)) s->dW_nan++;
++        else if (stage2_diag::IsInfF32(w)) s->dW_inf++;
++        if (w != 0.0f) {
++          s->mat_nz_elems++;
++          mat_col_nz = true;
++          const double aw = std::fabs((double)w);
++          if (aw > s->mat_linf) s->mat_linf = aw;
++          mat_sq += (double)w * (double)w;
++        }
++        const float ew = gx ? (w - pc * gx[i]) : w;
++        col_eff[i] = ew;
++        if (ew != 0.0f) {
++          eff_col_nz = true;
++          const double aew = std::fabs((double)ew);
++          if (aew > s->eff_linf) s->eff_linf = aew;
++          eff_sq += (double)ew * (double)ew;
++        }
++      }
++      if (mat_col_nz) s->mat_nz_cols++;
++      if (eff_col_nz) s->eff_nz_cols++;
++
++      const float vv = impl->fw_v[b][j];
++      if (stage2_diag::IsNanF32(vv)) s->v_nan++;
++      else {
++        if (vv != 0.0f) s->v_nz++;
++        if ((double)vv < s->v_min) s->v_min = (double)vv;
++        if ((double)vv > s->v_max) s->v_max = (double)vv;
++        s->v_sum += (double)vv;
++      }
++      const float sqv = impl->fw_sq[b][j];
++      if (stage2_diag::IsNanF32(sqv)) s->sq_nan++;
++      else {
++        if (sqv != 0.0f) s->sq_nz++;
++        if ((double)sqv < s->sq_min) s->sq_min = (double)sqv;
++        if ((double)sqv > s->sq_max) s->sq_max = (double)sqv;
++        s->sq_sum += (double)sqv;
++      }
++    }
++  }
++  (void)n_col;
++  s->mat_l2 = std::sqrt(mat_sq);
++  s->eff_l2 = std::sqrt(eff_sq);
++  for (int slot = 0; slot < kFwr; ++slot) {
++    double sl_sq = 0.0;
++    for (int i = 0; i < D; ++i) {
++      const float g = impl->fw_gxr[slot][i];
++      sl_sq += (double)g * (double)g;
++    }
++    if (sl_sq > 0.0) s->gxr_nz_slots++;
++    const double l2 = std::sqrt(sl_sq);
++    if (l2 > s->gxr_max_l2) s->gxr_max_l2 = l2;
++  }
++  const size_t kda_sz = sizeof(KdaState) * NKIMI;
++  const uint8_t* kp = reinterpret_cast<const uint8_t*>(impl->kst);
++  for (size_t i = 0; i < kda_sz; ++i) {
++    if (kp[i] != 0) s->kst_nz_bytes++;
++  }
++}
++#endif
++
+ void TransformerOpt::step(uint8_t token, const uint16_t* prior_f16,
+                           float* probs_out) {
+   prior_f16_to_f32(prior_f16, impl->prior_f32);  // exact; pads zeroed
+diff -ruN a/src/tf1/opt/model_opt.h b/src/tf1/opt/model_opt.h
+--- a/src/tf1/opt/model_opt.h	2026-11-24 19:56:50.490296122 +0000
++++ b/src/tf1/opt/model_opt.h	2026-11-26 11:59:13.022408700 +0000
+@@ -96,6 +96,9 @@
+   // row also gives a second head on x + sum_b dW_b h_b.  fw_update(y): one step
+   // of the dW_b on the LAST read row with target y, before the next read row.
+   void fw_update(uint8_t target);
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  void diag_snapshot_fw(void* out_snap) const;
++#endif
+   // the V second-head probabilities of the last read row (valid until the
+   // next read row)
+   const float* fw_probs() const;
+diff -ruN a/src/tf1/tf1_engine.cpp b/src/tf1/tf1_engine.cpp
+--- a/src/tf1/tf1_engine.cpp	2026-11-26 09:23:16.529326869 +0000
++++ b/src/tf1/tf1_engine.cpp	2026-11-26 11:59:13.023839607 +0000
+@@ -31,6 +31,7 @@
+ 
+ #include "model.h"          // fp32 reference engine (Ivanov, cpp_infer/src)
+ #include "opt/model_opt.h"  // optimized engine  (Ivanov, cpp_infer/src/opt)
++#include "../stage2_diag.h"
+ static_assert(300 >= 0 && 300 <= 10000,
+               "is the floor in units of 1e-10 (0 = 1e-6)");
+ // Floor of the transformer row handed to its slot.  The row arrives as float16
+@@ -410,6 +411,12 @@
+ LOAD_PATH_ATTR Tf1Engine::~Tf1Engine() {
+   // Loss report (off unless the constructor enables it).
+   // Close the last article before the document-length check below.
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  if (impl_->opt) {
++    impl_->opt->diag_snapshot_fw(&stage2_diag::g_state.end_fw_snap);
++    stage2_diag::g_state.has_end_fw_snap = 1;
++  }
++#endif
+   if (impl_->prompt) impl_->prompt->Finish();
+   ReportChannels();
+   delete impl_->z3;
+@@ -462,6 +469,9 @@
+     RowToFloats(s.half.data(), s.probs.data());
+     s.probs_from_tf = true;
+     RowFloor(s.probs.data(), ((float)(300) * 1e-10f));
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::g_state.tf1_step_alias_calls++;
++#endif
+     return s.probs.data();
+   }
+ 
+@@ -485,6 +495,16 @@
+   }
+   // The fast-weight target is this stream token, if it was coded
+   // with a second-head row.
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  const uint64_t diag_byte_idx = stage2_diag::g_state.tf1_step_calls++;
++  const bool diag_fw_will_update = (s.fw_have && s.fw_live && s.opt);
++  if (diag_fw_will_update) {
++    stage2_diag::g_state.tf1_fw_update_calls++;
++    if (stage2_diag::g_state.prev_step_last_of_piece) stage2_diag::g_state.fw_update_on_art_tok0++;
++  } else if (s.fw_have && !s.fw_live) {
++    stage2_diag::g_state.fw_update_skipped_live0++;
++  }
++#endif
+ #if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY || (defined(NEURAL_FASTWEIGHTS) && NEURAL_FASTWEIGHTS)
+   if (s.fw_have && s.fw_live && s.opt) {
+     s.opt->fw_update((uint8_t)token);
+@@ -548,6 +568,17 @@
+   const bool last_of_piece = doc_break || teilb_docbreak || piece_faellig;
+   const bool piece_cut = last_of_piece && !doc_break && !teilb_docbreak;
+   if (piece_cut) {}
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    if (diag_fw_will_update && doc_break) d.fw_update_on_doc_break++;
++    if (doc_break) d.doc_breaks_total++;
++    if (piece_cut) d.piece_cuts_total++;
++    if (teilb_docbreak) d.teilb_docbreaks_total++;
++    if (s.gate_masked) d.iso_gate_masked++;
++    if (!gate_feed) d.iso_gate_feed_false++;
++  }
++#endif
+ #if !defined(NEURAL_TF1_ONLY) || !NEURAL_TF1_ONLY
+   if (!ta_tok)
+   if (rule_view::z3_orig) {
+@@ -583,8 +614,46 @@
+     s.probs_from_tf = false;
+     s.article_tokens = 0;
+     s.NewDocument();
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    stage2_diag::FwSnapshot sb, sa;
++    if (s.opt) s.opt->diag_snapshot_fw(&sb);
++    else std::memset(&sb, 0, sizeof(sb));
++    const unsigned long long pre_doc_rows = piece_zaehler;
++#endif
+     if (s.opt) s.opt->begin_article();
+     s.doc_begun = true;
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++    {
++      auto& d = stage2_diag::g_state;
++      d.begin_article_calls++;
++      d.begin_article_on_doc_break++;
++      if (s.opt) s.opt->diag_snapshot_fw(&sa);
++      else std::memset(&sa, 0, sizeof(sa));
++      const bool fw_ok =
++          (sb.fw_t == sa.fw_t) && (sb.fw_u == sa.fw_u) &&
++          (sb.pending_cols == sa.pending_cols) &&
++          (std::fabs(sb.mat_l2 - sa.mat_l2) <= 1e-12) &&
++          (std::fabs(sb.eff_l2 - sa.eff_l2) <= 1e-12) &&
++          (std::fabs(sb.v_sum - sa.v_sum) <= 1e-12) &&
++          (std::fabs(sb.sq_sum - sa.sq_sum) <= 1e-12);
++      if (!fw_ok) d.fw_retention_violations++;
++      const bool kv_ok = (sa.opt_t == 0) && (sa.kst_nz_bytes == d.init_kst_nz_bytes);
++      if (!kv_ok) d.kv_kda_clear_violations++;
++      char buf[512];
++      snprintf(buf, sizeof(buf),
++          "DOC_BREAK seq=%llu byte=%llu tok=%d prev_rows=%llu fw_upd=%d | "
++          "pre(t=%lld fw_t=%d fw_u=%d pend=%llu matL2=%.6g effL2=%.6g kstNZ=%llu) | "
++          "post(t=%lld fw_t=%d fw_u=%d pend=%llu matL2=%.6g effL2=%.6g kstNZ=%llu) fw_ok=%d kv_ok=%d",
++          (unsigned long long)d.begin_article_on_doc_break,
++          (unsigned long long)diag_byte_idx, token, pre_doc_rows, diag_fw_will_update ? 1 : 0,
++          (long long)sb.opt_t, sb.fw_t, sb.fw_u, (unsigned long long)sb.pending_cols, sb.mat_l2, sb.eff_l2, (unsigned long long)sb.kst_nz_bytes,
++          (long long)sa.opt_t, sa.fw_t, sa.fw_u, (unsigned long long)sa.pending_cols, sa.mat_l2, sa.eff_l2, (unsigned long long)sa.kst_nz_bytes,
++          fw_ok ? 1 : 0, kv_ok ? 1 : 0);
++      stage2_diag::TraceLine(buf);
++      d.pending_after_break_log = 1;
++      d.after_break_seq = d.begin_article_on_doc_break;
++    }
++#endif
+   } else {
+     if (s.article_tokens == 1) {
+       const bool ta_schon = s.ta_doc_auf;
+@@ -594,7 +663,28 @@
+       if (!seen_list)
+       if (!ta_schon)
+       {
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      stage2_diag::FwSnapshot sb, sa;
++      if (s.opt) s.opt->diag_snapshot_fw(&sb);
++      else std::memset(&sb, 0, sizeof(sb));
++#endif
+       if (s.opt) s.opt->begin_article();
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++      {
++        auto& d = stage2_diag::g_state;
++        d.begin_article_calls++;
++        d.begin_article_on_tok1++;
++        if (s.opt) s.opt->diag_snapshot_fw(&sa);
++        else std::memset(&sa, 0, sizeof(sa));
++        char buf[512];
++        snprintf(buf, sizeof(buf),
++            "INIT_ARTICLE byte=%llu tok=%d | pre(t=%lld fw_t=%d fw_u=%d pend=%llu kstNZ=%llu) | post(t=%lld fw_t=%d fw_u=%d pend=%llu kstNZ=%llu)",
++            (unsigned long long)diag_byte_idx, token,
++            (long long)sb.opt_t, sb.fw_t, sb.fw_u, (unsigned long long)sb.pending_cols, (unsigned long long)sb.kst_nz_bytes,
++            (long long)sa.opt_t, sa.fw_t, sa.fw_u, (unsigned long long)sa.pending_cols, (unsigned long long)sa.kst_nz_bytes);
++        stage2_diag::TraceLine(buf);
++      }
++#endif
+       }
+     }
+     // Pre block: fed before this token's model step.  That puts the rows that
+@@ -730,6 +820,33 @@
+     }
+   }
+   RowFloor(s.probs.data(), ((float)(300) * 1e-10f));
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    if (s.probs_from_tf) {
++      d.tf1_step_probs_tf++;
++      if (d.first_tf1_live_byte < 0) d.first_tf1_live_byte = (int64_t)diag_byte_idx;
++    } else {
++      d.tf1_step_probs_ppmd++;
++    }
++    if (!last_of_piece && d.pending_after_break_log) {
++      stage2_diag::FwSnapshot sn;
++      if (s.opt) s.opt->diag_snapshot_fw(&sn);
++      else std::memset(&sn, 0, sizeof(sn));
++      char buf[512];
++      snprintf(buf, sizeof(buf),
++          "NEXT_AFTER_BREAK seq=%llu byte=%llu tok=%d probs_tf=%d fw_have=%d fw_live=%d | "
++          "t=%lld fw_t=%d fw_u=%d pend=%llu matNZ=%llu matL2=%.6g effL2=%.6g",
++          (unsigned long long)d.after_break_seq, (unsigned long long)diag_byte_idx, token,
++          s.probs_from_tf ? 1 : 0, s.fw_have ? 1 : 0, s.fw_live ? 1 : 0,
++          (long long)sn.opt_t, sn.fw_t, sn.fw_u, (unsigned long long)sn.pending_cols,
++          (unsigned long long)sn.mat_nz_elems, sn.mat_l2, sn.eff_l2);
++      stage2_diag::TraceLine(buf);
++      d.pending_after_break_log = 0;
++    }
++    d.prev_step_last_of_piece = last_of_piece ? 1ULL : 0ULL;
++  }
++#endif
+   return s.probs.data();
+ }
+ 
+@@ -767,6 +884,31 @@
+     memcpy(s.fw_row.data(), s.probs.data(), sizeof(float) * 208);
+     s.fw_live = false;
+   }
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  {
++    auto& d = stage2_diag::g_state;
++    const int64_t byte_idx = (int64_t)(d.tf1_step_calls > 0 ? d.tf1_step_calls - 1 : 0);
++    if (s.fw_live) {
++      d.tf1_fw_row_live_calls++;
++      if (d.first_fw_row_live_byte < 0) d.first_fw_row_live_byte = byte_idx;
++      double l1 = 0.0;
++      for (int i = 0; i < 208; ++i) {
++        const float fv = s.fw_row[i];
++        if (stage2_diag::IsNanF32(fv) || stage2_diag::IsInfF32(fv)) d.tf1_fw_row_nan++;
++        if (fv <= 1.000001e-6f) d.tf1_fw_row_floor_hits++;
++        l1 += std::fabs((double)fv - (double)s.probs[i]);
++      }
++      d.fw_vs_tf1_row_l1_sum += l1;
++      if (l1 > d.fw_vs_tf1_row_l1_max) d.fw_vs_tf1_row_l1_max = l1;
++      if (l1 > 1.0e-5) {
++        d.fw_vs_tf1_row_diff_count++;
++        if (d.first_fw_row_diff_tf1_byte < 0) d.first_fw_row_diff_tf1_byte = byte_idx;
++      }
++    } else {
++      d.tf1_fw_row_fallback_calls++;
++    }
++  }
++#endif
+   return s.fw_row.data();
+ }
+ 
+diff -ruN a/src/tf1/tf1_gate.cpp b/src/tf1/tf1_gate.cpp
+--- a/src/tf1/tf1_gate.cpp	2026-11-25 21:18:04.628406380 +0000
++++ b/src/tf1/tf1_gate.cpp	2026-11-26 11:59:13.024130054 +0000
+@@ -1,5 +1,6 @@
+ #include "../meld.h"
+ #include "tf1_gate.h"
++#include "../stage2_diag.h"
+ 
+ #include "../cold_size.h"
+ 
+@@ -77,6 +78,9 @@
+   return;
+ #endif
+   if (zone_ != kZoneNone) {}
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_gate_masked++;
++#endif
+   G1Observe(token);
+ }
+ 
+diff -ruN a/src/tf1/tf1_z3.cpp b/src/tf1/tf1_z3.cpp
+--- a/src/tf1/tf1_z3.cpp	2026-11-25 21:18:04.628758977 +0000
++++ b/src/tf1/tf1_z3.cpp	2026-11-26 11:59:13.024538070 +0000
+@@ -2,6 +2,7 @@
+ #include "../meld.h"
+ #include "../census_title.h"
+ #include "tf1_z3.h"
++#include "../stage2_diag.h"
+ #include "../cold_size.h"
+ 
+ #include "tf1_prior0.h"   // the stamped prior0 table
+@@ -466,6 +467,9 @@
+   (void)token; (void)piece_end;
+   return;
+ #endif
++#if defined(NEURAL_DIAGNOSTICS) && NEURAL_DIAGNOSTICS
++  stage2_diag::g_state.iso_z3_active++;
++#endif
+   Append(token);
+   for (int i = 0; i + 1 < (int)sizeof(tail_); ++i) tail_[i] = tail_[i + 1];
+   tail_[sizeof(tail_) - 1] = token;
