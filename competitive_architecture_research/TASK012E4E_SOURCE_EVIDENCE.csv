@@ -1,0 +1,21 @@
+evidence_id,category,classification,source_location,symbol_or_metric,observed_value_or_behavior,notes
+E4E-01,constant,SOURCE FACT,src/models/ppmd_page.h:12-13,DYN_STUFE_MIB,64ULL (64 MiB = 16384 frames),"Resize step quantum; stage = DYN_STUFE_MIB << 8 = 16384"
+E4E-02,constant,SOURCE FACT,src/models/ppmd_page.h:14-15,DYN_HALTE,8ULL << 20 (8388608),Continuous model-byte ticks required before regrowth
+E4E-03,constant,SOURCE FACT,src/models/ppmd_page.h:19,DYN_RESERVE_MIB,32ULL (32 MiB = 8192 frames),Headroom reserve required above grown pool target
+E4E-04,constant,SOURCE FACT,src/models/ppmd_page.h:21-22,DYN_KLEMME_KIB,10485760ULL (10.00 GiB),Upstream 16-GiB host judge memory clamp target
+E4E-05,constant,SOURCE FACT,src/models/ppmd_page.h:26-27,DYN_ABSTAND_KIB,262144ULL (256 MiB),Safety margin subtracted from DYN_KLEMME_KIB
+E4E-06,constant,SOURCE FACT,src/models/ppmd_page.h:30-31,DYN_TAKT,256ULL,Poll interval in dyn_tick() calls
+E4E-07,constant,SOURCE FACT,src/models/ppmd_page.h:32-33,DYN_MIN_MIB,64ULL (64 MiB = 16384 frames),Minimum resident pool size n_min
+E4E-08,behavior,SOURCE FACT,src/models/ppmd_page.cpp:321-326,dyn_tick(),Decrements V.dyn_rest from 256; calls dyn_pruefe() at 0,Unit is dyn_tick() invocations (model-byte cadence)
+E4E-09,callsite,SOURCE FACT,src/models/ppmd.cpp:1553-1554,ppmd_PrepareByte(),Calls ppmd_page::dyn_tick() once per prepared model byte,Called by PPMD::ByteUpdate() (ppmd.cpp:1681) and DictcodeFutter() (ppmd.cpp:212)
+E4E-10,callsite,SOURCE FACT,src/readalike_prepr/censblock_seite.h:2366;2462,LiesSaetze() / WerteAusZeile(),Calls ppmd_page::dyn_tick() once per census record,Disabled in R4 because MetablockInert() == true (runner.cpp:230)
+E4E-11,callsite,SOURCE FACT,src/models/ppmd_page.cpp:340-347,raum(),Returns 0 immediately if dyn_aus || hilfs || !V.puffer,Inactive in R4 (hilfs=1)
+E4E-12,behavior,SOURCE FACT,src/runner.cpp:926-929,ppmd_page::hilfs,Set to 1 for AUX_BUILD=1 when op is -c/-d/-C/-D,Verified active in R4 (-DAUX_BUILD=1)
+E4E-13,behavior,SOURCE FACT,src/models/ppmd_page.cpp:256-260,ber_kib,(V.fehlgriff * SEITE) >> 10 caps frei_kib when hilfs!=0,Requires >=40962 misses for 160.008 MiB (128+32 MiB+8 KiB mirror)
+E4E-14,behavior,SOURCE FACT,src/models/ppmd_page.cpp:241;261;293-305,dyn_pruefe(),deckel = 10223616 KiB (9.750 GiB); max_kib = 4194304 KiB (4096 MiB),Shrinks immediately if eigen_kib > frei_kib; resets dyn_halt_bytes=0 whenever zw < V.rahmen+stage; sets N_ziel=V.dyn_halt_min upon DYN_HALTE
+E4E-15,behavior,SOURCE FACT,src/models/ppmd.cpp:167-169;ppmd_page.cpp:137,StartSubAllocator() / start(),Hardcoded puf = 1024 MiB eagerly memset(0) at startup,Reclaimed only at poll #1 (byte 256) under hilfs=1
+E4E-16,invariance,SOURCE FACT,src/models/ppmd.cpp:10-11;ppmd_page.cpp:157-159,Pool size invariance,V.puffer is a cache of backing file ppm.page; model output never depends on V.rahmen,Verified safe for bit-exact compression/decompression across any pool clamp
+E4E-17,telemetry,INDEPENDENTLY VERIFIED,results_012e4d_10mb/r4_10mb_comp1/mem_timeline.csv,RssShmem_kB & ppm_page_disk_B,RssShmem 1048584 KiB (t=2.11s) -> 0/65544 KiB (t=3.20/3.46s); Peak RSS 5676008 KiB; ppm_page_disk_B 95055872 B,10MB R4 run (-c #1); dec hit 95096832 B
+E4E-18,telemetry,INDEPENDENTLY VERIFIED,TASK012E4B_RAW_RESULTS.csv;TASK012E4C;TASK012D1,Raw vs post_ts vs ppm.page,100KB: 55608 B / 12288 B disk; 1MB: 599778 B / 12288 B disk; 4MB: 2449847 B / 4411392 B disk; 10MB: 6240586 B / 95055872-95096832 B disk,10MB sits 2148022 B (25.61%) below DYN_HALTE=8388608
+E4E-19,host_limit,INDEPENDENTLY VERIFIED,results_012e4d_10mb/r4_10mb_comp1/run_summary.json,WSL2 /proc/meminfo,MemTotal=10182296 KiB (9.711 GiB); SwapTotal=3145728 KiB,9.750 GiB upstream deckel exceeds both 8.00 GiB policy cap and 9.711 GiB VM RAM
+E4E-20,arena_audit,SOURCE FACT,TASK012D0_10MB_RESOURCE_AND_RUNTIME_FEASIBILITY_AUDIT.md:86-103,Non-PPMd R4 Memory,FXCM ~5.07 GiB lazy + 0.55 GiB eager + Mixer ~0.45 GiB max + TF1/FW ~56-60 MiB + BITLSTM <1 MiB,SEMCACHE/Prompt/Z3/Metablock inactive (0 B); only ppmd_page grows past 6 GiB
