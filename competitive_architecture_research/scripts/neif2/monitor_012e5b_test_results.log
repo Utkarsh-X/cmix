@@ -1,0 +1,14 @@
+test_01_02_03_04_meminfo_parsing_and_swap_calc (__main__.TestMonitor012E5B.test_01_02_03_04_meminfo_parsing_and_swap_calc) ... ok
+test_05_independent_process_vmswap_detection (__main__.TestMonitor012E5B.test_05_independent_process_vmswap_detection) ... ok
+test_06_07_missing_inaccessible_and_raced_pids (__main__.TestMonitor012E5B.test_06_07_missing_inaccessible_and_raced_pids) ... ok
+test_08_paired_utc_and_monotonic_timestamps (__main__.TestMonitor012E5B.test_08_paired_utc_and_monotonic_timestamps) ... ok
+test_09_abort_snapshot_before_child_termination_dummy_proc (__main__.TestMonitor012E5B.test_09_abort_snapshot_before_child_termination_dummy_proc) ... ok
+test_10_diagnostic_write_failure_does_not_disable_abort (__main__.TestMonitor012E5B.test_10_diagnostic_write_failure_does_not_disable_abort) ... ok
+test_11_strict_constants_preserved (__main__.TestMonitor012E5B.test_11_strict_constants_preserved) ... ok
+test_12_live_proc_dummy_smoke_and_overhead (__main__.TestMonitor012E5B.test_12_live_proc_dummy_smoke_and_overhead) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.342s
+
+OK
+SMOKE_OVERHEAD: proc_scan_ms=1.05ms scanned_pids=26 samples=6 end_mono=1.274s
