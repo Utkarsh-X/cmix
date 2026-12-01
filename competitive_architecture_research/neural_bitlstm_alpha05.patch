@@ -1,0 +1,71 @@
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3/makefile /root/cmix-neif-2.0-neural-stage3-alpha05/makefile
+--- /root/cmix-neif-2.0-neural-stage3/makefile	2026-11-27 16:24:48.017058369 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05/makefile	2026-11-28 08:48:34.099082690 +0000
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 cmix_neural_r4 fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -231,3 +231,13 @@
+ cmix_neural_r3: LFLAGS                            += -flto
+ cmix_neural_r3: cmix
+ 	mv cmix cmix_neural_r3
++
++# Stage-3 alpha=0.50 calibration experiment (R4): scalar 0.5x logit delta scaling in bit_head::Adjust().
++cmix_neural_r4: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1
++cmix_neural_r4: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1
++cmix_neural_r4: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1
++cmix_neural_r4: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1
++cmix_neural_r4: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1
++cmix_neural_r4: LFLAGS                            += -flto
++cmix_neural_r4: cmix
++	mv cmix cmix_neural_r4
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3/src/bit_head.cpp /root/cmix-neif-2.0-neural-stage3-alpha05/src/bit_head.cpp
+--- /root/cmix-neif-2.0-neural-stage3/src/bit_head.cpp	2026-11-27 16:24:48.016411221 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05/src/bit_head.cpp	2026-11-28 08:48:34.098518430 +0000
+@@ -1076,6 +1076,9 @@
+   float d = s.delta;
+   if (d > s.clamp) d = s.clamp;
+   else if (d < -s.clamp) d = -s.clamp;
++#if NEURAL_BITLSTM_ALPHA_HALF
++  d *= 0.5f;
++#endif
+   const float pnew = Sigmoidf(t + d);
+   unsigned int q = (unsigned int)(1.0f + 65534.0f * pnew);
+   if (q < 1) q = 1;
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3/src/bit_head.h /root/cmix-neif-2.0-neural-stage3-alpha05/src/bit_head.h
+--- /root/cmix-neif-2.0-neural-stage3/src/bit_head.h	2026-11-27 16:24:48.015443817 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05/src/bit_head.h	2026-11-28 08:48:34.097796965 +0000
+@@ -118,6 +118,12 @@
+ #if NEURAL_BITLSTM && !NEURAL_HARNESS
+ #error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1"
+ #endif
++#ifndef NEURAL_BITLSTM_ALPHA_HALF
++#define NEURAL_BITLSTM_ALPHA_HALF 0
++#endif
++#if NEURAL_BITLSTM_ALPHA_HALF && !NEURAL_BITLSTM
++#error "NEURAL_BITLSTM_ALPHA_HALF=1 requires NEURAL_BITLSTM=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_BITLSTM
+ // Stage 0/1/2: keep BITLSTM disabled independently of g_aux.
+diff -ruN -x 'cmix_neural_*' -x cmix.map -x '*.o' -x '*.d' /root/cmix-neif-2.0-neural-stage3/src/transformer.h /root/cmix-neif-2.0-neural-stage3-alpha05/src/transformer.h
+--- /root/cmix-neif-2.0-neural-stage3/src/transformer.h	2026-11-27 16:24:48.013839243 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05/src/transformer.h	2026-11-28 08:48:34.096656053 +0000
+@@ -179,6 +179,12 @@
+ #if NEURAL_BITLSTM && (!NEURAL_HARNESS || !NEURAL_TF1_ONLY || !NEURAL_FASTWEIGHTS)
+ #error "NEURAL_BITLSTM=1 requires NEURAL_HARNESS=1, NEURAL_TF1_ONLY=1, and NEURAL_FASTWEIGHTS=1"
+ #endif
++#ifndef NEURAL_BITLSTM_ALPHA_HALF
++#define NEURAL_BITLSTM_ALPHA_HALF 0
++#endif
++#if NEURAL_BITLSTM_ALPHA_HALF && !NEURAL_BITLSTM
++#error "NEURAL_BITLSTM_ALPHA_HALF=1 requires NEURAL_BITLSTM=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
