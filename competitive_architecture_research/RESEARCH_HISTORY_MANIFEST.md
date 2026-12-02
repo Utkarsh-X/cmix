@@ -22,6 +22,8 @@
 | 8 | `78e40d9` | `TASK012E4E` | Audit PPMd `DYN_HALTE` memory boundary and specify Option 2 fixed 64 MiB clamp (`PASS` audit) |
 | 9 | `e3720a7` | `TASK012E5`, `TASK012E5-FOLLOWUP` | Implement Option 2 fixed 64 MiB PPMd clamp; `TASK012E5` 10 MB run aborted at `952.64 s` on `268 KiB` system swap delta (`INCONCLUSIVE — INSUFFICIENT TELEMETRY OR EVIDENCE`); `TASK012E5-FOLLOWUP` (`PASS` diagnostic audit) |
 | 10 | `85b5a6c` | `TASK012E5B`, `TASK012E5C-LAUNCHER` | Instrument process/system swap monitor (`TASK012E5B`: `PASS — MONITOR INSTRUMENTATION VERIFIED`) and verify CLI launcher interlock (`TASK012E5C-LAUNCHER`: `PASS` readiness; 10 MB neutrality run pending) |
+| 11 | `e6923f2` | `TASK012F` | Reconcile `TASK012A`–`TASK012E5C` research history and artifact provenance manifest (`PASS`) |
+| 12 | *(pending commit)* | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
 
 ---
 
@@ -47,6 +49,9 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Archive (R4 1 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-validation/results_012e4b/r4_1mb_comp1/r4_1mb_1.cmix` | `119,427` | `2d6936b69321702f68600663083238322398d09e60814576b91257c5de4adacd` |
 | Archive (R4 4 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-validation/results_012e4c_4mb/r4_4mb_comp1/r4_4mb_1.cmix` | `483,660` | `0d8678888bbd8920bb56135ee17675fe3bb24ce22e5845a87aa114f158c6046d` |
 | Archive (R4 10 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-validation/results_012e4d_10mb/r4_10mb_comp1/r4_10mb_1.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
+| Archive (R4 PPMd64 10 MB Comp 1) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_comp1_run2/r4_ppmd64_10mb_1.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
+| Archive (R4 PPMd64 10 MB Comp 2) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_comp2/r4_ppmd64_10mb_2.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
+| Restored (R4 PPMd64 10 MB Dec) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_dec_run3/r4_ppmd64_10mb_restored.dat` | `10,000,000` | `5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97` |
 
 ---
 
