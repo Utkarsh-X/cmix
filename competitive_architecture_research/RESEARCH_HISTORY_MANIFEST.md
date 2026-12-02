@@ -23,7 +23,7 @@
 | 9 | `e3720a7` | `TASK012E5`, `TASK012E5-FOLLOWUP` | Implement Option 2 fixed 64 MiB PPMd clamp; `TASK012E5` 10 MB run aborted at `952.64 s` on `268 KiB` system swap delta (`INCONCLUSIVE — INSUFFICIENT TELEMETRY OR EVIDENCE`); `TASK012E5-FOLLOWUP` (`PASS` diagnostic audit) |
 | 10 | `85b5a6c` | `TASK012E5B`, `TASK012E5C-LAUNCHER` | Instrument process/system swap monitor (`TASK012E5B`: `PASS — MONITOR INSTRUMENTATION VERIFIED`) and verify CLI launcher interlock (`TASK012E5C-LAUNCHER`: `PASS` readiness; 10 MB neutrality run pending) |
 | 11 | `e6923f2` | `TASK012F` | Reconcile `TASK012A`–`TASK012E5C` research history and artifact provenance manifest (`PASS`) |
-| 12 | *(pending commit)* | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
+| 12 | `98a81ee` | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
 
 ---
 
