@@ -1,4 +1,4 @@
-# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E5C`)
+# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E6R`)
 
 **Repository:** `E:\compress`  
 **Branch:** `research/neif2-task012-history`  
@@ -25,7 +25,8 @@
 | 11 | `e6923f2` | `TASK012F` | Reconcile `TASK012A`–`TASK012E5C` research history and artifact provenance manifest (`PASS`) |
 | 12 | `98a81ee` | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
 | 13 | `227573b` | `TASK012E5D` (docs) | Record `TASK012E5D` commit hash `98a81ee` in manifest (`PASS`) |
-| 14 | *(pending commit)* | `TASK012E6` | Verify official `cmix-neif 2.0` source equivalence (`607/607` files) and complete architecture gap audit (`PASS`) |
+| 14 | `94008c5` | `TASK012E6` | Verify official `cmix-neif 2.0` source equivalence (`607/607` files) and complete architecture gap audit (`PASS`) |
+| 15 | *(pending commit)* | `TASK012E6R` | Independent review, gap-matrix CSV repair, manifest reconciliation, and official release artifact retention (`PASS`) |
 
 ---
 
@@ -55,12 +56,15 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Archive (R4 PPMd64 10 MB Comp 2) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_comp2/r4_ppmd64_10mb_2.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
 | Restored (R4 PPMd64 10 MB Dec) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_dec_run3/r4_ppmd64_10mb_restored.dat` | `10,000,000` | `5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97` |
 | Official Release Tarball | `https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz` (verified byte-identical to `/root/cmix-neif-2.0-src/`) | `7,391,039` | `62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874` |
-| Official `comp9` / `archive9` | `https://marwoelk.de/cmix-neif-2.0/{comp9,archive9}` (`SHA256SUMS` external reference) | `4,042,564` / `89,346,392` | `976bf2d309707ab555e0c92720da5508ff0e5e6b846fc7082234262b06767f82` / `88dd7087404122d010261e6855afd88875d34dde1f0539377d3e832fc0f6b3fd` |
+| Official `SHA256SUMS` (retained) | `/root/research/references/cmix-neif-2.0-official/SHA256SUMS` | `310` | `55b7f6aee9b33399be19b1696e7ff8a43542ad9b89a6401e157d1326f4a8a381` |
+| Official `entry.env` (retained) | `/root/research/references/cmix-neif-2.0-official/entry.env` | `288` | `9a6fe49c9473b80dfa1eda04afcb7cff51991111f5c15be5774826d752caddf7` |
+| Official `comp9` (retained, unexecuted) | `/root/research/references/cmix-neif-2.0-official/comp9` | `4,042,564` | `976bf2d309707ab555e0c92720da5508ff0e5e6b846fc7082234262b06767f82` |
+| Official `archive9` (retained, unexecuted) | `/root/research/references/cmix-neif-2.0-official/archive9` | `89,346,392` | `88dd7087404122d010261e6855afd88875d34dde1f0539377d3e832fc0f6b3fd` |
 
 ---
 
 ## 3. Deferred / Out-of-Scope Files
 
 - **Pre-`TASK012A` files in `E:\compress\competitive_architecture_research\`:** `01_COMPETITIVE_LANDSCAPE.md` through `10_NEXT_PHASE_PLAN.md`, `EXP_1B_*`, `SPRINT_0A_*`, `SPRINT_1A_*`, `TASK008_*`, `TASK009A_*`, `TASK010_*`, `TASK011_*`, `PROVENANCE_LEDGER.md`, `LONG_HORIZON_RESEARCH_OPPORTUNITY_LEDGER.md`, `README.md`, `REPRODUCIBILITY_CHECKLIST.md`, `build_logs/`, `scripts/` (non-`neif2` Windows/FX2 scripts), and `sources/`. Left untouched in `E:\compress`.
-- **Post-`TASK012E5C` files (`TASK013A`):** `TASK013A_COMPETITIVE_ARCHITECTURE_RECONSTRUCTION.md`, `TASK013A_R4_VS_COMPETITIVE_ARCHITECTURES.md`, `TASK013A_REPRODUCTION_CANDIDATES_AND_RESOURCE_ASSESSMENT.md`, `TASK013A_SOURCE_EVIDENCE.csv`. Deferred outside `TASK012A`–`TASK012E5C` scope.
+- **Post-`TASK012E5C` files (`TASK013A`):** `TASK013A_COMPETITIVE_ARCHITECTURE_RECONSTRUCTION.md`, `TASK013A_R4_VS_COMPETITIVE_ARCHITECTURES.md`, `TASK013A_REPRODUCTION_CANDIDATES_AND_RESOURCE_ASSESSMENT.md`, `TASK013A_SOURCE_EVIDENCE.csv`. Deferred outside `TASK012A`–`TASK012E6R` scope.
 - **Transient/large logs & raw run subdirectories:** `build_*.log`, `mem_timeline.csv`, `smaps_snapshots.json`, `run_summary.json`, `TASK012*_SUMMARY.json`, `ppm.page`, `.dict`, `*.cmix.temp`. Retained externally in WSL validation directories.
