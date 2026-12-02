@@ -24,6 +24,8 @@
 | 10 | `85b5a6c` | `TASK012E5B`, `TASK012E5C-LAUNCHER` | Instrument process/system swap monitor (`TASK012E5B`: `PASS — MONITOR INSTRUMENTATION VERIFIED`) and verify CLI launcher interlock (`TASK012E5C-LAUNCHER`: `PASS` readiness; 10 MB neutrality run pending) |
 | 11 | `e6923f2` | `TASK012F` | Reconcile `TASK012A`–`TASK012E5C` research history and artifact provenance manifest (`PASS`) |
 | 12 | `98a81ee` | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
+| 13 | `227573b` | `TASK012E5D` (docs) | Record `TASK012E5D` commit hash `98a81ee` in manifest (`PASS`) |
+| 14 | *(pending commit)* | `TASK012E6` | Verify official `cmix-neif 2.0` source equivalence (`607/607` files) and complete architecture gap audit (`PASS`) |
 
 ---
 
@@ -52,6 +54,8 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Archive (R4 PPMd64 10 MB Comp 1) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_comp1_run2/r4_ppmd64_10mb_1.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
 | Archive (R4 PPMd64 10 MB Comp 2) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_comp2/r4_ppmd64_10mb_2.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
 | Restored (R4 PPMd64 10 MB Dec) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd64-validation/results_012e5d_10mb/r4_ppmd64_10mb_dec_run3/r4_ppmd64_10mb_restored.dat` | `10,000,000` | `5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97` |
+| Official Release Tarball | `https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz` (verified byte-identical to `/root/cmix-neif-2.0-src/`) | `7,391,039` | `62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874` |
+| Official `comp9` / `archive9` | `https://marwoelk.de/cmix-neif-2.0/{comp9,archive9}` (`SHA256SUMS` external reference) | `4,042,564` / `89,346,392` | `976bf2d309707ab555e0c92720da5508ff0e5e6b846fc7082234262b06767f82` / `88dd7087404122d010261e6855afd88875d34dde1f0539377d3e832fc0f6b3fd` |
 
 ---
 
