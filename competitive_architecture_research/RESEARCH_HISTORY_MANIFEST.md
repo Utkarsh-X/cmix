@@ -26,7 +26,7 @@
 | 12 | `98a81ee` | `TASK012E5D` | Verify Option 2 fixed 64 MiB PPMd R4 neutrality at 10 MB (`PASS — OPTION 2 NEUTRALITY VERIFIED`) |
 | 13 | `227573b` | `TASK012E5D` (docs) | Record `TASK012E5D` commit hash `98a81ee` in manifest (`PASS`) |
 | 14 | `94008c5` | `TASK012E6` | Verify official `cmix-neif 2.0` source equivalence (`607/607` files) and complete architecture gap audit (`PASS`) |
-| 15 | *(pending commit)* | `TASK012E6R` | Independent review, gap-matrix CSV repair, manifest reconciliation, and official release artifact retention (`PASS`) |
+| 15 | `cfb7240` | `TASK012E6R` | Independent review, gap-matrix CSV repair, manifest reconciliation, and official release artifact retention (`PASS`) |
 
 ---
 
