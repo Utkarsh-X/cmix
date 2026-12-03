@@ -1,0 +1,104 @@
+diff -ruN /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd.cpp /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd.cpp
+--- /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd.cpp	2026-11-24 19:56:50.482936696 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd.cpp	2026-12-03 18:05:35.259228650 +0000
+@@ -164,8 +164,13 @@
+   qword t = SASize << 20U;
+ 
+   {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++    const unsigned long long puf =
++      (unsigned long long)(64) * 1024ULL * 1024ULL;
++#else
+     const unsigned long long puf =
+       (unsigned long long)(1024) * 1024ULL * 1024ULL;
++#endif
+     const int rc = ppmd_page::start(t, puf, "ppm.page");
+     if( rc ) {
+       msg_note(36);
+diff -ruN /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.cpp /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd_page.cpp
+--- /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.cpp	2026-11-24 19:56:50.482936696 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd_page.cpp	2026-12-03 18:05:35.259957290 +0000
+@@ -7,6 +7,16 @@
+ namespace ppmd_page {
+ 
+ Vorrat V;
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++static int trace_flag = -1;
++static inline int trace_on(void) {
++  if (trace_flag < 0) {
++    const char* e = getenv("CMIX_PPMD_PAGE_TRACE");
++    trace_flag = (e && e[0] == '1' && e[1] == '\0') ? 1 : 0;
++  }
++  return trace_flag;
++}
++#endif
+ static void rez_setze(unsigned long long n);
+ static void zonen_rechne(void);
+ int hilfs = 0;
+@@ -151,6 +161,12 @@
+       return 13; }
+     *a0 = 0;
+   }
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  if (trace_on()) {
++    fprintf(stderr, "[PPMD_TRACE] start rahmen=%llu puf_bytes=%llu hilfs=%d klemme_kib=%llu\n",
++            V.rahmen, pufferbytes, hilfs, DYN_KLEMME_KIB);
++  }
++#endif
+   return 0;
+ }
+ 
+@@ -204,6 +220,12 @@
+   if (N_neu > V.dyn_max_rahmen) V.dyn_max_rahmen = N_neu;
+   if (N_neu < V.dyn_min_rahmen) V.dyn_min_rahmen = N_neu;
+   ++V.dyn_wechsel;
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  if (trace_on()) {
++    fprintf(stderr, "[PPMD_TRACE] dyn_setze idx=%llu neu_frames=%llu neu_mib=%llu dyn_uhr=%llu fehlgriff=%llu rueckschreibung=%llu umzug_b=%llu\n",
++            V.dyn_wechsel, N_neu, (N_neu * SEITE) >> 20, V.dyn_uhr, V.fehlgriff, V.rueckschreibung, V.dyn_umzug_bytes);
++  }
++#endif
+   return 0;
+ }
+ 
+@@ -258,7 +280,11 @@
+     const unsigned long long ber_kib = (V.fehlgriff * SEITE) >> 10;
+     if (frei_kib > ber_kib) frei_kib = ber_kib;
+   }
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  const unsigned long long max_kib = (unsigned long long)256 << 10;
++#else
+   const unsigned long long max_kib = (unsigned long long)4096 << 10;
++#endif
+   const unsigned long long min_kib =
+       DYN_MIN_MIB << 10;
+   // The upper bound limits the POOL (in frames), not the room; the pool is
+@@ -628,6 +654,12 @@
+ }
+ 
+ void schluss(void) {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++  if (trace_on()) {
++    fprintf(stderr, "[PPMD_TRACE] schluss dyn_uhr=%llu fehlgriff=%llu dyn_wechsel=%llu dyn_wachs=%llu dyn_schrumpf=%llu dyn_pendel=%llu max_frames=%llu min_frames=%llu umzug_b=%llu\n",
++            V.dyn_uhr, V.fehlgriff, V.dyn_wechsel, V.dyn_wachs, V.dyn_schrumpf, V.dyn_pendel, V.dyn_max_rahmen, V.dyn_min_rahmen, V.dyn_umzug_bytes);
++  }
++#endif
+   // Already released by freigeben(): nothing is left to close, and the
+   // tripwire state (empty tag cell, closed descriptor) must stay.
+   if (freigegeben) return;
+diff -ruN /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.h /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd_page.h
+--- /root/cmix-neif-2.0-neural-stage3-alpha05/src/models/ppmd_page.h	2026-11-24 19:56:50.482936696 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd_page.h	2026-12-03 18:05:35.258431900 +0000
+@@ -18,8 +18,12 @@
+ // poll.
+ static const unsigned long long DYN_RESERVE_MIB = 32ULL;
+ // The jury clamp is max(ru_maxrss, process-tree sum) <= 10 GiB.
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++static const unsigned long long DYN_KLEMME_KIB = 6815744ULL;
++#else
+ static const unsigned long long DYN_KLEMME_KIB =
+     (0) ? (0) : 10485760ULL;
++#endif
+ // Fixed safety margin below the clamp (the constant below).  It absorbs
+ // whatever the anonymous part adds between two polls; measured worst case with
+ // a coarse poll was 104 MiB.
