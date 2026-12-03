@@ -1,4 +1,4 @@
-# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E6R`)
+# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E7`)
 
 **Repository:** `E:\compress`  
 **Branch:** `research/neif2-task012-history`  
@@ -27,6 +27,10 @@
 | 13 | `227573b` | `TASK012E5D` (docs) | Record `TASK012E5D` commit hash `98a81ee` in manifest (`PASS`) |
 | 14 | `94008c5` | `TASK012E6` | Verify official `cmix-neif 2.0` source equivalence (`607/607` files) and complete architecture gap audit (`PASS`) |
 | 15 | `cfb7240` | `TASK012E6R` | Independent review, gap-matrix CSV repair, manifest reconciliation, and official release artifact retention (`PASS`) |
+| 16 | `8d9347d` | `TASK012E6R` (docs) | Record `TASK012E6R` commit hash `cfb7240` in manifest (`PASS`) |
+| 17 | `844c233` | `TASK012E7` (Phase B) | Audit PPMd dynamic paging and design Option 3 (`PASS`) |
+| 18 | `a66b5c3` | `TASK012E7` (Phase C/D) | Implement Option 3 (`ppmd_option3.patch`) and verify `dyn_setze()` resize test (`PASS`) |
+| 19 | *(current commit)* | `TASK012E7` (Phase E) | Validate Option 3 at 10 MB (`PASS`) and 16 MB boundary (`PASS_WITH_QUALIFICATIONS`, `dyn_wechsel=0` stop) |
 
 ---
 
@@ -60,6 +64,11 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Official `entry.env` (retained) | `/root/research/references/cmix-neif-2.0-official/entry.env` | `288` | `9a6fe49c9473b80dfa1eda04afcb7cff51991111f5c15be5774826d752caddf7` |
 | Official `comp9` (retained, unexecuted) | `/root/research/references/cmix-neif-2.0-official/comp9` | `4,042,564` | `976bf2d309707ab555e0c92720da5508ff0e5e6b846fc7082234262b06767f82` |
 | Official `archive9` (retained, unexecuted) | `/root/research/references/cmix-neif-2.0-official/archive9` | `89,346,392` | `88dd7087404122d010261e6855afd88875d34dde1f0539377d3e832fc0f6b3fd` |
+| Fixture (16 MB) | `/root/benchmark/enwik8_16mb.dat` | `16,000,000` | `34a534bfbe0b9c9ea5c57cb335a99f0125e8e7918e06af420e4505a348ac5ad8` |
+| Binary (R4 Option 3) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/cmix_neural_r4` | `500,664` | `8187831db3dd1ddfd34b2b86eb406b2894b757bb2ff92b35a75713a6e0a8e63f` |
+| Archive (R4 Opt3 10 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_10mb_comp_run2/r4_opt3_10mb.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
+| Restored (R4 Opt3 10 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_10mb_dec/r4_opt3_10mb_restored.dat` | `10,000,000` | `5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97` |
+| Archive (R4 Opt3 16 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_16mb_comp1/r4_opt3_16mb_1.cmix` | `1,913,318` | `abdb288c05b2676384ff7abbdd2c50b130b007fb01b41069b9b853180899c7e1` |
 
 ---
 
