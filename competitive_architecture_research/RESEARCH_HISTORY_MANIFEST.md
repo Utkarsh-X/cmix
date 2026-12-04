@@ -1,4 +1,4 @@
-# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E8`)
+# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E9`)
 
 **Repository:** `E:\compress`  
 **Branch:** `research/neif2-task012-history`  
@@ -35,6 +35,9 @@
 | 21 | `ff8725c` | `TASK012E8` (Phase B) | Add 16 MB Option 3 hold-time postmortem (`PASS`) |
 | 22 | `732ad7f` | `TASK012E8` (diag) | Add isolated `ppmd_option3_diag_trace.patch` (`5,552` B) and fail-closed launcher (`PASS`) |
 | 23 | `30a9a39` | `TASK012E8` (final) | Prove `eligible` at `dyn_uhr=3,081,472` (`dyn_halt_bytes=6,872,320` at 16 MB); `BLOCKED` on `<=17 MB` cap (needs `~18.44 MB` / `19 MB`) |
+| 24 | `16a20f9` | `TASK012E8` (docs) | Record `TASK012E8` commit hash `30a9a39` in manifest (`PASS`) |
+| 25 | `da788d4` | `TASK012E9` (Phase A/B) | Record 19 MB `enwik8` fixture provenance (`04a89cc4...`) and asset verification (`PASS`) |
+| 26 | *(current commit)* | `TASK012E9` (Phase C/D) | Observe live `64 -> 128 MiB` `dyn_setze()` resize at `dyn_uhr=11,470,336` and prove `Option 3 == Option 2` archive neutrality (`PASS`) |
 
 ---
 
@@ -75,6 +78,9 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Archive (R4 Opt3 16 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_16mb_comp1/r4_opt3_16mb_1.cmix` | `1,913,318` | `abdb288c05b2676384ff7abbdd2c50b130b007fb01b41069b9b853180899c7e1` |
 | Binary (R4 Option 3 Diag) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-diag/cmix_neural_r4` | `501,816` | `1652b63e257922512a85bc70b0c909f48727633289d6351e4b4935128830d7e4` |
 | Archive (R4 Opt3 Diag 16 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/results_012e8/r4_opt3_16mb_diag/r4_opt3_16mb_diag.cmix` | `1,913,318` | `abdb288c05b2676384ff7abbdd2c50b130b007fb01b41069b9b853180899c7e1` |
+| Fixture (19 MB) | `/root/benchmark/enwik8_19mb.dat` | `19,000,000` | `04a89cc497fadef087616893d4d7f496cb143e60acf24ba4341527b3812b0998` |
+| Archive (R4 Opt3 19 MB Comp 1/2 & Opt2 Ctrl) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/results_012e9/r4_opt3_19mb_comp1/r4_opt3_19mb_1.cmix` | `2,266,554` | `721b75e943ac8499bfef4f43180253d1ecdff7ac6a085affc45742ef8246c462` |
+| Restored (R4 Opt3 19 MB Dec) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/results_012e9/r4_opt3_19mb_dec/r4_opt3_19mb_restored.dat` | `19,000,000` | `04a89cc497fadef087616893d4d7f496cb143e60acf24ba4341527b3812b0998` |
 
 ---
 
