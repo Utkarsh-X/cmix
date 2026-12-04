@@ -1,0 +1,96 @@
+name: NEIF 2.0 Parallel Benchmark Matrix
+
+on:
+  workflow_dispatch:
+    inputs:
+      prefix_bytes:
+        description: "enwik8 prefix size in bytes (e.g. 10000000 or 19000000)"
+        required: true
+        default: "10000000"
+      variants:
+        description: "JSON array of variants to run in parallel (opt2, opt3, opt3_diag)"
+        required: true
+        default: '["opt3_diag","opt2"]'
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      variants: ${{ inputs.variants }}
+    steps:
+      - name: Echo matrix configuration
+        run: echo "Running prefix_bytes=${{ inputs.prefix_bytes }} variants=${{ inputs.variants }}"
+
+  benchmark:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: ${{ fromJson(needs.prepare.outputs.variants) }}
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 time wget unzip
+
+      - name: Acquire & verify official cmix-neif-2.0 source
+        run: |
+          wget -q https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz
+          echo "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874  cmix-neif-2.0.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/neif2-src
+          tar -xzf cmix-neif-2.0.tar.gz -C /tmp/neif2-src --strip-components=1
+
+      - name: Patch and build variant (${{ matrix.variant }})
+        run: |
+          cd /tmp/neif2-src
+          CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
+          patch -p1 < "$CAR/neural_harness.patch"
+          patch -p1 < "$CAR/neural_tf1_only.patch"
+          patch -p1 < "$CAR/neural_fastweights.patch"
+          patch -p1 < "$CAR/neural_bitlstm.patch"
+          patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
+          if [ "${{ matrix.variant }}" = "opt2" ]; then
+            patch -p3 < "$CAR/ppmd_fixed64.patch"
+          elif [ "${{ matrix.variant }}" = "opt3" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+          elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+            patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
+          fi
+          make CC=clang++-18 cmix_neural_r4 -j4
+          sha256sum cmix_neural_r4
+
+      - name: Fetch enwik8 prefix (${{ inputs.prefix_bytes }} bytes)
+        run: |
+          wget -q http://mattmahoney.net/dc/enwik8.zip -O /tmp/enwik8.zip
+          unzip -p /tmp/enwik8.zip enwik8 | head -c "${{ inputs.prefix_bytes }}" > /tmp/enwik8_prefix.dat
+          sha256sum /tmp/enwik8_prefix.dat
+
+      - name: Run monitored compression & roundtrip decompression
+        run: |
+          mkdir -p /tmp/run_out
+          cd /tmp/run_out
+          ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 .
+          export CMIX_NEURAL_VOCAB=208
+          export CMIX_PPMD_PAGE_TRACE=1
+          /usr/bin/time -v -o time_comp.txt /tmp/neif2-src/cmix_neural_r4 -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat archive.cmix 2> stderr_comp.txt
+          sha256sum archive.cmix
+          /usr/bin/time -v -o time_dec.txt /tmp/neif2-src/cmix_neural_r4 -d /tmp/neif2-src/dictionary/english.dic archive.cmix restored.dat 2> stderr_dec.txt
+          cmp -s /tmp/enwik8_prefix.dat restored.dat
+          cat stderr_comp.txt
+
+      - name: Upload run telemetry & checksums
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: neif2-${{ matrix.variant }}-${{ inputs.prefix_bytes }}
+          path: |
+            /tmp/run_out/stderr_comp.txt
+            /tmp/run_out/stderr_dec.txt
+            /tmp/run_out/time_comp.txt
+            /tmp/run_out/time_dec.txt

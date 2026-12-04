@@ -37,7 +37,7 @@
 | 23 | `30a9a39` | `TASK012E8` (final) | Prove `eligible` at `dyn_uhr=3,081,472` (`dyn_halt_bytes=6,872,320` at 16 MB); `BLOCKED` on `<=17 MB` cap (needs `~18.44 MB` / `19 MB`) |
 | 24 | `16a20f9` | `TASK012E8` (docs) | Record `TASK012E8` commit hash `30a9a39` in manifest (`PASS`) |
 | 25 | `da788d4` | `TASK012E9` (Phase A/B) | Record 19 MB `enwik8` fixture provenance (`04a89cc4...`) and asset verification (`PASS`) |
-| 26 | *(current commit)* | `TASK012E9` (Phase C/D) | Observe live `64 -> 128 MiB` `dyn_setze()` resize at `dyn_uhr=11,470,336` and prove `Option 3 == Option 2` archive neutrality (`PASS`) |
+| 26 | `a237960` | `TASK012E9` (Phase C/D) | Observe live `64 -> 128 MiB` `dyn_setze()` resize at `dyn_uhr=11,470,336` and prove `Option 3 == Option 2` archive neutrality (`PASS`) |
 
 ---
 
