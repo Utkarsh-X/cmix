@@ -30,7 +30,7 @@
 | 16 | `8d9347d` | `TASK012E6R` (docs) | Record `TASK012E6R` commit hash `cfb7240` in manifest (`PASS`) |
 | 17 | `844c233` | `TASK012E7` (Phase B) | Audit PPMd dynamic paging and design Option 3 (`PASS`) |
 | 18 | `a66b5c3` | `TASK012E7` (Phase C/D) | Implement Option 3 (`ppmd_option3.patch`) and verify `dyn_setze()` resize test (`PASS`) |
-| 19 | *(current commit)* | `TASK012E7` (Phase E) | Validate Option 3 at 10 MB (`PASS`) and 16 MB boundary (`PASS_WITH_QUALIFICATIONS`, `dyn_wechsel=0` stop) |
+| 19 | `5bde3f4` | `TASK012E7` (Phase E) | Validate Option 3 at 10 MB (`PASS`) and 16 MB boundary (`PASS_WITH_QUALIFICATIONS`, `dyn_wechsel=0` stop) |
 
 ---
 
