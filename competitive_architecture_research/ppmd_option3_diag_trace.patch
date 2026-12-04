@@ -1,0 +1,96 @@
+--- /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3/src/models/ppmd_page.cpp	2026-12-03 18:05:35.259957290 +0000
++++ /root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-diag/src/models/ppmd_page.cpp	2026-12-04 05:50:34.599967278 +0000
+@@ -9,6 +9,8 @@
+ Vorrat V;
+ #if defined(NEURAL_HARNESS) && NEURAL_HARNESS
+ static int trace_flag = -1;
++static int diag_eligible_logged = 0;
++static unsigned long long diag_last_fremd = 0, diag_last_frei = 0, diag_last_ber = 0, diag_last_halt = 0;
+ static inline int trace_on(void) {
+   if (trace_flag < 0) {
+     const char* e = getenv("CMIX_PPMD_PAGE_TRACE");
+@@ -174,6 +176,7 @@
+ // bookkeeping.  The model cannot see this: the frames are only a cache of the
+ // backing file, and the file is complete afterwards.
+ static int dyn_setze(unsigned long long N_neu) {
++  const unsigned long long vorher_frames = V.rahmen;
+   const unsigned long long alt_bytes = V.rahmen * SEITE;
+   const unsigned long long alt_gesamt =
+       alt_bytes + (unsigned long long)SPIEGEL * SEITE;
+@@ -222,8 +225,8 @@
+   ++V.dyn_wechsel;
+ #if defined(NEURAL_HARNESS) && NEURAL_HARNESS
+   if (trace_on()) {
+-    fprintf(stderr, "[PPMD_TRACE] dyn_setze idx=%llu neu_frames=%llu neu_mib=%llu dyn_uhr=%llu fehlgriff=%llu rueckschreibung=%llu umzug_b=%llu\n",
+-            V.dyn_wechsel, N_neu, (N_neu * SEITE) >> 20, V.dyn_uhr, V.fehlgriff, V.rueckschreibung, V.dyn_umzug_bytes);
++    fprintf(stderr, "[PPMD_TRACE] dyn_setze idx=%llu prev_frames=%llu neu_frames=%llu neu_mib=%llu dyn_uhr=%llu halt_b=%llu fehlgriff=%llu fremd_kib=%llu frei_kib=%llu ber_kib=%llu rueckschreibung=%llu umzug_b=%llu\n",
++            V.dyn_wechsel, vorher_frames, N_neu, (N_neu * SEITE) >> 20, V.dyn_uhr, diag_last_halt, V.fehlgriff, diag_last_fremd, diag_last_frei, diag_last_ber, V.rueckschreibung, V.dyn_umzug_bytes);
+   }
+ #endif
+   return 0;
+@@ -275,9 +278,9 @@
+   // pool does not fit) instead of dropping to 64 MiB at the first poll and
+   // growing back with its misses (measured: +0.8 M misses and six size
+   // changes up to 8 % of the stream, +1.04 % wall clock at 9 %).
++  const unsigned long long ber_kib = (V.fehlgriff * SEITE) >> 10;
+   if (hilfs)
+   {
+-    const unsigned long long ber_kib = (V.fehlgriff * SEITE) >> 10;
+     if (frei_kib > ber_kib) frei_kib = ber_kib;
+   }
+ #if defined(NEURAL_HARNESS) && NEURAL_HARNESS
+@@ -316,17 +319,43 @@
+     unsigned long long zw = n_raum > reserve ? n_raum - reserve : 0ULL;
+     if (zw > obergrenze) zw = obergrenze;
+     zw = zw / stage * stage;                          // fits with the reserve
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++    diag_last_fremd = fremd_kib;
++    diag_last_frei = frei_kib;
++    diag_last_ber = ber_kib;
++    diag_last_halt = V.dyn_halt_bytes;
++    if (trace_on() && !diag_eligible_logged && zw >= V.rahmen + stage) {
++      diag_eligible_logged = 1;
++      fprintf(stderr, "[PPMD_TRACE] eligible dyn_uhr=%llu fehlgriff=%llu fremd_kib=%llu frei_kib=%llu ber_kib=%llu rahmen=%llu zw=%llu dyn_halt_bytes=%llu\n",
++              V.dyn_uhr, V.fehlgriff, fremd_kib, frei_kib, ber_kib, V.rahmen, zw, V.dyn_halt_bytes);
++    }
++#endif
+     if (eigen_kib > frei_kib || V.rahmen > obergrenze) {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++      if (trace_on() && V.dyn_halt_bytes > 0) {
++        fprintf(stderr, "[PPMD_TRACE] reset reason=shrink dyn_uhr=%llu fehlgriff=%llu fremd_kib=%llu frei_kib=%llu ber_kib=%llu rahmen=%llu zw=%llu prev_halt_bytes=%llu\n",
++                V.dyn_uhr, V.fehlgriff, fremd_kib, frei_kib, ber_kib, V.rahmen, zw, V.dyn_halt_bytes);
++      }
++#endif
+       N_ziel = z;                                     // does not fit: at once
+       V.dyn_halt_bytes = 0; V.dyn_halt_min = ~0ULL;
+     } else if (zw >= V.rahmen + stage) {              // room to grow: wait
+       if (zw < V.dyn_halt_min) V.dyn_halt_min = zw;
+       V.dyn_halt_bytes += DYN_TAKT;
+       if (V.dyn_halt_bytes >= DYN_HALTE) {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++        diag_last_halt = V.dyn_halt_bytes;
++#endif
+         N_ziel = V.dyn_halt_min;
+         V.dyn_halt_bytes = 0; V.dyn_halt_min = ~0ULL;
+       }
+     } else {
++#if defined(NEURAL_HARNESS) && NEURAL_HARNESS
++      if (trace_on() && V.dyn_halt_bytes > 0) {
++        fprintf(stderr, "[PPMD_TRACE] reset reason=insufficient_zw dyn_uhr=%llu fehlgriff=%llu fremd_kib=%llu frei_kib=%llu ber_kib=%llu rahmen=%llu zw=%llu prev_halt_bytes=%llu\n",
++                V.dyn_uhr, V.fehlgriff, fremd_kib, frei_kib, ber_kib, V.rahmen, zw, V.dyn_halt_bytes);
++      }
++#endif
+       V.dyn_halt_bytes = 0; V.dyn_halt_min = ~0ULL;
+     }
+     if (N_ziel != V.rahmen) {
+@@ -656,8 +685,8 @@
+ void schluss(void) {
+ #if defined(NEURAL_HARNESS) && NEURAL_HARNESS
+   if (trace_on()) {
+-    fprintf(stderr, "[PPMD_TRACE] schluss dyn_uhr=%llu fehlgriff=%llu dyn_wechsel=%llu dyn_wachs=%llu dyn_schrumpf=%llu dyn_pendel=%llu max_frames=%llu min_frames=%llu umzug_b=%llu\n",
+-            V.dyn_uhr, V.fehlgriff, V.dyn_wechsel, V.dyn_wachs, V.dyn_schrumpf, V.dyn_pendel, V.dyn_max_rahmen, V.dyn_min_rahmen, V.dyn_umzug_bytes);
++    fprintf(stderr, "[PPMD_TRACE] schluss dyn_uhr=%llu dyn_halt_bytes=%llu dyn_rest=%llu fehlgriff=%llu dyn_wechsel=%llu dyn_wachs=%llu dyn_schrumpf=%llu dyn_pendel=%llu max_frames=%llu min_frames=%llu umzug_b=%llu\n",
++            V.dyn_uhr, V.dyn_halt_bytes, V.dyn_rest, V.fehlgriff, V.dyn_wechsel, V.dyn_wachs, V.dyn_schrumpf, V.dyn_pendel, V.dyn_max_rahmen, V.dyn_min_rahmen, V.dyn_umzug_bytes);
+   }
+ #endif
+   // Already released by freigeben(): nothing is left to close, and the
