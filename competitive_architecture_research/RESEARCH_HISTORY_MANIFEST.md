@@ -1,4 +1,4 @@
-# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E7`)
+# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E8`)
 
 **Repository:** `E:\compress`  
 **Branch:** `research/neif2-task012-history`  
@@ -31,6 +31,10 @@
 | 17 | `844c233` | `TASK012E7` (Phase B) | Audit PPMd dynamic paging and design Option 3 (`PASS`) |
 | 18 | `a66b5c3` | `TASK012E7` (Phase C/D) | Implement Option 3 (`ppmd_option3.patch`) and verify `dyn_setze()` resize test (`PASS`) |
 | 19 | `5bde3f4` | `TASK012E7` (Phase E) | Validate Option 3 at 10 MB (`PASS`) and 16 MB boundary (`PASS_WITH_QUALIFICATIONS`, `dyn_wechsel=0` stop) |
+| 20 | `438b487` | `TASK012E7` (docs) | Record `TASK012E7` commit hash `5bde3f4` in manifest (`PASS`) |
+| 21 | `ff8725c` | `TASK012E8` (Phase B) | Add 16 MB Option 3 hold-time postmortem (`PASS`) |
+| 22 | `732ad7f` | `TASK012E8` (diag) | Add isolated `ppmd_option3_diag_trace.patch` (`5,552` B) and fail-closed launcher (`PASS`) |
+| 23 | *(current commit)* | `TASK012E8` (final) | Prove `eligible` at `dyn_uhr=3,081,472` (`dyn_halt_bytes=6,872,320` at 16 MB); `BLOCKED` on `<=17 MB` cap (needs `~18.44 MB` / `19 MB`) |
 
 ---
 
@@ -69,6 +73,8 @@ Binaries, `.c5` model weights, benchmark fixtures, `.cmix` archives, restored `.
 | Archive (R4 Opt3 10 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_10mb_comp_run2/r4_opt3_10mb.cmix` | `1,199,838` | `a0f5486a07a146456341468a851c23b1d253012853d85a812fded8f13b32c453` |
 | Restored (R4 Opt3 10 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_10mb_dec/r4_opt3_10mb_restored.dat` | `10,000,000` | `5985c81c39d927ae0e169625790ca4d9e7d1531270c8b09ad73176a375bb3d97` |
 | Archive (R4 Opt3 16 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/r4_opt3_16mb_comp1/r4_opt3_16mb_1.cmix` | `1,913,318` | `abdb288c05b2676384ff7abbdd2c50b130b007fb01b41069b9b853180899c7e1` |
+| Binary (R4 Option 3 Diag) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-diag/cmix_neural_r4` | `501,816` | `1652b63e257922512a85bc70b0c909f48727633289d6351e4b4935128830d7e4` |
+| Archive (R4 Opt3 Diag 16 MB) | `/root/cmix-neif-2.0-neural-stage3-alpha05-ppmd-option3-validation/results_012e8/r4_opt3_16mb_diag/r4_opt3_16mb_diag.cmix` | `1,913,318` | `abdb288c05b2676384ff7abbdd2c50b130b007fb01b41069b9b853180899c7e1` |
 
 ---
 
