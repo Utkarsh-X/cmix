@@ -34,7 +34,7 @@
 | 20 | `438b487` | `TASK012E7` (docs) | Record `TASK012E7` commit hash `5bde3f4` in manifest (`PASS`) |
 | 21 | `ff8725c` | `TASK012E8` (Phase B) | Add 16 MB Option 3 hold-time postmortem (`PASS`) |
 | 22 | `732ad7f` | `TASK012E8` (diag) | Add isolated `ppmd_option3_diag_trace.patch` (`5,552` B) and fail-closed launcher (`PASS`) |
-| 23 | *(current commit)* | `TASK012E8` (final) | Prove `eligible` at `dyn_uhr=3,081,472` (`dyn_halt_bytes=6,872,320` at 16 MB); `BLOCKED` on `<=17 MB` cap (needs `~18.44 MB` / `19 MB`) |
+| 23 | `30a9a39` | `TASK012E8` (final) | Prove `eligible` at `dyn_uhr=3,081,472` (`dyn_halt_bytes=6,872,320` at 16 MB); `BLOCKED` on `<=17 MB` cap (needs `~18.44 MB` / `19 MB`) |
 
 ---
 
