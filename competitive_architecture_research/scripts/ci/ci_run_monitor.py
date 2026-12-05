@@ -79,6 +79,7 @@ def main():
     ap.add_argument("--max-rss-kib", type=int, default=14_000_000)
     ap.add_argument("--max-shmem-kib", type=int, default=270_000)
     ap.add_argument("--max-swap-kib", type=int, default=0)
+    ap.add_argument("--max-sys-swap-pages", type=int, default=0)
     ap.add_argument("--max-majflt", type=int, default=20)
     ap.add_argument("--max-wall-s", type=float, default=12600.0)
     ap.add_argument("cmd", nargs=argparse.REMAINDER)
@@ -93,6 +94,12 @@ def main():
 
     wrapped = ["/usr/bin/time", "-v", "-o", args.time_out] + cmd
     vm0 = read_vmstat_swap()
+    if not {"pswpin", "pswpout"}.issubset(vm0):
+        print("Cannot read pswpin and pswpout from /proc/vmstat; refusing unmonitored run", file=sys.stderr)
+        sys.exit(2)
+    if args.interval <= 0 or args.max_sys_swap_pages < 0:
+        print("Invalid monitor interval or system-swap limit", file=sys.stderr)
+        sys.exit(2)
     t0 = time.monotonic()
 
     stderr_f = open(args.stderr_out, "wb")
@@ -140,6 +147,13 @@ def main():
         st = read_proc_status(target_pid)
         maj = read_proc_majflt(target_pid)
         pp = read_ppmpage_stat(args.cwd)
+        vm_now = read_vmstat_swap()
+        sys_swap_delta_pages = None
+        if {"pswpin", "pswpout"}.issubset(vm0) and {"pswpin", "pswpout"}.issubset(vm_now):
+            sys_swap_delta_pages = (
+                (vm_now["pswpin"] - vm0["pswpin"]) +
+                (vm_now["pswpout"] - vm0["pswpout"])
+            )
         if st:
             samples += 1
             for k in ("VmRSS_kib", "VmHWM_kib", "RssAnon_kib", "RssFile_kib", "RssShmem_kib", "VmSwap_kib", "VmSize_kib"):
@@ -162,6 +176,10 @@ def main():
             viol = f"shmem_limit_exceeded:{st['RssShmem_kib']}>{args.max_shmem_kib}"
         elif st.get("VmSwap_kib", 0) > args.max_swap_kib:
             viol = f"swap_limit_exceeded:{st['VmSwap_kib']}>{args.max_swap_kib}"
+        elif sys_swap_delta_pages is None:
+            viol = "system_swap_telemetry_unavailable"
+        elif sys_swap_delta_pages > args.max_sys_swap_pages:
+            viol = f"system_swap_pages_exceeded:{sys_swap_delta_pages}>{args.max_sys_swap_pages}"
         elif (maj or 0) > args.max_majflt:
             viol = f"majflt_limit_exceeded:{maj}>{args.max_majflt}"
         elif elapsed > args.max_wall_s:
@@ -232,10 +250,15 @@ def main():
         "time_v_majflt": time_majflt,
         "sys_pswpin_delta": (vm1.get("pswpin", 0) - vm0.get("pswpin", 0)) if vm0 and vm1 else None,
         "sys_pswpout_delta": (vm1.get("pswpout", 0) - vm0.get("pswpout", 0)) if vm0 and vm1 else None,
+        "sys_swap_total_delta_pages": (
+            (vm1.get("pswpin", 0) - vm0.get("pswpin", 0)) +
+            (vm1.get("pswpout", 0) - vm0.get("pswpout", 0))
+        ) if vm0 and vm1 else None,
         "limits": {
             "max_rss_kib": args.max_rss_kib,
             "max_shmem_kib": args.max_shmem_kib,
             "max_swap_kib": args.max_swap_kib,
+            "max_sys_swap_pages": args.max_sys_swap_pages,
             "max_majflt": args.max_majflt,
             "max_wall_s": args.max_wall_s,
         },
