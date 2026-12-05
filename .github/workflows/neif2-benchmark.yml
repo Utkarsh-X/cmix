@@ -1,52 +1,127 @@
-name: NEIF 2.0 Parallel Benchmark Matrix
+name: NEIF 2.0 Remote Benchmark Matrix
 
 on:
   workflow_dispatch:
     inputs:
       prefix_bytes:
-        description: "enwik8 prefix size in bytes (e.g. 10000000 or 19000000)"
+        description: "enwik8 prefix size in bytes (1..100000000, e.g. 100000, 1000000, 10000000)"
         required: true
-        default: "10000000"
+        default: "1000000"
       variants:
-        description: "JSON array of variants to run in parallel (opt2, opt3, opt3_diag)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt2)"
         required: true
-        default: '["opt3_diag","opt2"]'
+        default: '["opt3_diag"]'
+      repeats:
+        description: "Independent compression repeats per variant (1..4)"
+        required: true
+        default: "2"
+      run_decode:
+        description: "Run independent decompression verification job"
+        type: boolean
+        required: true
+        default: true
+
+concurrency:
+  group: neif2-bench-${{ github.workflow }}-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   prepare:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
-      variants: ${{ inputs.variants }}
+      experiment_id: ${{ steps.validate.outputs.experiment_id }}
+      prefix_bytes: ${{ steps.validate.outputs.prefix_bytes }}
+      variants_json: ${{ steps.validate.outputs.variants_json }}
+      repeats: ${{ steps.validate.outputs.repeats }}
+      run_decode: ${{ steps.validate.outputs.run_decode }}
+      encode_matrix: ${{ steps.validate.outputs.encode_matrix }}
+      decode_matrix: ${{ steps.validate.outputs.decode_matrix }}
     steps:
-      - name: Echo matrix configuration
-        run: echo "Running prefix_bytes=${{ inputs.prefix_bytes }} variants=${{ inputs.variants }}"
+      - name: Checkout research branch
+        uses: actions/checkout@v4
 
-  benchmark:
+      - name: Validate workflow inputs & build matrices
+        id: validate
+        run: |
+          set -euo pipefail
+          python3 - << 'EOF'
+          import json, os, sys
+
+          raw_prefix = "${{ inputs.prefix_bytes }}".strip()
+          if not raw_prefix.isdigit():
+              raise SystemExit(f"Invalid prefix_bytes: {raw_prefix!r}")
+          prefix_bytes = int(raw_prefix)
+          if prefix_bytes < 1 or prefix_bytes > 100_000_000:
+              raise SystemExit(f"prefix_bytes out of range [1, 100000000]: {prefix_bytes}")
+
+          raw_repeats = "${{ inputs.repeats }}".strip()
+          if not raw_repeats.isdigit():
+              raise SystemExit(f"Invalid repeats: {raw_repeats!r}")
+          repeats = int(raw_repeats)
+          if repeats < 1 or repeats > 4:
+              raise SystemExit(f"repeats out of range [1, 4]: {repeats}")
+
+          variants = json.loads('''${{ inputs.variants }}''')
+          if not isinstance(variants, list) or not variants:
+              raise SystemExit("variants must be a non-empty JSON list")
+          allowlist = {"opt3_diag", "opt3", "opt2"}
+          for v in variants:
+              if v not in allowlist:
+                  raise SystemExit(f"Disallowed variant {v!r}; allowed: {sorted(allowlist)}")
+          if len(set(variants)) != len(variants):
+              raise SystemExit(f"Duplicate variants not allowed: {variants}")
+
+          run_decode = "${{ inputs.run_decode }}".lower() == "true"
+          exp_id = f"neif2-${{ github.run_id }}-${{ github.run_attempt }}"
+
+          enc_mat = [{"variant": v, "repeat": r} for v in variants for r in range(1, repeats + 1)]
+          dec_mat = [{"variant": v} for v in variants] if run_decode else []
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"experiment_id={exp_id}\n")
+              out.write(f"prefix_bytes={prefix_bytes}\n")
+              out.write(f"variants_json={json.dumps(variants)}\n")
+              out.write(f"repeats={repeats}\n")
+              out.write(f"run_decode={'true' if run_decode else 'false'}\n")
+              out.write(f"encode_matrix={json.dumps(enc_mat)}\n")
+              out.write(f"decode_matrix={json.dumps(dec_mat)}\n")
+          print(f"Validated exp_id={exp_id} prefix_bytes={prefix_bytes} variants={variants} repeats={repeats} run_decode={run_decode}")
+          EOF
+
+  encode:
     needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
-        variant: ${{ fromJson(needs.prepare.outputs.variants) }}
+        include: ${{ fromJson(needs.prepare.outputs.encode_matrix) }}
     steps:
       - name: Checkout research branch
         uses: actions/checkout@v4
 
       - name: Install build dependencies
         run: |
+          set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y clang-18 time wget unzip
+          sudo apt-get install -y clang-18 lld-18 time unzip curl python3
 
-      - name: Acquire & verify official cmix-neif-2.0 source
+      - name: Collect runner environment & resource limits
         run: |
-          wget -q https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz
-          echo "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874  cmix-neif-2.0.tar.gz" | sha256sum -c -
-          mkdir -p /tmp/neif2-src
-          tar -xzf cmix-neif-2.0.tar.gz -C /tmp/neif2-src --strip-components=1
+          set -euo pipefail
+          mkdir -p /tmp/art_enc
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/collect_runner_env.py" /tmp/art_enc/runner_env.json
 
-      - name: Patch and build variant (${{ matrix.variant }})
+      - name: Acquire, verify, patch, and build cmix_neural_r4 (${{ matrix.variant }})
+        id: build
         run: |
+          set -euo pipefail
+          curl --fail --show-error --retry 3 -L https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz -o /tmp/cmix-neif-2.0.tar.gz
+          echo "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874  /tmp/cmix-neif-2.0.tar.gz" | sha256sum -c -
+          rm -rf /tmp/neif2-src && mkdir -p /tmp/neif2-src
+          tar -xzf /tmp/cmix-neif-2.0.tar.gz -C /tmp/neif2-src --strip-components=1
+
           cd /tmp/neif2-src
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
           patch -p1 < "$CAR/neural_harness.patch"
@@ -62,35 +137,252 @@ jobs:
             patch -p3 < "$CAR/ppmd_option3.patch"
             patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
           fi
-          make CC=clang++-18 cmix_neural_r4 -j4
-          sha256sum cmix_neural_r4
+          make CC=clang++-18 cmix_neural_r4 -j"$(nproc)"
+          BIN_SHA=$(sha256sum cmix_neural_r4 | awk '{print $1}')
+          echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Fetch enwik8 prefix (${{ inputs.prefix_bytes }} bytes)
+      - name: Fetch via HTTPS, verify full enwik8, and slice prefix
+        id: corpus
         run: |
-          wget -q http://mattmahoney.net/dc/enwik8.zip -O /tmp/enwik8.zip
-          unzip -p /tmp/enwik8.zip enwik8 | head -c "${{ inputs.prefix_bytes }}" > /tmp/enwik8_prefix.dat
-          sha256sum /tmp/enwik8_prefix.dat
+          set -euo pipefail
+          URL="https://mattmahoney.net/dc/enwik8.zip"
+          curl --fail --show-error --retry 3 -L "$URL" -o /tmp/enwik8.zip
+          mkdir -p /tmp/enwik8_full
+          unzip -q -o /tmp/enwik8.zip enwik8 -d /tmp/enwik8_full
+          echo "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8  /tmp/enwik8_full/enwik8" | sha256sum -c -
+          FULL_BYTES=$(stat -c%s /tmp/enwik8_full/enwik8)
+          test "$FULL_BYTES" -eq 100000000
+          python3 - << 'EOF'
+          import hashlib, os
+          n = int("${{ needs.prepare.outputs.prefix_bytes }}")
+          with open("/tmp/enwik8_full/enwik8", "rb") as src:
+              data = src.read(n)
+          assert len(data) == n, f"short read {len(data)} != {n}"
+          with open("/tmp/enwik8_prefix.dat", "wb") as dst:
+              dst.write(data)
+          sha = hashlib.sha256(data).hexdigest()
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"input_sha256={sha}\n")
+          print(f"Prepared /tmp/enwik8_prefix.dat bytes={n} sha256={sha}")
+          EOF
 
-      - name: Run monitored compression & roundtrip decompression
+      - name: Run monitored compression (${{ matrix.variant }} repeat ${{ matrix.repeat }})
         run: |
-          mkdir -p /tmp/run_out
-          cd /tmp/run_out
-          ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 .
+          set -euo pipefail
+          WORKDIR="/tmp/work_${{ matrix.variant }}_r${{ matrix.repeat }}"
+          rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
+          ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
           export CMIX_NEURAL_VOCAB=208
           export CMIX_PPMD_PAGE_TRACE=1
-          /usr/bin/time -v -o time_comp.txt /tmp/neif2-src/cmix_neural_r4 -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat archive.cmix 2> stderr_comp.txt
-          sha256sum archive.cmix
-          /usr/bin/time -v -o time_dec.txt /tmp/neif2-src/cmix_neural_r4 -d /tmp/neif2-src/dictionary/english.dic archive.cmix restored.dat 2> stderr_dec.txt
-          cmp -s /tmp/enwik8_prefix.dat restored.dat
-          cat stderr_comp.txt
+          MAX_SHMEM=266240
+          if [ "${{ matrix.variant }}" = "opt2" ]; then
+            MAX_SHMEM=81920
+          fi
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
+            --cwd "$WORKDIR" \
+            --telemetry-out /tmp/art_enc/telemetry.json \
+            --time-out /tmp/art_enc/time_comp.txt \
+            --stderr-out /tmp/art_enc/stderr_comp.txt \
+            --max-shmem-kib "$MAX_SHMEM" \
+            --max-swap-kib 0 \
+            --max-majflt 20 \
+            --max-wall-s 12600 \
+            -- /tmp/neif2-src/cmix_neural_r4 -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
 
-      - name: Upload run telemetry & checksums
+          cp "$WORKDIR/archive.cmix" /tmp/art_enc/archive.cmix
+          python3 - << 'EOF'
+          import hashlib, json, os
+          car = os.environ["GITHUB_WORKSPACE"] + "/competitive_architecture_research"
+          def sha(p):
+              with open(p, "rb") as f:
+                  return hashlib.sha256(f.read()).hexdigest()
+          patches = ["neural_harness.patch", "neural_tf1_only.patch", "neural_fastweights.patch",
+                     "neural_bitlstm.patch", "neural_bitlstm_alpha05.patch", "ppmd_fixed64.patch",
+                     "ppmd_option3.patch", "ppmd_option3_diag_trace.patch"]
+          prov = {
+              "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
+              "workflow_commit_sha": "${{ github.sha }}",
+              "variant": "${{ matrix.variant }}",
+              "repeat": int("${{ matrix.repeat }}"),
+              "prefix_bytes": int("${{ needs.prepare.outputs.prefix_bytes }}"),
+              "input_sha256": "${{ steps.corpus.outputs.input_sha256 }}",
+              "corpus_url": "https://mattmahoney.net/dc/enwik8.zip",
+              "corpus_full_sha256": "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8",
+              "upstream_tarball_sha256": "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874",
+              "binary_sha256": "${{ steps.build.outputs.bin_sha256 }}",
+              "dictionary_sha256": sha("/tmp/neif2-src/dictionary/english.dic"),
+              "weights_sha256": sha("/tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5"),
+              "patch_sha256s": {p: sha(f"{car}/{p}") for p in patches},
+              "archive_bytes": os.path.getsize("/tmp/art_enc/archive.cmix"),
+              "archive_sha256": sha("/tmp/art_enc/archive.cmix"),
+          }
+          with open("/tmp/art_enc/provenance.json", "w") as f:
+              json.dump(prov, f, indent=2)
+          EOF
+
+      - name: Upload encode artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: neif2-${{ matrix.variant }}-${{ inputs.prefix_bytes }}
+          name: enc-${{ matrix.variant }}-r${{ matrix.repeat }}
+          path: /tmp/art_enc/
+
+  decode:
+    needs: [prepare, encode]
+    if: needs.prepare.outputs.run_decode == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.prepare.outputs.decode_matrix) }}
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+
+      - name: Download encode repeat-1 archive
+        uses: actions/download-artifact@v4
+        with:
+          name: enc-${{ matrix.variant }}-r1
+          path: /tmp/enc_in
+
+      - name: Install build dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 time unzip curl python3
+
+      - name: Collect runner environment & resource limits
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/art_dec
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/collect_runner_env.py" /tmp/art_dec/runner_env.json
+
+      - name: Acquire, verify, patch, and build cmix_neural_r4 (${{ matrix.variant }})
+        id: build
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --retry 3 -L https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz -o /tmp/cmix-neif-2.0.tar.gz
+          echo "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874  /tmp/cmix-neif-2.0.tar.gz" | sha256sum -c -
+          rm -rf /tmp/neif2-src && mkdir -p /tmp/neif2-src
+          tar -xzf /tmp/cmix-neif-2.0.tar.gz -C /tmp/neif2-src --strip-components=1
+
+          cd /tmp/neif2-src
+          CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
+          patch -p1 < "$CAR/neural_harness.patch"
+          patch -p1 < "$CAR/neural_tf1_only.patch"
+          patch -p1 < "$CAR/neural_fastweights.patch"
+          patch -p1 < "$CAR/neural_bitlstm.patch"
+          patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
+          if [ "${{ matrix.variant }}" = "opt2" ]; then
+            patch -p3 < "$CAR/ppmd_fixed64.patch"
+          elif [ "${{ matrix.variant }}" = "opt3" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+          elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+            patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
+          fi
+          make CC=clang++-18 cmix_neural_r4 -j"$(nproc)"
+          BIN_SHA=$(sha256sum cmix_neural_r4 | awk '{print $1}')
+          echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch via HTTPS, verify full enwik8, and slice reference prefix
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --retry 3 -L https://mattmahoney.net/dc/enwik8.zip -o /tmp/enwik8.zip
+          mkdir -p /tmp/enwik8_full
+          unzip -q -o /tmp/enwik8.zip enwik8 -d /tmp/enwik8_full
+          echo "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8  /tmp/enwik8_full/enwik8" | sha256sum -c -
+          python3 - << 'EOF'
+          n = int("${{ needs.prepare.outputs.prefix_bytes }}")
+          with open("/tmp/enwik8_full/enwik8", "rb") as src:
+              data = src.read(n)
+          with open("/tmp/enwik8_prefix.dat", "wb") as dst:
+              dst.write(data)
+          EOF
+
+      - name: Run monitored independent decompression (${{ matrix.variant }})
+        run: |
+          set -euo pipefail
+          WORKDIR="/tmp/work_dec_${{ matrix.variant }}"
+          rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
+          ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
+          export CMIX_NEURAL_VOCAB=208
+          export CMIX_PPMD_PAGE_TRACE=1
+          MAX_SHMEM=266240
+          if [ "${{ matrix.variant }}" = "opt2" ]; then
+            MAX_SHMEM=81920
+          fi
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
+            --cwd "$WORKDIR" \
+            --telemetry-out /tmp/art_dec/telemetry_dec.json \
+            --time-out /tmp/art_dec/time_dec.txt \
+            --stderr-out /tmp/art_dec/stderr_dec.txt \
+            --max-shmem-kib "$MAX_SHMEM" \
+            --max-swap-kib 0 \
+            --max-majflt 20 \
+            --max-wall-s 12600 \
+            -- /tmp/neif2-src/cmix_neural_r4 -d /tmp/neif2-src/dictionary/english.dic /tmp/enc_in/archive.cmix "$WORKDIR/restored.dat"
+
+          cmp -s /tmp/enwik8_prefix.dat "$WORKDIR/restored.dat"
+          python3 - << 'EOF'
+          import hashlib, json, os
+          def sha(p):
+              with open(p, "rb") as f:
+                  return hashlib.sha256(f.read()).hexdigest()
+          r_sha = sha("/tmp/work_dec_${{ matrix.variant }}/restored.dat")
+          i_sha = sha("/tmp/enwik8_prefix.dat")
+          prov = {
+              "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
+              "workflow_commit_sha": "${{ github.sha }}",
+              "variant": "${{ matrix.variant }}",
+              "binary_sha256": "${{ steps.build.outputs.bin_sha256 }}",
+              "archive_sha256": sha("/tmp/enc_in/archive.cmix"),
+              "input_sha256": i_sha,
+              "restored_bytes": os.path.getsize("/tmp/work_dec_${{ matrix.variant }}/restored.dat"),
+              "restored_sha256": r_sha,
+              "lossless": (r_sha == i_sha),
+          }
+          with open("/tmp/art_dec/decode_provenance.json", "w") as f:
+              json.dump(prov, f, indent=2)
+          EOF
+
+      - name: Upload decode artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dec-${{ matrix.variant }}
+          path: /tmp/art_dec/
+
+  aggregate:
+    needs: [prepare, encode, decode]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+
+      - name: Download all experiment artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/all_artifacts
+
+      - name: Verify parity, lossless recovery, and resource bounds
+        run: |
+          set -euo pipefail
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/aggregate_results.py" \
+            /tmp/all_artifacts \
+            '${{ needs.prepare.outputs.variants_json }}' \
+            "${{ needs.prepare.outputs.repeats }}" \
+            "${{ needs.prepare.outputs.run_decode }}"
+          cat aggregate_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload aggregate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aggregate-${{ needs.prepare.outputs.experiment_id }}
           path: |
-            /tmp/run_out/stderr_comp.txt
-            /tmp/run_out/stderr_dec.txt
-            /tmp/run_out/time_comp.txt
-            /tmp/run_out/time_dec.txt
+            aggregate_report.json
+            aggregate_summary.md
