@@ -25,7 +25,7 @@ on:
         default: true
 
 concurrency:
-  group: neif2-bench-${{ github.workflow }}-${{ github.ref }}
+  group: neif2-bench-${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
