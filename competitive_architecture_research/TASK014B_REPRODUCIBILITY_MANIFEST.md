@@ -1,9 +1,10 @@
 # TASK014B — Reproducibility Manifest
 
-**Branch:** `exp/task014b-bitlstm-persistent`  
+**Branch:** `exp/task014b-bitlstm-persistent` (fast-forward merged into `research/neif2-task012-history`)  
 **Base Commit:** `c130294c82e5837742179f4585ccb91f7fa4a88b` (`research/neif2-task012-history`)  
+**Final Merged Commit / Branch HEAD:** `8d9486b244e09a45f47a0645e79af513570aa85e` (`research/neif2-task012-history` == `origin/research/neif2-task012-history`, clean worktree)  
 **CI Workflow Commit:** `de5ea23c9a22309c720f355d93b817ca8fc149ea` (`.github/workflows/neif2-benchmark.yml`)  
-**Repository:** `Utkarsh-X/cmix`  
+**Repository:** `Utkarsh-X/cmix` (`master` untouched: local `d093f0cae2017a62aaa4c9ba4ca493e16dda8591`, origin `17a3915ea7eb84d735ca46bb0d325f67f53d46c2`)  
 
 ---
 
