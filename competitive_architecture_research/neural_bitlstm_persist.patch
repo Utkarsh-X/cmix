@@ -1,0 +1,72 @@
+--- a/makefile	2026-12-06 11:13:21.160112249 +0000
++++ b/makefile	2026-12-06 11:13:21.432360050 +0000
+@@ -169,7 +169,7 @@
+ 
+ all: cmix
+ 
+-.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 cmix_neural_r4 fast slow cold
++.PHONY: clean all prof_gen prof_use detnum s26vec opt1vec b6hints bitl tf1 cmix_aux cmix_neural cmix_neural_r0b cmix_neural_r1 cmix_neural_r2 cmix_neural_r3 cmix_neural_r4 cmix_neural_r4_bitl_persist fast slow cold
+ 
+ 
+ # The BUILD HELPER.  It is compiled from the same sources with AUX_BUILD=1 and
+@@ -241,3 +241,13 @@
+ cmix_neural_r4: LFLAGS                            += -flto
+ cmix_neural_r4: cmix
+ 	mv cmix cmix_neural_r4
++
++# Stage-3 R4 + persistent BITLSTM state (TASK014B): disables 1,024-bit periodic state reset.
++cmix_neural_r4_bitl_persist: CPPFLAGS_PART-THAT-CAN-BE-SLOW    += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1 -DNEURAL_BITLSTM_PERSIST_STATE=1
++cmix_neural_r4_bitl_persist: CPPFLAGS_PART-THAT-SHOULD-BE-FAST += -flto -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1 -DNEURAL_BITLSTM_PERSIST_STATE=1
++cmix_neural_r4_bitl_persist: CPPFLAGS_PART-THAT-IS-COLD        += -DAUX_BUILD=1 -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1 -DNEURAL_BITLSTM_PERSIST_STATE=1
++cmix_neural_r4_bitl_persist: TF1_CXXFLAGS                      += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1 -DNEURAL_BITLSTM_PERSIST_STATE=1
++cmix_neural_r4_bitl_persist: BITL_CXXFLAGS                     += -DNEURAL_HARNESS=1 -DNEURAL_TF1_ONLY=1 -DNEURAL_FASTWEIGHTS=1 -DNEURAL_BITLSTM=1 -DNEURAL_BITLSTM_ALPHA_HALF=1 -DNEURAL_BITLSTM_PERSIST_STATE=1
++cmix_neural_r4_bitl_persist: LFLAGS                            += -flto
++cmix_neural_r4_bitl_persist: cmix
++	mv cmix cmix_neural_r4_bitl_persist
+--- a/src/bit_head.cpp	2026-12-06 11:13:21.162926406 +0000
++++ b/src/bit_head.cpp	2026-12-06 11:13:21.432966868 +0000
+@@ -982,12 +982,14 @@
+   if (s.trig != 0 && s.nbuf == 0) s.NextSlot();
+ #endif
+ 
++#if !NEURAL_BITLSTM_PERSIST_STATE
+   // Sequence reset, as in the reference head: the recurrent state is zeroed
+   // at the start of every window of seq bits (seq == 0 would mean never).
+   if (s.seq > 0 && (s.tbptt ? (s.nbuf == 0)
+                             : ((s.i % (unsigned long long)s.seq) == 0))) {
+     for (int r = 0; r < s.cells; ++r) { s.h[r] = 0.0f; s.c[r] = 0.0f; }
+   }
++#endif
+   // Remember the state the window starts from: the h_prev / c_prev of step 0
+   // in the backward pass.
+   // wsh/wsc are read by BackwardWindow() alone - a frozen head has no
+--- a/src/bit_head.h	2026-12-06 11:13:21.163305968 +0000
++++ b/src/bit_head.h	2026-12-06 11:13:21.432498499 +0000
+@@ -124,6 +124,12 @@
+ #if NEURAL_BITLSTM_ALPHA_HALF && !NEURAL_BITLSTM
+ #error "NEURAL_BITLSTM_ALPHA_HALF=1 requires NEURAL_BITLSTM=1"
+ #endif
++#ifndef NEURAL_BITLSTM_PERSIST_STATE
++#define NEURAL_BITLSTM_PERSIST_STATE 0
++#endif
++#if NEURAL_BITLSTM_PERSIST_STATE && !NEURAL_BITLSTM
++#error "NEURAL_BITLSTM_PERSIST_STATE=1 requires NEURAL_BITLSTM=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_BITLSTM
+ // Stage 0/1/2: keep BITLSTM disabled independently of g_aux.
+--- a/src/transformer.h	2026-12-06 11:13:21.165194780 +0000
++++ b/src/transformer.h	2026-12-06 11:13:21.432618552 +0000
+@@ -185,6 +185,12 @@
+ #if NEURAL_BITLSTM_ALPHA_HALF && !NEURAL_BITLSTM
+ #error "NEURAL_BITLSTM_ALPHA_HALF=1 requires NEURAL_BITLSTM=1"
+ #endif
++#ifndef NEURAL_BITLSTM_PERSIST_STATE
++#define NEURAL_BITLSTM_PERSIST_STATE 0
++#endif
++#if NEURAL_BITLSTM_PERSIST_STATE && !NEURAL_BITLSTM
++#error "NEURAL_BITLSTM_PERSIST_STATE=1 requires NEURAL_BITLSTM=1"
++#endif
+ 
+ #if NEURAL_HARNESS && !NEURAL_TF1_ONLY
+ // Stage 0 neural-off: keep TF1 engine unconstructed and passive slot off
