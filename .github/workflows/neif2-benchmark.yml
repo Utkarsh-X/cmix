@@ -11,7 +11,7 @@ on:
         required: true
         default: "1000000"
       variants:
-        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt2)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2)"
         required: true
         default: '["opt3_diag"]'
       repeats:
@@ -78,7 +78,7 @@ jobs:
               raise SystemExit(f"variants must be valid JSON: {exc}")
           if not isinstance(variants, list) or not variants:
               raise SystemExit("variants must be a non-empty JSON list")
-          allowlist = {"opt3_diag", "opt3", "opt2"}
+          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2"}
           if any(not isinstance(v, str) or v not in allowlist for v in variants):
               raise SystemExit(f"variants must be selected from: {sorted(allowlist)}")
           if len(set(variants)) != len(variants):
@@ -141,16 +141,22 @@ jobs:
           patch -p1 < "$CAR/neural_fastweights.patch"
           patch -p1 < "$CAR/neural_bitlstm.patch"
           patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
+          TARGET="cmix_neural_r4"
           if [ "${{ matrix.variant }}" = "opt2" ]; then
             patch -p3 < "$CAR/ppmd_fixed64.patch"
           elif [ "${{ matrix.variant }}" = "opt3" ]; then
             patch -p3 < "$CAR/ppmd_option3.patch"
+          elif [ "${{ matrix.variant }}" = "opt3_bitl_persist" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+            patch -p1 < "$CAR/neural_bitlstm_persist.patch"
+            TARGET="cmix_neural_r4_bitl_persist"
           elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
             patch -p3 < "$CAR/ppmd_option3.patch"
             patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
           fi
-          make CC=clang++-18 cmix_neural_r4 -j"$(nproc)"
-          BIN_SHA=$(sha256sum cmix_neural_r4 | awk '{print $1}')
+          make CC=clang++-18 "$TARGET" -j"$(nproc)"
+          ln -sf "/tmp/neif2-src/$TARGET" /tmp/neif2-src/cmix_run_bin
+          BIN_SHA=$(sha256sum "$TARGET" | awk '{print $1}')
           echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Fetch via HTTPS, verify full enwik8, and slice prefix
@@ -203,7 +209,7 @@ jobs:
             --max-rss-kib 7340032 \
             --max-majflt 20 \
             --max-wall-s 12600 \
-            -- /tmp/neif2-src/cmix_neural_r4 -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
+            -- /tmp/neif2-src/cmix_run_bin -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
 
           cp "$WORKDIR/archive.cmix" /tmp/art_enc/archive.cmix
           python3 - << 'EOF'
@@ -214,7 +220,7 @@ jobs:
                   return hashlib.sha256(f.read()).hexdigest()
           patches = ["neural_harness.patch", "neural_tf1_only.patch", "neural_fastweights.patch",
                      "neural_bitlstm.patch", "neural_bitlstm_alpha05.patch", "ppmd_fixed64.patch",
-                     "ppmd_option3.patch", "ppmd_option3_diag_trace.patch"]
+                     "ppmd_option3.patch", "ppmd_option3_diag_trace.patch", "neural_bitlstm_persist.patch"]
           prov = {
               "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
               "workflow_commit_sha": "${{ github.sha }}",
@@ -290,16 +296,22 @@ jobs:
           patch -p1 < "$CAR/neural_fastweights.patch"
           patch -p1 < "$CAR/neural_bitlstm.patch"
           patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
+          TARGET="cmix_neural_r4"
           if [ "${{ matrix.variant }}" = "opt2" ]; then
             patch -p3 < "$CAR/ppmd_fixed64.patch"
           elif [ "${{ matrix.variant }}" = "opt3" ]; then
             patch -p3 < "$CAR/ppmd_option3.patch"
+          elif [ "${{ matrix.variant }}" = "opt3_bitl_persist" ]; then
+            patch -p3 < "$CAR/ppmd_option3.patch"
+            patch -p1 < "$CAR/neural_bitlstm_persist.patch"
+            TARGET="cmix_neural_r4_bitl_persist"
           elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
             patch -p3 < "$CAR/ppmd_option3.patch"
             patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
           fi
-          make CC=clang++-18 cmix_neural_r4 -j"$(nproc)"
-          BIN_SHA=$(sha256sum cmix_neural_r4 | awk '{print $1}')
+          make CC=clang++-18 "$TARGET" -j"$(nproc)"
+          ln -sf "/tmp/neif2-src/$TARGET" /tmp/neif2-src/cmix_run_bin
+          BIN_SHA=$(sha256sum "$TARGET" | awk '{print $1}')
           echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Fetch via HTTPS, verify full enwik8, and slice reference prefix
@@ -345,7 +357,7 @@ jobs:
             --max-rss-kib 7340032 \
             --max-majflt 20 \
             --max-wall-s 12600 \
-            -- /tmp/neif2-src/cmix_neural_r4 -d /tmp/neif2-src/dictionary/english.dic /tmp/enc_in/archive.cmix "$WORKDIR/restored.dat"
+            -- /tmp/neif2-src/cmix_run_bin -d /tmp/neif2-src/dictionary/english.dic /tmp/enc_in/archive.cmix "$WORKDIR/restored.dat"
 
           cmp -s /tmp/enwik8_prefix.dat "$WORKDIR/restored.dat"
           python3 - << 'EOF'
