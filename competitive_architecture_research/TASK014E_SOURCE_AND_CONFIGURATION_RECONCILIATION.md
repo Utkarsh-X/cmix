@@ -30,7 +30,7 @@
 | Safety margin (`DYN_ABSTAND_KIB`) | `262,144 KiB` (`256 MiB`) | `262,144 KiB` (`256 MiB`) | `src/models/ppmd_page.h:26-27` |
 | RSS clamp (`DYN_KLEMME_KIB`) | `10,485,760 KiB` (**10 GiB** jury clamp) | `6,815,744 KiB` (**6.5 GiB**) | `ppmd_page.h:21-22`, `ppmd_option3.patch:96-101` |
 | 256 MiB shmem limit | None in C++ (grows to `DYN_KLEMME_KIB - DYN_ABSTAND_KIB` as RSS permits) | CI monitor flag `--max-shmem-kib 266240` (`260 MiB`), not a C++ cap | `.github/workflows/neif2-benchmark.yml:191` |
-| `[PPMD_TRACE]` logging | None upstream | Compiled unconditionally into both `AUX_BUILD=0` and `AUX_BUILD=1` when `ppmd_option3.patch` is applied | `ppmd_option3.patch:44-45, 82-83` |
+| `[PPMD_TRACE]` logging | None upstream | Compiled under `#if defined(NEURAL_HARNESS) && NEURAL_HARNESS` (plus `CMIX_PPMD_PAGE_TRACE=1`) | `ppmd_option3.patch:25-34, 42-47, 80-85` |
 
 **Resolution:** Upstream NEIF does **not** start PPMd at 1 GiB or cap it at 4 GiB; it starts at `64 MiB` (`DYN_MIN_MIB = 64`) and grows dynamically in `64 MiB` steps under a `10 GiB` RSS clamp (`DYN_KLEMME_KIB = 10485760`). Option 3 lowers `DYN_KLEMME_KIB` to `6.5 GiB` under `NEURAL_HARNESS=1`.
 
@@ -39,5 +39,5 @@
 ## 3. BITLSTM Macro Discrepancy Reconciliation
 
 - **R4-specific override macros (default `0`):** `NEURAL_HARNESS`, `NEURAL_TF1_ONLY`, `NEURAL_FASTWEIGHTS`, `NEURAL_BITLSTM`, `NEURAL_BITLSTM_ALPHA_HALF`, `NEURAL_BITLSTM_PERSIST_STATE`. These are **only** defined as `1` on `cmix_neural_r*` (`AUX_BUILD=1`) targets.
-- **Production BITLSTM activation (`AUX_BUILD=0`, `comp9`):** With `NEURAL_HARNESS=0` and `NEURAL_BITLSTM=0`, `bit_head::Enabled()` (`src/bit_head.h:44`) returns `true`! BITLSTM **is active** in `comp9` (except during `-D` self-extraction where `g_aux=true` makes `AuxOff()=true`), running **Slot 0 -> 1 -> 2** (`Head::NextSlot()`) with **`alpha = 1.0`** and periodic **1,024-bit** resets (`s.seq = 1024`).
+- **Production BITLSTM activation (`AUX_BUILD=0`, `comp9`):** With `NEURAL_HARNESS=0` and `NEURAL_BITLSTM=0`, `bit_head::Enabled()` (`src/bit_head.h:112`) returns `true`! BITLSTM **is active** in `comp9` (except during `-D` self-extraction where `g_aux=true` makes `AuxOff()=true`), running **Slot 0 -> 1 -> 2** (`Head::NextSlot()`) with **`alpha = 1.0`** and periodic **1,024-bit** resets (`s.seq = 1024`).
 - **Persistence-policy coupling bug:** `neural_bitlstm_persist.patch` currently enforces `#if NEURAL_BITLSTM_PERSIST_STATE && !NEURAL_BITLSTM -> #error`, blocking its use in `AUX_BUILD=0` `comp9` unless decoupled.
