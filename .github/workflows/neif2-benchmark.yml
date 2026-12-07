@@ -162,7 +162,7 @@ jobs:
             --max-wall-s 5400 \
             -- /tmp/neif2-src/run/cmix -e /tmp/enwik9_full/enwik9 /tmp/prep_work/prep_dummy.out
 
-          cp -f /tmp/prep_work/.dict /tmp/prep_art/.dict
+          cp -f /tmp/prep_work/.dict /tmp/prep_art/derived_dict.bin
           chmod 0444 /tmp/prep_art/coder_stream.bin
           python3 - << 'EOF'
           import hashlib, json, os
@@ -175,8 +175,8 @@ jobs:
           prov = {
               "enwik9_bytes": os.path.getsize("/tmp/enwik9_full/enwik9"),
               "enwik9_sha256": sha("/tmp/enwik9_full/enwik9"),
-              "dict_bytes": os.path.getsize("/tmp/prep_art/.dict"),
-              "dict_sha256": sha("/tmp/prep_art/.dict"),
+              "dict_bytes": os.path.getsize("/tmp/prep_art/derived_dict.bin"),
+              "dict_sha256": sha("/tmp/prep_art/derived_dict.bin"),
               "main_reordered_bytes": os.path.getsize("/tmp/prep_work/.main_reordered"),
               "main_reordered_sha256": sha("/tmp/prep_work/.main_reordered"),
               "ready4cmix_bytes": os.path.getsize("/tmp/prep_work/.ready4cmix"),
@@ -198,6 +198,16 @@ jobs:
         with:
           name: enwik9-prep-stream
           path: /tmp/prep_art/
+
+      - name: Upload enwik9 preprocessing metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: enwik9-prep-meta
+          path: |
+            /tmp/prep_art/prep_provenance.json
+            /tmp/prep_art/prep_telemetry.json
+            /tmp/prep_art/time_prep.txt
+            /tmp/prep_art/stderr_prep.txt
 
   encode:
     needs: [prepare, prep_enwik9]
@@ -325,7 +335,7 @@ jobs:
           rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
           ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
           if [[ "${{ matrix.variant }}" == prod_p* ]]; then
-            cp -f /tmp/prep_in/.dict "$WORKDIR/.dict"
+            cp -f /tmp/prep_in/derived_dict.bin "$WORKDIR/.dict"
             export CMX_USE_CODER_STREAM=/tmp/prep_in/coder_stream.bin
             export CMX_STOP_AT="${{ needs.prepare.outputs.prefix_bytes }}"
             export CMX_BITL_TRACE=1
@@ -576,7 +586,7 @@ jobs:
           EXPECT_DECODE: ${{ needs.prepare.outputs.run_decode }}
         run: |
           set -euo pipefail
-          rm -rf /tmp/all_artifacts/enwik9-prep-stream
+          rm -rf /tmp/all_artifacts/enwik9-prep-stream /tmp/all_artifacts/enwik9-prep-meta
           python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/aggregate_results.py" \
             /tmp/all_artifacts \
             "$VARIANTS_JSON" \
