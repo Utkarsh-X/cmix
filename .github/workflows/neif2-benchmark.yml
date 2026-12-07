@@ -11,7 +11,7 @@ on:
         required: true
         default: "1000000"
       variants:
-        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2)"
         required: true
         default: '["opt3_diag"]'
       repeats:
@@ -78,7 +78,7 @@ jobs:
               raise SystemExit(f"variants must be valid JSON: {exc}")
           if not isinstance(variants, list) or not variants:
               raise SystemExit("variants must be a non-empty JSON list")
-          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2"}
+          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2"}
           if any(not isinstance(v, str) or v not in allowlist for v in variants):
               raise SystemExit(f"variants must be selected from: {sorted(allowlist)}")
           if len(set(variants)) != len(variants):
@@ -101,8 +101,107 @@ jobs:
           print(f"Validated exp_id={exp_id} prefix_bytes={prefix_bytes} variants={variants} repeats={repeats} run_decode={run_decode}")
           EOF
 
-  encode:
+  prep_enwik9:
     needs: prepare
+    if: contains(needs.prepare.outputs.variants_json, 'prod_p')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      enwik9_sha256: ${{ steps.prep.outputs.enwik9_sha256 }}
+      coder_stream_sha256: ${{ steps.prep.outputs.coder_stream_sha256 }}
+      coder_stream_bytes: ${{ steps.prep.outputs.coder_stream_bytes }}
+    steps:
+      - name: Checkout research branch
+        uses: actions/checkout@v4
+
+      - name: Free disk space and install production build dependencies
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          df -h
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
+
+      - name: Build P0_diag comp9 and run full canonical enwik9 preprocessing
+        id: prep
+        run: |
+          set -euo pipefail
+          curl --fail --show-error --retry 3 -L https://marwoelk.de/cmix-neif-2.0/cmix-neif-2.0.tar.gz -o /tmp/cmix-neif-2.0.tar.gz
+          echo "62da32b97f9909ce5f2d4988a84e1b9cfbff4c9947538cbc6659a2915b024874  /tmp/cmix-neif-2.0.tar.gz" | sha256sum -c -
+          rm -rf /tmp/neif2-src && mkdir -p /tmp/neif2-src
+          tar -xzf /tmp/cmix-neif-2.0.tar.gz -C /tmp/neif2-src --strip-components=1
+
+          cd /tmp/neif2-src
+          CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
+          patch -p1 < "$CAR/prod_bitlstm_reset_policy.patch"
+          patch -p1 < "$CAR/prod_screen_diag.patch"
+          rm -rf pgo_data
+          export PROD_BITLSTM_DEFINES="-DPROD_SCREEN_DIAG=1"
+          bash ./build_and_construct_comp.sh
+
+          curl --fail --show-error --retry 3 -L https://mattmahoney.net/dc/enwik9.zip -o /tmp/enwik9.zip
+          mkdir -p /tmp/enwik9_full /tmp/prep_art /tmp/prep_work
+          unzip -q -o /tmp/enwik9.zip enwik9 -d /tmp/enwik9_full
+          rm -f /tmp/enwik9.zip
+          ENWIK9_BYTES=$(stat -c%s /tmp/enwik9_full/enwik9)
+          test "$ENWIK9_BYTES" -eq 1000000000
+          ENWIK9_SHA=$(sha256sum /tmp/enwik9_full/enwik9 | awk '{print $1}')
+
+          cd /tmp/prep_work
+          export CMX_DUMP_CODER_STREAM=/tmp/prep_art/coder_stream.bin
+          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
+            --cwd /tmp/prep_work \
+            --telemetry-out /tmp/prep_art/prep_telemetry.json \
+            --time-out /tmp/prep_art/time_prep.txt \
+            --stderr-out /tmp/prep_art/stderr_prep.txt \
+            --max-shmem-kib 10485760 \
+            --max-swap-kib 0 \
+            --max-sys-swap-pages 0 \
+            --max-rss-kib 12582912 \
+            --max-majflt 50 \
+            --max-wall-s 5400 \
+            -- /tmp/neif2-src/run/cmix -e /tmp/enwik9_full/enwik9 /tmp/prep_work/prep_dummy.out
+
+          cp -f /tmp/prep_work/.dict /tmp/prep_art/.dict
+          chmod 0444 /tmp/prep_art/coder_stream.bin
+          python3 - << 'EOF'
+          import hashlib, json, os
+          def sha(p):
+              with open(p, "rb") as f:
+                  h = hashlib.sha256()
+                  for b in iter(lambda: f.read(1024*1024), b""):
+                      h.update(b)
+                  return h.hexdigest()
+          prov = {
+              "enwik9_bytes": os.path.getsize("/tmp/enwik9_full/enwik9"),
+              "enwik9_sha256": sha("/tmp/enwik9_full/enwik9"),
+              "dict_bytes": os.path.getsize("/tmp/prep_art/.dict"),
+              "dict_sha256": sha("/tmp/prep_art/.dict"),
+              "main_reordered_bytes": os.path.getsize("/tmp/prep_work/.main_reordered"),
+              "main_reordered_sha256": sha("/tmp/prep_work/.main_reordered"),
+              "ready4cmix_bytes": os.path.getsize("/tmp/prep_work/.ready4cmix"),
+              "ready4cmix_sha256": sha("/tmp/prep_work/.ready4cmix"),
+              "coder_stream_bytes": os.path.getsize("/tmp/prep_art/coder_stream.bin"),
+              "coder_stream_sha256": sha("/tmp/prep_art/coder_stream.bin"),
+          }
+          with open("/tmp/prep_art/prep_provenance.json", "w") as f:
+              json.dump(prov, f, indent=2)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              out.write(f"enwik9_sha256={prov['enwik9_sha256']}\n")
+              out.write(f"coder_stream_sha256={prov['coder_stream_sha256']}\n")
+              out.write(f"coder_stream_bytes={prov['coder_stream_bytes']}\n")
+          print(json.dumps(prov, indent=2))
+          EOF
+
+      - name: Upload immutable enwik9 coder stream artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: enwik9-prep-stream
+          path: /tmp/prep_art/
+
+  encode:
+    needs: [prepare, prep_enwik9]
+    if: always() && needs.prepare.result == 'success' && (needs.prep_enwik9.result == 'success' || needs.prep_enwik9.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 240
     strategy:
@@ -113,11 +212,21 @@ jobs:
       - name: Checkout research branch
         uses: actions/checkout@v4
 
-      - name: Install build dependencies
+      - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
+          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          fi
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 time unzip curl python3
+          sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
+
+      - name: Download immutable enwik9 coder stream (prod_p* only)
+        if: startsWith(matrix.variant, 'prod_p')
+        uses: actions/download-artifact@v4
+        with:
+          name: enwik9-prep-stream
+          path: /tmp/prep_in
 
       - name: Collect runner environment & resource limits
         run: |
@@ -125,7 +234,7 @@ jobs:
           mkdir -p /tmp/art_enc
           python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/collect_runner_env.py" /tmp/art_enc/runner_env.json
 
-      - name: Acquire, verify, patch, and build cmix_neural_r4 (${{ matrix.variant }})
+      - name: Acquire, verify, patch, and build (${{ matrix.variant }})
         id: build
         run: |
           set -euo pipefail
@@ -136,28 +245,45 @@ jobs:
 
           cd /tmp/neif2-src
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
-          patch -p1 < "$CAR/neural_harness.patch"
-          patch -p1 < "$CAR/neural_tf1_only.patch"
-          patch -p1 < "$CAR/neural_fastweights.patch"
-          patch -p1 < "$CAR/neural_bitlstm.patch"
-          patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
-          TARGET="cmix_neural_r4"
-          if [ "${{ matrix.variant }}" = "opt2" ]; then
-            patch -p3 < "$CAR/ppmd_fixed64.patch"
-          elif [ "${{ matrix.variant }}" = "opt3" ]; then
-            patch -p3 < "$CAR/ppmd_option3.patch"
-          elif [ "${{ matrix.variant }}" = "opt3_bitl_persist" ]; then
-            patch -p3 < "$CAR/ppmd_option3.patch"
-            patch -p1 < "$CAR/neural_bitlstm_persist.patch"
-            TARGET="cmix_neural_r4_bitl_persist"
-          elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
-            patch -p3 < "$CAR/ppmd_option3.patch"
-            patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
+          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+            patch -p1 < "$CAR/prod_bitlstm_reset_policy.patch"
+            patch -p1 < "$CAR/prod_screen_diag.patch"
+            rm -rf pgo_data
+            if [ "${{ matrix.variant }}" = "prod_p0_pilot" ] || [ "${{ matrix.variant }}" = "prod_p0" ]; then
+              export PROD_BITLSTM_DEFINES="-DPROD_SCREEN_DIAG=1"
+            elif [ "${{ matrix.variant }}" = "prod_p1" ]; then
+              export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=0 -DPROD_SCREEN_DIAG=1"
+            elif [ "${{ matrix.variant }}" = "prod_p2" ]; then
+              export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=1 -DPROD_SCREEN_DIAG=1"
+            fi
+            bash ./build_and_construct_comp.sh
+            ln -sf "/tmp/neif2-src/run/cmix" /tmp/neif2-src/cmix_run_bin
+            BIN_SHA=$(sha256sum /tmp/neif2-src/run/cmix | awk '{print $1}')
+            echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
+          else
+            patch -p1 < "$CAR/neural_harness.patch"
+            patch -p1 < "$CAR/neural_tf1_only.patch"
+            patch -p1 < "$CAR/neural_fastweights.patch"
+            patch -p1 < "$CAR/neural_bitlstm.patch"
+            patch -p3 < "$CAR/neural_bitlstm_alpha05.patch"
+            TARGET="cmix_neural_r4"
+            if [ "${{ matrix.variant }}" = "opt2" ]; then
+              patch -p3 < "$CAR/ppmd_fixed64.patch"
+            elif [ "${{ matrix.variant }}" = "opt3" ]; then
+              patch -p3 < "$CAR/ppmd_option3.patch"
+            elif [ "${{ matrix.variant }}" = "opt3_bitl_persist" ]; then
+              patch -p3 < "$CAR/ppmd_option3.patch"
+              patch -p1 < "$CAR/neural_bitlstm_persist.patch"
+              TARGET="cmix_neural_r4_bitl_persist"
+            elif [ "${{ matrix.variant }}" = "opt3_diag" ]; then
+              patch -p3 < "$CAR/ppmd_option3.patch"
+              patch -p3 < "$CAR/ppmd_option3_diag_trace.patch"
+            fi
+            make CC=clang++-18 "$TARGET" -j"$(nproc)"
+            ln -sf "/tmp/neif2-src/$TARGET" /tmp/neif2-src/cmix_run_bin
+            BIN_SHA=$(sha256sum "$TARGET" | awk '{print $1}')
+            echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
           fi
-          make CC=clang++-18 "$TARGET" -j"$(nproc)"
-          ln -sf "/tmp/neif2-src/$TARGET" /tmp/neif2-src/cmix_run_bin
-          BIN_SHA=$(sha256sum "$TARGET" | awk '{print $1}')
-          echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Fetch via HTTPS, verify full enwik8, and slice prefix
         id: corpus
@@ -165,6 +291,12 @@ jobs:
           PREFIX_BYTES: ${{ needs.prepare.outputs.prefix_bytes }}
         run: |
           set -euo pipefail
+          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+            chmod 0444 /tmp/prep_in/coder_stream.bin
+            echo "${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}  /tmp/prep_in/coder_stream.bin" | sha256sum -c -
+            echo "input_sha256=${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           URL="https://mattmahoney.net/dc/enwik8.zip"
           curl --fail --show-error --retry 3 -L "$URL" -o /tmp/enwik8.zip
           mkdir -p /tmp/enwik8_full
@@ -192,24 +324,44 @@ jobs:
           WORKDIR="/tmp/work_${{ matrix.variant }}_r${{ matrix.repeat }}"
           rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
           ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
-          export CMIX_NEURAL_VOCAB=208
-          export CMIX_PPMD_PAGE_TRACE=1
-          MAX_SHMEM=266240
-          if [ "${{ matrix.variant }}" = "opt2" ]; then
-            MAX_SHMEM=81920
+          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+            cp -f /tmp/prep_in/.dict "$WORKDIR/.dict"
+            export CMX_USE_CODER_STREAM=/tmp/prep_in/coder_stream.bin
+            export CMX_STOP_AT="${{ needs.prepare.outputs.prefix_bytes }}"
+            export CMX_BITL_TRACE=1
+            python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
+              --cwd "$WORKDIR" \
+              --telemetry-out /tmp/art_enc/telemetry.json \
+              --time-out /tmp/art_enc/time_comp.txt \
+              --stderr-out /tmp/art_enc/stderr_comp.txt \
+              --max-shmem-kib 10485760 \
+              --max-swap-kib 0 \
+              --max-sys-swap-pages 0 \
+              --max-rss-kib 12582912 \
+              --max-majflt 50 \
+              --max-wall-s 12600 \
+              -- /tmp/neif2-src/cmix_run_bin -e dummy "$WORKDIR/archive.cmix"
+            echo "${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}  /tmp/prep_in/coder_stream.bin" | sha256sum -c -
+          else
+            export CMIX_NEURAL_VOCAB=208
+            export CMIX_PPMD_PAGE_TRACE=1
+            MAX_SHMEM=266240
+            if [ "${{ matrix.variant }}" = "opt2" ]; then
+              MAX_SHMEM=81920
+            fi
+            python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
+              --cwd "$WORKDIR" \
+              --telemetry-out /tmp/art_enc/telemetry.json \
+              --time-out /tmp/art_enc/time_comp.txt \
+              --stderr-out /tmp/art_enc/stderr_comp.txt \
+              --max-shmem-kib "$MAX_SHMEM" \
+              --max-swap-kib 0 \
+              --max-sys-swap-pages 0 \
+              --max-rss-kib 7340032 \
+              --max-majflt 20 \
+              --max-wall-s 12600 \
+              -- /tmp/neif2-src/cmix_run_bin -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
           fi
-          python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/ci_run_monitor.py" \
-            --cwd "$WORKDIR" \
-            --telemetry-out /tmp/art_enc/telemetry.json \
-            --time-out /tmp/art_enc/time_comp.txt \
-            --stderr-out /tmp/art_enc/stderr_comp.txt \
-            --max-shmem-kib "$MAX_SHMEM" \
-            --max-swap-kib 0 \
-            --max-sys-swap-pages 0 \
-            --max-rss-kib 7340032 \
-            --max-majflt 20 \
-            --max-wall-s 12600 \
-            -- /tmp/neif2-src/cmix_run_bin -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
 
           cp "$WORKDIR/archive.cmix" /tmp/art_enc/archive.cmix
           python3 - << 'EOF'
@@ -220,7 +372,8 @@ jobs:
                   return hashlib.sha256(f.read()).hexdigest()
           patches = ["neural_harness.patch", "neural_tf1_only.patch", "neural_fastweights.patch",
                      "neural_bitlstm.patch", "neural_bitlstm_alpha05.patch", "ppmd_fixed64.patch",
-                     "ppmd_option3.patch", "ppmd_option3_diag_trace.patch", "neural_bitlstm_persist.patch"]
+                     "ppmd_option3.patch", "ppmd_option3_diag_trace.patch", "neural_bitlstm_persist.patch",
+                     "prod_bitlstm_reset_policy.patch", "prod_screen_diag.patch"]
           prov = {
               "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
               "workflow_commit_sha": "${{ github.sha }}",
@@ -268,11 +421,21 @@ jobs:
           name: enc-${{ matrix.variant }}-r1
           path: /tmp/enc_in
 
-      - name: Install build dependencies
+      - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
+          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+            sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          fi
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 time unzip curl python3
+          sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
+
+      - name: Download immutable enwik9 coder stream (prod_p* only)
+        if: startsWith(matrix.variant, 'prod_p')
+        uses: actions/download-artifact@v4
+        with:
+          name: enwik9-prep-stream
+          path: /tmp/prep_in
 
       - name: Collect runner environment & resource limits
         run: |
@@ -413,6 +576,7 @@ jobs:
           EXPECT_DECODE: ${{ needs.prepare.outputs.run_decode }}
         run: |
           set -euo pipefail
+          rm -rf /tmp/all_artifacts/enwik9-prep-stream
           python3 "$GITHUB_WORKSPACE/competitive_architecture_research/scripts/ci/aggregate_results.py" \
             /tmp/all_artifacts \
             "$VARIANTS_JSON" \
