@@ -1,0 +1,4 @@
+variant,aux_build,bitlstm_periodic_reset,bitlstm_reset_on_slot_switch,bitlstm_slots,bitlstm_alpha,fastweights_blocks,semcache_active,gate_prompt_z3,ppmd_config,pgo_used,purpose
+P0,0,1,0,"0 -> 1 -> 2",1.0,"12..15 (FWK=4)",Yes,Yes,"64 MiB init, 64 MiB step, 10 GiB clamp",Per-variant (or direct clang++-18)",Legacy production control
+P1,0,0,0,"0 -> 1 -> 2",1.0,"12..15 (FWK=4)",Yes,Yes,"64 MiB init, 64 MiB step, 10 GiB clamp",Per-variant,Isolate periodic-reset removal (state carries across slots)
+P2,0,0,1,"0 -> 1 -> 2",1.0,"12..15 (FWK=4)",Yes,Yes,"64 MiB init, 64 MiB step, 10 GiB clamp",Per-variant,Ex-Girlfriend BITL_SEQ=0 semantics (clears h/c on NextSlot)
