@@ -1,0 +1,21 @@
+dimension,upstream_cmix_neif_2_0,full_official_neif_comp9,reduced_r4_aux_control,ex_girlfriend_2_0_prod,reduced_r4_bitl_persist
+entry_mode,"-e (no_args)","-e (no_args)","-c / -d (AUX_BUILD=1)","-e (no_args)","-c / -d (AUX_BUILD=1)"
+AUX_BUILD,0,0,1,0,1
+NEURAL_HARNESS,0,0,1,0,1
+NEURAL_TF1_ONLY,0,0,1,0,1
+NEURAL_FASTWEIGHTS,0,0,1,0,1
+NEURAL_BITLSTM,0,0,1,0,1
+NEURAL_BITLSTM_ALPHA_HALF,0,0,1,0,1
+NEURAL_BITLSTM_PERSIST_STATE,0,0,0,0 (runtime BITL_SEQ=0 via PORT_CMX_MEAS),1
+bitlstm_slot_selection,"Slot 0 -> 1 -> 2 (NextSlot)","Slot 0 -> 1 -> 2 (NextSlot)","Slot 1 locked","Slot 0 -> 1 -> 2 (NextSlot)","Slot 1 locked"
+bitlstm_slot_switch_behavior,"HDRBLOCK end & pages>=143227","HDRBLOCK end & pages>=143227","Compiled out (#if !NEURAL_BITLSTM)","HDRBLOCK end & pages>=143227","Compiled out (#if !NEURAL_BITLSTM)"
+bitlstm_periodic_reset,"Every 1024 bits (s.nbuf==0)","Every 1024 bits (s.nbuf==0)","Every 1024 bits (s.nbuf==0)","Disabled when BITL_SEQ=0 (resets on cmx_switch only)","Disabled (#if !NEURAL_BITLSTM_PERSIST_STATE)"
+bitlstm_alpha,1.0,1.0,0.50,1.0,0.50
+fastweights_coverage,"Active (full TF1)","Active (full TF1)","Active (blocks 4..15 via patch)","Active (CMX_FW_BLOCKS=4 in port)","Active (blocks 4..15 via patch)"
+transformer_weights,weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5,weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5,weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5,weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5,weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5
+ppmd_implementation,"Upstream fixed 64 MiB","Upstream fixed 64 MiB (or Option 3 if patched)","Option 3 bounded dynamic paging","Upstream / ported","Option 3 bounded dynamic paging"
+semcache_active,Yes (AUX_BUILD=0),Yes (AUX_BUILD=0),No (compiled out by NEURAL_HARNESS=1),Yes (with ported geometry),No (compiled out by NEURAL_HARNESS=1)
+gate_prompt_z3_active,Yes,Yes,No (compiled out by NEURAL_TF1_ONLY=1),Yes,No (compiled out by NEURAL_TF1_ONLY=1)
+preprocessing_pipeline,"Full (dict_derive, census, split4, cmtidx, reorder, phda9)","Full (dict_derive, census, split4, cmtidx, reorder, phda9)","Direct stream (-c/-d, external .dic)","Full (dict_derive, census, split4, cmtidx, reorder, phda9)","Direct stream (-c/-d, external .dic)"
+compiler_lto,"clang++-18 PGO + -flto","clang++-18 PGO + -flto","clang++-18 -flto (no PGO)","clang++-18 PGO + -flto","clang++-18 -flto (no PGO)"
+packer_and_size,"cmstub + embedded hints/order/weights (~4.1 MB)","cmstub + embedded hints/order/weights (~4.1 MB)","Unpacked ELF (500,664 B)","cmstub + embedded hints/order/weights","Unpacked ELF (500,216 B)"
