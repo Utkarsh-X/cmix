@@ -23,8 +23,8 @@
 
 | Patch | SHA-256 | Role |
 |---|---|---|
-| `prod_bitlstm_reset_policy.patch` | `d17d15b3f58ed5a42f928064ea1bf612d6af19c29caa08af01bdc7ab9250995f` | Compile-time `BITLSTM_PERIODIC_RESET` and `BITLSTM_RESET_ON_SLOT_SWITCH` policy flags + `[BITL_TRACE]` |
-| `prod_screen_diag.patch` | `be8c5044faee6e66a5304817516501329a5fead26236255cc405da80272e7417` | `CMX_STOP_AT` encoder-side early-stop screening hook |
+| `prod_bitlstm_reset_policy.patch` | `d17d15b3f58ed5a42f928064ea1bf612d6af19c29caa08af01bdc7ab9250995f` | Compile-time `BITLSTM_PERIODIC_RESET` and `BITLSTM_RESET_ON_SLOT_SWITCH` policy flags |
+| `prod_screen_diag.patch` | `be8c5044faee6e66a5304817516501329a5fead26236255cc405da80272e7417` | `CMX_STOP_AT` encoder-side early-stop screening hook and `[BITL_TRACE]` instrumentation |
 
 ## 4. Binary and Output Digests (`Run 48013478423`, `prefix_bytes=35000000`)
 
@@ -38,8 +38,8 @@
 ```bash
 gh workflow run neif2-benchmark.yml --ref exp/task014f-production-bitlstm-screen \
   -f prefix_bytes=35000000 \
-  -f variants=prod_p0,prod_p1,prod_p2 \
+  -f 'variants=["prod_p0","prod_p1","prod_p2"]' \
   -f repeats=2 \
-  -f run_decode=false \
-  -f max_wall_s=12600
+  -f run_decode=false
+# Note: --max-wall-s 12600 is configured in .github/workflows/neif2-benchmark.yml step args.
 ```
