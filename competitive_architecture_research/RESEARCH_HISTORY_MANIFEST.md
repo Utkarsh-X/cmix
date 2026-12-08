@@ -1,4 +1,4 @@
-# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK012E9`)
+# NEIF 2.0 Research History and Artifact Provenance Manifest (`TASK012A` – `TASK014F`)
 
 **Repository:** `E:\compress`  
 **Branch:** `research/neif2-task012-history`  
@@ -38,6 +38,8 @@
 | 24 | `16a20f9` | `TASK012E8` (docs) | Record `TASK012E8` commit hash `30a9a39` in manifest (`PASS`) |
 | 25 | `da788d4` | `TASK012E9` (Phase A/B) | Record 19 MB `enwik8` fixture provenance (`04a89cc4...`) and asset verification (`PASS`) |
 | 26 | `a237960` | `TASK012E9` (Phase C/D) | Observe live `64 -> 128 MiB` `dyn_setze()` resize at `dyn_uhr=11,470,336` and prove `Option 3 == Option 2` archive neutrality (`PASS`) |
+| 27 | `f9694ed` | `TASK014E` | Production BITLSTM architecture decision & reset-policy design gate; selected Path C + Path A and P0/P1/P2 (`PASS`) |
+| 28 | `5139b7f` | `TASK014F` | Production BITLSTM reset-policy integration (`prod_bitlstm_reset_policy.patch`) and `enwik9` `35 MB` encoder screen (`SCREEN PASS`: P1 & P2 `-1,017 B` vs P0) |
 
 ---
 

@@ -4,7 +4,9 @@
 - **Repository:** `Utkarsh-X/cmix`
 - **Base Research Branch (`TASK014E`):** `research/neif2-task012-history` at `f9694eda01c47b21741586d0c9d54ade45a84e5a`
 - **Experimental Branch (`TASK014F`):** `exp/task014f-production-bitlstm-screen`
-- **Master Branch:** Untouched (`17a3915ea7eb84d735ca46bb0d325f67f53d46c2` on `origin/master`)
+- **Final Reviewed Feature Commit (`TASK014F`):** `5139b7f18c090e620987d93fb8e70025d02ccf7f`
+- **Merged Commit (`research/neif2-task012-history`):** `5139b7f18c090e620987d93fb8e70025d02ccf7f` (fast-forward merge; current research HEAD)
+- **Master Branch:** Untouched (`d093f0cae2017a62aaa4c9ba4ca493e16dda8591` local / `17a3915ea7eb84d735ca46bb0d325f67f53d46c2` on `origin/master`)
 - **Workflow Commit Evaluated in CI:** `6a778e5446354d92ae1696490ed19423b6ebe469`
 
 ## 2. Canonical Inputs and Preprocessing Provenance (Shared Across Run `47891606196` and Run `48013478423`)
