@@ -40,6 +40,8 @@
 | 26 | `a237960` | `TASK012E9` (Phase C/D) | Observe live `64 -> 128 MiB` `dyn_setze()` resize at `dyn_uhr=11,470,336` and prove `Option 3 == Option 2` archive neutrality (`PASS`) |
 | 27 | `f9694ed` | `TASK014E` | Production BITLSTM architecture decision & reset-policy design gate; selected Path C + Path A and P0/P1/P2 (`PASS`) |
 | 28 | `5139b7f` | `TASK014F` | Production BITLSTM reset-policy integration (`prod_bitlstm_reset_policy.patch`) and `enwik9` `35 MB` encoder screen (`SCREEN PASS`: P1 & P2 `-1,017 B` vs P0) |
+| 29 | `ae7725c` | `TASK014G` | Full `enwik9` qualification preflight & runner/resource feasibility (`BLOCKED — INFRASTRUCTURE NOT AVAILABLE`: 0 self-hosted runners, 6h GH limit, local WSL 9.7 GiB RAM) |
+| 30 | `exp/task014h-provisioning-decision` | `TASK014H` | Production infrastructure provisioning decision package (Hetzner/AWS/GCP pricing, runtime/memory/cost models, spending controls, qualification runbook; `READY FOR OWNER PROVISIONING DECISION`) |
 
 ---
 

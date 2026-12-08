@@ -8,10 +8,10 @@
 | `prep_enwik9` wall time | `369.347 s` / `435.195 s` (~`0.12 h`) | **Measured** | `TASK014F` Runs `47891606196`, `48013478423` |
 | `35 MB` screen wall time (`prod_p0`, `prod_p2`) | `10,729.998–11,938.513 s` (`2.981–3.316 h`; `prod_p1` up to `3.478 h`) | **Measured** | `TASK014F` Run `48013478423` (`aggregate_report.json`) |
 | `35 MB` screen peak `VmRSS` | `10,224,152–10,226,720 KiB` (~`9.75 GiB`) | **Measured** | `TASK014F` Run `48013478423` |
-| `35 MB` screen `RssShmem` / `VmSize` | `2,949,692 KiB` (~`2.81 GiB`) / `~25.46 GiB` | **Measured** | `TASK014F` Run `48013478423` |
+| `35 MB` screen `RssShmem` / `VmSize` | `2,949,692 KiB` (~`2.81 GiB`) / `~24.27–24.30 GiB` | **Measured** | `TASK014F` Run `48013478423` |
 | `35 MB` screen `ppmpage` logical / allocated | `14,680,064,000` B / `~225–227 MB` | **Measured** | `TASK014F` Run `48013478423` |
 | Stream scale factor (`501,062,281 / 35,000,000`) | `14.316065x` | **Calculated from measurements** | Exact arithmetic ratio |
-| Linear full encode projection | `42.68–49.79 h` (~`43–50 h`) | **Extrapolated** | `14.316065 × [2.981..3.478 h]` |
+| Linear full encode projection | `42.67–49.79 h` (~`43–50 h`) | **Extrapolated** | `(501,062,281 / 35,000,000) × [2.9806..3.4777 h]` |
 | Full `comp9` encode wall time (target VM) | Scenario range `36.5–60.0 h` | **Unknown / must be measured** | Depends on target CPU IPC & late-slot PPMd |
 | Full `./archive9` decode wall time | Scenario range `32.0–58.0 h` | **Unknown / must be measured** | Never measured in `TASK014F` |
 | Full-corpus peak `VmRSS` | `>= 9.75 GiB` (upper bound unmeasured) | **Unknown / must be measured** | PPMd grows after 35 MB up to 10 GiB clamp |
@@ -47,7 +47,7 @@
 ## 3. Memory Uncertainty & Fail-Closed Qualification Gate
 
 ### Why `9.75 GiB` at 35 MB Does Not Guarantee `32 GiB` Is Enough
-- In `TASK014F`, `ppmpage_allocated_bytes` was only `~225–227 MB` out of `14.68 GB` logical reservation (`VmSize ~25.46 GiB`, `RssAnon ~7.97 GiB`, `RssShmem ~2.95 GiB`).
+- In `TASK014F`, `ppmpage_allocated_bytes` was only `~225–227 MB` out of `14.68 GB` logical reservation (`VmSize ~24.27–24.30 GiB`, `RssAnon ~7.60 GiB`, `RssShmem ~2.81 GiB`).
 - Over the remaining `93%` of `coder_stream.bin` (`466 MB`), PPMd's dynamic page allocator can grow up to the production `10 GiB` clamp, and `archive9` packaging + `./archive9` reconstruction (`split4Decomp` / `reconstruct`) introduce distinct peak memory phases.
 - Therefore, **32 GiB is treated as a Minimum Candidate**, NOT a guaranteed ceiling.
 

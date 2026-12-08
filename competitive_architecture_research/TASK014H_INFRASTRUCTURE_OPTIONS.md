@@ -25,7 +25,7 @@
 - **Storage:** 240 GB local NVMe SSD included; optional Hetzner Cloud Volume block storage at **€0.0572 / GB-month** (net, billed hourly)
 - **Multi-Day Uptime:** Yes; no forced 6-hour job timeout
 - **Network / Egress:** Inbound and internal traffic free; **20 TB/month** outbound included in EU-Central (`€1.00/TB` overage)
-- **On-Demand Compute Price:** **€0.1891 / hour** (net excl. VAT; monthly cap **€117.99 / month** based on 730 h)
+- **On-Demand Compute Price:** **€0.1891 / hour** (net excl. VAT; 730-hour monthly equivalent `€138.04 / month`, verify exact regional cap in Hetzner Cloud Console)
 - **Stopped Billing Rule:** **Powering off does NOT stop billing.** Resources remain allocated; you must **delete/destroy** the server (optionally after snapshotting) to stop hourly charges.
 - **Account / Quota Restrictions:** Requires active Hetzner Cloud account with verified payment method and default server/vCPU quota; VAT applies by customer billing country; US/APAC DCs have different pricing/egress caps.
 - **Official Pricing Source:** `https://www.hetzner.com/cloud/` (retrieved `2026-12-08`)
@@ -55,7 +55,7 @@
 
 ### Option B — 64 GiB RAM Fallback / Headroom Tier
 If full `enwik9` memory exceeds `32 GiB` safe headroom (`>24–26 GiB` RSS), the concrete 64 GiB candidates are:
-- **Hetzner Cloud `CCX43`:** 16 dedicated AMD vCPUs, **64 GB RAM**, 360 GB NVMe SSD — **€0.3766 / hour** (net, monthly cap €234.99/mo).
+- **Hetzner Cloud `CCX43`:** 16 dedicated AMD vCPUs, **64 GB RAM**, 360 GB NVMe SSD — **€0.3766 / hour** (net, 730-hour monthly equivalent `€274.92/mo`).
 - **AWS EC2 `r6i.2xlarge` (`us-east-1`):** 8 vCPUs, **64 GiB RAM**, EBS `gp3` (`$0.08/GB-mo`) — **$0.504 / hour** On-Demand.
 - **GCP `n2-highmem-8` (`us-central1`):** 8 vCPUs, **64 GiB RAM**, `pd-ssd` (`$0.17/GB-mo`) — **~$0.5241 / hour** On-Demand.
 
