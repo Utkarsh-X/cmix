@@ -11,7 +11,7 @@
 - `gh api orgs/cmix-bench-lab`: `HTTP 404 Not Found` (available; requires owner org creation in web UI or `admin:org` scope).
 - Alternatives checked (`HTTP 404 Not Found`): `neif-bench-lab`, `hutter-bench-lab`, `cmix-eval-lab`.
 
-## 3. Next Gate
-Awaiting owner authorization to either:
-1. Create `cmix-bench-lab/cmix-benchmark-harness` (via `https://github.com/organizations/plan`), **or**
-2. Create `Utkarsh-X/cmix-benchmark-harness` directly under `Utkarsh-X`.
+## 3. Resolution (Owner Decision Applied `2026-12-10`)
+Owner selected **Option B** (single-account simplicity, all commits under `Utkarsh-X`):
+- Created and initialized `https://github.com/Utkarsh-X/cmix-benchmark-harness` (default branch `main`, feature branch `feat/criu-smoke-test-harness`).
+- Canonical repository `Utkarsh-X/cmix` (`research/neif2-task012-history` at `e25bedfe908edaaa5086eeaa20982364fece4f0f`, `master` at `d093f0cae2017a62aaa4c9ba4ca493e16dda8591`) remains untouched.
