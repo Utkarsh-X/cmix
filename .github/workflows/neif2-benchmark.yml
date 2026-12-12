@@ -11,7 +11,7 @@ on:
         required: true
         default: "1000000"
       variants:
-        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2, prod_p2_fw8, prod_p2_fw12)"
         required: true
         default: '["opt3_diag"]'
       repeats:
@@ -78,7 +78,7 @@ jobs:
               raise SystemExit(f"variants must be valid JSON: {exc}")
           if not isinstance(variants, list) or not variants:
               raise SystemExit("variants must be a non-empty JSON list")
-          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2"}
+          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2", "prod_p2_fw8", "prod_p2_fw12"}
           if any(not isinstance(v, str) or v not in allowlist for v in variants):
               raise SystemExit(f"variants must be selected from: {sorted(allowlist)}")
           if len(set(variants)) != len(variants):
@@ -265,6 +265,12 @@ jobs:
               export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=0 -DPROD_SCREEN_DIAG=1"
             elif [ "${{ matrix.variant }}" = "prod_p2" ]; then
               export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=1 -DPROD_SCREEN_DIAG=1"
+            elif [ "${{ matrix.variant }}" = "prod_p2_fw8" ]; then
+              patch -p1 < "$CAR/prod_fastweights_range.patch"
+              export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=1 -DPROD_FWK=8 -DPROD_SCREEN_DIAG=1"
+            elif [ "${{ matrix.variant }}" = "prod_p2_fw12" ]; then
+              patch -p1 < "$CAR/prod_fastweights_range.patch"
+              export PROD_BITLSTM_DEFINES="-DBITLSTM_PERIODIC_RESET=0 -DBITLSTM_RESET_ON_SLOT_SWITCH=1 -DPROD_FWK=12 -DPROD_SCREEN_DIAG=1"
             fi
             bash ./build_and_construct_comp.sh
             ln -sf "/tmp/neif2-src/run/cmix" /tmp/neif2-src/cmix_run_bin
@@ -383,7 +389,7 @@ jobs:
           patches = ["neural_harness.patch", "neural_tf1_only.patch", "neural_fastweights.patch",
                      "neural_bitlstm.patch", "neural_bitlstm_alpha05.patch", "ppmd_fixed64.patch",
                      "ppmd_option3.patch", "ppmd_option3_diag_trace.patch", "neural_bitlstm_persist.patch",
-                     "prod_bitlstm_reset_policy.patch", "prod_screen_diag.patch"]
+                     "prod_bitlstm_reset_policy.patch", "prod_screen_diag.patch", "prod_fastweights_range.patch"]
           prov = {
               "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
               "workflow_commit_sha": "${{ github.sha }}",
