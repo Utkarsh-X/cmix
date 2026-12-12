@@ -42,6 +42,7 @@
 | 28 | `5139b7f` | `TASK014F` | Production BITLSTM reset-policy integration (`prod_bitlstm_reset_policy.patch`) and `enwik9` `35 MB` encoder screen (`SCREEN PASS`: P1 & P2 `-1,017 B` vs P0) |
 | 29 | `ae7725c` | `TASK014G` | Full `enwik9` qualification preflight & runner/resource feasibility (`BLOCKED — INFRASTRUCTURE NOT AVAILABLE`: 0 self-hosted runners, 6h GH limit, local WSL 9.7 GiB RAM) |
 | 30 | `exp/task014h-provisioning-decision` | `TASK014H` | Production infrastructure provisioning decision package (Hetzner/AWS/GCP pricing, runtime/memory/cost models, spending controls, qualification runbook; `READY FOR OWNER PROVISIONING DECISION`) |
+| 31 | `exp/task015a-prod-fw12` | `TASK015A` | Production FastWeights expansion (`prod_fastweights_range.patch`, zero fuzz) on `P2` at `35 MB` (`49006631902`): `FWK=8` `-958 B` (`-1,975 B` vs `P0`, `2/2` det), `FWK=12` `-1,069 B` (`-2,086 B` / `-0.03610%` vs `P0`, `2/2` det), `0` swap, zero RSS overhead (`PASS`) |
 
 ---
 
