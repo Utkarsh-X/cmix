@@ -11,7 +11,7 @@ on:
         required: true
         default: "1000000"
       variants:
-        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2, prod_p2_fw8, prod_p2_fw12)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2, prod_p2_fw8, prod_p2_fw12, brainfreeze_v1)"
         required: true
         default: '["opt3_diag"]'
       repeats:
@@ -78,7 +78,7 @@ jobs:
               raise SystemExit(f"variants must be valid JSON: {exc}")
           if not isinstance(variants, list) or not variants:
               raise SystemExit("variants must be a non-empty JSON list")
-          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2", "prod_p2_fw8", "prod_p2_fw12"}
+          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2", "prod_p2_fw8", "prod_p2_fw12", "brainfreeze_v1"}
           if any(not isinstance(v, str) or v not in allowlist for v in variants):
               raise SystemExit(f"variants must be selected from: {sorted(allowlist)}")
           if len(set(variants)) != len(variants):
@@ -103,7 +103,7 @@ jobs:
 
   prep_enwik9:
     needs: prepare
-    if: contains(needs.prepare.outputs.variants_json, 'prod_p')
+    if: contains(needs.prepare.outputs.variants_json, 'prod_p') || contains(needs.prepare.outputs.variants_json, 'brainfreeze_v1')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -193,6 +193,65 @@ jobs:
           print(json.dumps(prov, indent=2))
           EOF
 
+      - name: Verify Brainfreeze v1.0 preprocessing equivalence (if requested)
+        if: contains(needs.prepare.outputs.variants_json, 'brainfreeze_v1')
+        run: |
+          set -euo pipefail
+          CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
+          rm -rf /tmp/bf-src && git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/bf-src
+          cd /tmp/bf-src
+          git checkout d4a1b800d38d66d0ed4509bd6e55ef8bd1553345
+          test "$(git rev-parse HEAD)" = "d4a1b800d38d66d0ed4509bd6e55ef8bd1553345"
+          echo "06e64067bbbf113f0c4b547074ed54b9373f228bb62f6a73b603cbeac83a5508  weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5" | sha256sum -c -
+          patch -p1 < "$CAR/bf_screen_hook.patch"
+          rm -rf pgo_data
+          CFLAGS_DEFINES="-DSEED=923 -DUPDATE_LIMIT=3000 -DBF_SCREEN_DIAG=1" bash ./build_and_construct_comp.sh
+          rm -rf /tmp/bf_prep && mkdir -p /tmp/bf_prep
+          ln -sf /tmp/bf-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 /tmp/bf_prep/
+          CMX_DUMP_CODER_STREAM=/tmp/bf_prep/coder_stream.bin \
+            python3 "$CAR/scripts/ci/ci_run_monitor.py" \
+              --cwd /tmp/bf_prep \
+              --telemetry-out /tmp/prep_art/bf_prep_telemetry.json \
+              --time-out /tmp/prep_art/bf_time_prep.txt \
+              --stderr-out /tmp/prep_art/bf_stderr_prep.txt \
+              --max-shmem-kib 10485760 --max-swap-kib 0 --max-sys-swap-pages 0 \
+              --max-rss-kib 12582912 --max-majflt 50 --max-wall-s 5400 \
+              -- /tmp/bf-src/run/cmix -e /tmp/enwik9_full/enwik9 /tmp/bf_prep/prep_dummy.out
+          python3 - << 'EOF'
+          import hashlib, json, os
+          def sha(p):
+              h = hashlib.sha256()
+              with open(p, "rb") as f:
+                  for b in iter(lambda: f.read(1024*1024), b""):
+                      h.update(b)
+              return h.hexdigest()
+          with open("/tmp/prep_art/prep_provenance.json") as f:
+              neif = json.load(f)
+          bf = {
+              "enwik9_sha256": sha("/tmp/enwik9_full/enwik9"),
+              "dict_bytes": os.path.getsize("/tmp/bf_prep/.dict"),
+              "dict_sha256": sha("/tmp/bf_prep/.dict"),
+              "main_reordered_bytes": os.path.getsize("/tmp/bf_prep/.main_reordered"),
+              "main_reordered_sha256": sha("/tmp/bf_prep/.main_reordered"),
+              "ready4cmix_bytes": os.path.getsize("/tmp/bf_prep/.ready4cmix"),
+              "ready4cmix_sha256": sha("/tmp/bf_prep/.ready4cmix"),
+              "coder_stream_bytes": os.path.getsize("/tmp/bf_prep/coder_stream.bin"),
+              "coder_stream_sha256": sha("/tmp/bf_prep/coder_stream.bin"),
+              "equivalent_to_neif2": False,
+          }
+          bf["equivalent_to_neif2"] = (
+              bf["dict_sha256"] == neif["dict_sha256"]
+              and bf["main_reordered_sha256"] == neif["main_reordered_sha256"]
+              and bf["ready4cmix_sha256"] == neif["ready4cmix_sha256"]
+              and bf["coder_stream_sha256"] == neif["coder_stream_sha256"]
+          )
+          with open("/tmp/prep_art/bf_prep_provenance.json", "w") as f:
+              json.dump(bf, f, indent=2)
+          print(json.dumps(bf, indent=2))
+          if not bf["equivalent_to_neif2"]:
+              raise SystemExit("PREPROCESSING MISMATCH BETWEEN BRAINFREEZE V1.0 AND CMX-NEIF-2.0!")
+          EOF
+
       - name: Upload immutable enwik9 coder stream artifact
         uses: actions/upload-artifact@v4
         with:
@@ -208,6 +267,10 @@ jobs:
             /tmp/prep_art/prep_telemetry.json
             /tmp/prep_art/time_prep.txt
             /tmp/prep_art/stderr_prep.txt
+            /tmp/prep_art/bf_prep_provenance.json
+            /tmp/prep_art/bf_prep_telemetry.json
+            /tmp/prep_art/bf_time_prep.txt
+            /tmp/prep_art/bf_stderr_prep.txt
 
   encode:
     needs: [prepare, prep_enwik9]
@@ -225,14 +288,14 @@ jobs:
       - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
             sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
           fi
           sudo apt-get update
           sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
 
-      - name: Download immutable enwik9 coder stream (prod_p* only)
-        if: startsWith(matrix.variant, 'prod_p')
+      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_v1)
+        if: startsWith(matrix.variant, 'prod_p') || matrix.variant == 'brainfreeze_v1'
         uses: actions/download-artifact@v4
         with:
           name: enwik9-prep-stream
@@ -255,7 +318,20 @@ jobs:
 
           cd /tmp/neif2-src
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
-          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+          if [ "${{ matrix.variant }}" = "brainfreeze_v1" ]; then
+            rm -rf /tmp/neif2-src
+            git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/neif2-src
+            cd /tmp/neif2-src
+            git checkout d4a1b800d38d66d0ed4509bd6e55ef8bd1553345
+            test "$(git rev-parse HEAD)" = "d4a1b800d38d66d0ed4509bd6e55ef8bd1553345"
+            echo "06e64067bbbf113f0c4b547074ed54b9373f228bb62f6a73b603cbeac83a5508  weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5" | sha256sum -c -
+            patch -p1 < "$CAR/bf_screen_hook.patch"
+            rm -rf pgo_data
+            CFLAGS_DEFINES="-DSEED=923 -DUPDATE_LIMIT=3000 -DBF_SCREEN_DIAG=1" bash ./build_and_construct_comp.sh
+            ln -sf "/tmp/neif2-src/run/cmix" /tmp/neif2-src/cmix_run_bin
+            BIN_SHA=$(sha256sum /tmp/neif2-src/run/cmix | awk '{print $1}')
+            echo "bin_sha256=$BIN_SHA" >> "$GITHUB_OUTPUT"
+          elif [[ "${{ matrix.variant }}" == prod_p* ]]; then
             patch -p1 < "$CAR/prod_bitlstm_reset_policy.patch"
             patch -p1 < "$CAR/prod_screen_diag.patch"
             rm -rf pgo_data
@@ -307,7 +383,7 @@ jobs:
           PREFIX_BYTES: ${{ needs.prepare.outputs.prefix_bytes }}
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
             chmod 0444 /tmp/prep_in/coder_stream.bin
             echo "${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}  /tmp/prep_in/coder_stream.bin" | sha256sum -c -
             echo "input_sha256=${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}" >> "$GITHUB_OUTPUT"
@@ -340,7 +416,7 @@ jobs:
           WORKDIR="/tmp/work_${{ matrix.variant }}_r${{ matrix.repeat }}"
           rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
           ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
-          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
             cp -f /tmp/prep_in/derived_dict.bin "$WORKDIR/.dict"
             export CMX_USE_CODER_STREAM=/tmp/prep_in/coder_stream.bin
             export CMX_STOP_AT="${{ needs.prepare.outputs.prefix_bytes }}"
@@ -440,14 +516,14 @@ jobs:
       - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
             sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
           fi
           sudo apt-get update
           sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
 
-      - name: Download immutable enwik9 coder stream (prod_p* only)
-        if: startsWith(matrix.variant, 'prod_p')
+      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_v1)
+        if: startsWith(matrix.variant, 'prod_p') || matrix.variant == 'brainfreeze_v1'
         uses: actions/download-artifact@v4
         with:
           name: enwik9-prep-stream
