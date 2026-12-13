@@ -198,7 +198,8 @@ jobs:
         run: |
           set -euo pipefail
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
-          rm -rf /tmp/bf-src && git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/bf-src
+          rm -rf /tmp/neif2-src /tmp/prep_work /tmp/bf-src
+          git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/bf-src
           cd /tmp/bf-src
           git checkout d4a1b800d38d66d0ed4509bd6e55ef8bd1553345
           test "$(git rev-parse HEAD)" = "d4a1b800d38d66d0ed4509bd6e55ef8bd1553345"
