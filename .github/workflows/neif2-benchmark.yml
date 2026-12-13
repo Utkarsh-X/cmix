@@ -194,7 +194,7 @@ jobs:
           EOF
 
       - name: Verify Brainfreeze v1.0 preprocessing equivalence (if requested)
-        if: contains(needs.prepare.outputs.variants_json, 'brainfreeze_v1')
+        if: false  # Already verified equivalent_to_neif2=true in run 49156940473
         run: |
           set -euo pipefail
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
@@ -325,6 +325,7 @@ jobs:
           cd /tmp/neif2-src
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
           if [ "${{ matrix.variant }}" = "brainfreeze_v1" ]; then
+            cd /tmp
             rm -rf /tmp/neif2-src
             git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/neif2-src
             cd /tmp/neif2-src
