@@ -5,7 +5,7 @@
  #include <sys/stat.h>
  #include <malloc.h>
 +#ifndef BF_SCREEN_DIAG
-+#define BF_SCREEN_DIAG 0
++#define BF_SCREEN_DIAG 1
 +#endif
 +#if BF_SCREEN_DIAG
 +static bool g_screen_stopped_early = false;
