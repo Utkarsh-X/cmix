@@ -199,6 +199,8 @@ jobs:
           set -euo pipefail
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
           rm -rf /tmp/neif2-src /tmp/prep_work /tmp/bf-src
+          sync && sudo sh -c 'echo 3 > /proc/sys/vm/drop_caches' || true
+          free -h
           git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/bf-src
           cd /tmp/bf-src
           git checkout d4a1b800d38d66d0ed4509bd6e55ef8bd1553345
@@ -217,7 +219,10 @@ jobs:
               --stderr-out /tmp/prep_art/bf_stderr_prep.txt \
               --max-shmem-kib 10485760 --max-swap-kib 0 --max-sys-swap-pages 0 \
               --max-rss-kib 12582912 --max-majflt 50 --max-wall-s 5400 \
-              -- /tmp/bf-src/run/cmix -e /tmp/enwik9_full/enwik9 /tmp/bf_prep/prep_dummy.out
+              -- /tmp/bf-src/run/cmix -e /tmp/enwik9_full/enwik9 /tmp/bf_prep/prep_dummy.out || {
+                tail -n 40 /tmp/prep_art/bf_stderr_prep.txt || true
+                exit 1
+              }
           python3 - << 'EOF'
           import hashlib, json, os
           def sha(p):
