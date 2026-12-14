@@ -30,7 +30,7 @@ Brainfreeze v1.0 source is cloned read-only at pinned commit `d4a1b800d38d66d0ed
 - **Diagnostic screen hook:** `competitive_architecture_research/bf_screen_hook.patch`
   - Size: `4,490` bytes (LF)
   - LF SHA-256: `de5721be04de7b12ed6ac85a7094b06b3e2f57aac95d8f919e268bd2ec64192f`
-  - Purpose: Adds `CMX_STOP_AT` early-stop and `CMX_DUMP_CODER_STREAM` diagnostic hooks to `src/runner.cpp` and `makefile` (gated by `BF_SCREEN_DIAG=1`) because Brainfreeze's `makefile` ignores `$(CFLAGS_DEFINES)` in `CPPFLAGS_PART-THAT-IS-COLD` / `CPPFLAGS_PART-THAT-CAN-BE-SLOW`.
+  - Purpose: Adds `CMX_STOP_AT` early-stop, `CMX_DUMP_CODER_STREAM`, and `CMX_USE_CODER_STREAM` diagnostic/stream-reuse hooks to `src/runner.cpp` (defaulting `#define BF_SCREEN_DIAG 1` in `src/runner.cpp` because Brainfreeze's `makefile` ignores `$(CFLAGS_DEFINES)` in `CPPFLAGS_PART-THAT-IS-COLD` / `CPPFLAGS_PART-THAT-CAN-BE-SLOW`).
   - **Algorithmic neutrality:** Does not alter any predictor, mixer, FastWeights, SEMCACHE, BITLSTM, PPMd, or entropy-coder computation; only stops the coder loop cleanly after `CMX_STOP_AT` input bytes and reports `[CMX_STOP_AT] input_bytes_consumed=... coder_out_bytes=...`.
 
 ---
