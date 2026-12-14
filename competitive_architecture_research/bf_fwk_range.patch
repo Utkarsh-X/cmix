@@ -1,0 +1,37 @@
+diff --git a/makefile b/makefile
+index 679f1bd..b79eb9f 100644
+--- a/makefile
++++ b/makefile
+@@ -32,6 +32,7 @@ BITL_OBJ := bit_head.o
+ BITL_SRC := src/bit_head.cpp
+ CC ?= clang++-18
+ CFLAGS_DEFINES ?= -DSEED=923 -DUPDATE_LIMIT=3000
++BF_FWK_DEFINES ?=
+ CPPFLAGS_PART-THAT-CAN-BE-SLOW := -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -m64 -Wall -std=c++17 -ffp-model=fast -mrecip=none -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -Wno-unknown-escape-sequence -Wno-unused-variable -Wno-unneeded-internal-declaration -Wno-unused-but-set-variable -Wno-format -march=x86-64-v3 -mtune=znver2 -Os -fdata-sections -ffunction-sections -fno-unroll-loops -fno-pie -fmerge-all-constants -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -Oz -fno-c++-static-destructors -falign-functions=1 -falign-loops=1
+ CPPFLAGS_PART-THAT-IS-COLD := -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -m64 -Wall -std=c++17 -ffp-model=fast -mrecip=none -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -Wno-unknown-escape-sequence -Wno-unused-variable -Wno-unneeded-internal-declaration -Wno-unused-but-set-variable -Wno-format -Oz -fdata-sections -ffunction-sections -march=x86-64-v3 -mtune=znver2 -fno-unroll-loops -fno-pie -fmerge-all-constants -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -fno-c++-static-destructors -falign-functions=1 -falign-loops=1
+ CPPFLAGS_PART-THAT-SHOULD-BE-FAST := -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -m64 -Wall -std=c++17 -ffp-model=fast -mrecip=none -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-threadsafe-statics -Wno-unknown-escape-sequence -Wno-unused-variable -Wno-unneeded-internal-declaration -Wno-unused-but-set-variable -Wno-format -march=x86-64-v3 -mtune=znver2 -Os -fdata-sections -ffunction-sections -fno-unroll-loops -fno-pie -fmerge-all-constants -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -fno-c++-static-destructors -falign-functions=1 -falign-loops=1
+@@ -56,7 +57,7 @@ STRIP_FLAG ?= -s
+ THROW_INC := -include src/throw_stubs.h
+ OKB_EXTRA := 
+ RT_COMPAT_OBJ := glibc_compat.o
+-TF1_CXXFLAGS := -O3 -m64 -std=c++17 -march=x86-64-v3 -mtune=znver2 -mrecip=none -fno-pie -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -ffp-model=precise -ffp-contract=off -fno-math-errno -fno-threadsafe-statics -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fdata-sections -ffunction-sections -Wno-unused-variable -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -fno-c++-static-destructors
++TF1_CXXFLAGS := -O3 -m64 -std=c++17 -march=x86-64-v3 -mtune=znver2 -mrecip=none -fno-pie -fno-direct-access-external-data -fno-rtti -fvisibility=hidden -ffp-model=precise -ffp-contract=off -fno-math-errno -fno-threadsafe-statics -fno-exceptions -fno-unwind-tables -fno-asynchronous-unwind-tables -fdata-sections -ffunction-sections -Wno-unused-variable -DSEED=923 -DUPDATE_LIMIT=3000 -DNDEBUG -fno-c++-static-destructors $(BF_FWK_DEFINES)
+ TF1_DEP := tf1
+ TF1_GATE_G1_DEFS := 
+ TF1_OBJ := tf1_engine.o weights_io.o weights_io_compressed.o kernels.o model.o arena_build.o attn.o glue.o kda.o qmat_dense.o qmat_sparse.o model_opt.o tf1_z3.o tf1_prompt.o tf1_gate.o
+diff --git a/src/tf1/opt/model_opt.cpp b/src/tf1/opt/model_opt.cpp
+index ea3c46b..1bfcbb0 100644
+--- a/src/tf1/opt/model_opt.cpp
++++ b/src/tf1/opt/model_opt.cpp
+@@ -462,7 +462,10 @@ struct TransformerOptImpl : ZRow {
+   // column carries at most one and its steps keep their order; nothing but
+   // fw_apply reads dW.  Every element gets exactly the arithmetic of the
+   // immediate step (col - c*gx, then dx + col*h).
+-  static constexpr int FWK = 4;
++#ifndef BF_FWK
++#define BF_FWK 4
++#endif
++  static constexpr int FWK = BF_FWK;
+   static_assert(FWK >= 1 && FWK <= NL, "more blocks than layers");
+   static constexpr int FWR = 64;   // ring of the last gx vectors (power of two)
+   // Only the FW_TOPK largest codes of a block take part in forward and

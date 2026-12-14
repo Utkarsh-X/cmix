@@ -11,7 +11,7 @@ on:
         required: true
         default: "1000000"
       variants:
-        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2, prod_p2_fw8, prod_p2_fw12, brainfreeze_v1)"
+        description: "JSON array of variants (allowlist: opt3_diag, opt3, opt3_bitl_persist, opt2, prod_p0_pilot, prod_p0, prod_p1, prod_p2, prod_p2_fw8, prod_p2_fw12, brainfreeze_v1, brainfreeze_fw4, brainfreeze_fw12)"
         required: true
         default: '["opt3_diag"]'
       repeats:
@@ -78,7 +78,7 @@ jobs:
               raise SystemExit(f"variants must be valid JSON: {exc}")
           if not isinstance(variants, list) or not variants:
               raise SystemExit("variants must be a non-empty JSON list")
-          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2", "prod_p2_fw8", "prod_p2_fw12", "brainfreeze_v1"}
+          allowlist = {"opt3_diag", "opt3", "opt3_bitl_persist", "opt2", "prod_p0_pilot", "prod_p0", "prod_p1", "prod_p2", "prod_p2_fw8", "prod_p2_fw12", "brainfreeze_v1", "brainfreeze_fw4", "brainfreeze_fw12"}
           if any(not isinstance(v, str) or v not in allowlist for v in variants):
               raise SystemExit(f"variants must be selected from: {sorted(allowlist)}")
           if len(set(variants)) != len(variants):
@@ -103,7 +103,7 @@ jobs:
 
   prep_enwik9:
     needs: prepare
-    if: contains(needs.prepare.outputs.variants_json, 'prod_p') || contains(needs.prepare.outputs.variants_json, 'brainfreeze_v1')
+    if: contains(needs.prepare.outputs.variants_json, 'prod_p') || contains(needs.prepare.outputs.variants_json, 'brainfreeze_')
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     outputs:
@@ -282,7 +282,7 @@ jobs:
     needs: [prepare, prep_enwik9]
     if: always() && needs.prepare.result == 'success' && (needs.prep_enwik9.result == 'success' || needs.prep_enwik9.result == 'skipped')
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 295
     strategy:
       fail-fast: false
       matrix:
@@ -294,14 +294,14 @@ jobs:
       - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == brainfreeze_* ]]; then
             sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
           fi
           sudo apt-get update
           sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
 
-      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_v1)
-        if: startsWith(matrix.variant, 'prod_p') || matrix.variant == 'brainfreeze_v1'
+      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_*)
+        if: startsWith(matrix.variant, 'prod_p') || startsWith(matrix.variant, 'brainfreeze_')
         uses: actions/download-artifact@v4
         with:
           name: enwik9-prep-stream
@@ -324,7 +324,7 @@ jobs:
 
           cd /tmp/neif2-src
           CAR="$GITHUB_WORKSPACE/competitive_architecture_research"
-          if [ "${{ matrix.variant }}" = "brainfreeze_v1" ]; then
+          if [[ "${{ matrix.variant }}" == brainfreeze_* ]]; then
             cd /tmp
             rm -rf /tmp/neif2-src
             git clone https://github.com/RileyLeff/cmix-neif-brainfreeze.git /tmp/neif2-src
@@ -333,6 +333,13 @@ jobs:
             test "$(git rev-parse HEAD)" = "d4a1b800d38d66d0ed4509bd6e55ef8bd1553345"
             echo "06e64067bbbf113f0c4b547074ed54b9373f228bb62f6a73b603cbeac83a5508  weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5" | sha256sum -c -
             patch -p1 < "$CAR/bf_screen_hook.patch"
+            if [ "${{ matrix.variant }}" = "brainfreeze_fw4" ]; then
+              patch -p1 < "$CAR/bf_fwk_range.patch"
+              export BF_FWK_DEFINES=""
+            elif [ "${{ matrix.variant }}" = "brainfreeze_fw12" ]; then
+              patch -p1 < "$CAR/bf_fwk_range.patch"
+              export BF_FWK_DEFINES="-DBF_FWK=12"
+            fi
             rm -rf pgo_data
             CFLAGS_DEFINES="-DSEED=923 -DUPDATE_LIMIT=3000 -DBF_SCREEN_DIAG=1" bash ./build_and_construct_comp.sh
             ln -sf "/tmp/neif2-src/run/cmix" /tmp/neif2-src/cmix_run_bin
@@ -390,7 +397,7 @@ jobs:
           PREFIX_BYTES: ${{ needs.prepare.outputs.prefix_bytes }}
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == brainfreeze_* ]]; then
             chmod 0444 /tmp/prep_in/coder_stream.bin
             echo "${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}  /tmp/prep_in/coder_stream.bin" | sha256sum -c -
             echo "input_sha256=${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}" >> "$GITHUB_OUTPUT"
@@ -423,7 +430,7 @@ jobs:
           WORKDIR="/tmp/work_${{ matrix.variant }}_r${{ matrix.repeat }}"
           rm -rf "$WORKDIR" && mkdir -p "$WORKDIR"
           ln -sf /tmp/neif2-src/weights-poc8m_w2048_tf2t3_pruned_v5k_np2.c5 "$WORKDIR/"
-          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == brainfreeze_* ]]; then
             cp -f /tmp/prep_in/derived_dict.bin "$WORKDIR/.dict"
             export CMX_USE_CODER_STREAM=/tmp/prep_in/coder_stream.bin
             export CMX_STOP_AT="${{ needs.prepare.outputs.prefix_bytes }}"
@@ -438,7 +445,7 @@ jobs:
               --max-sys-swap-pages 0 \
               --max-rss-kib 12582912 \
               --max-majflt 50 \
-              --max-wall-s 12600 \
+              --max-wall-s 16800 \
               -- /tmp/neif2-src/cmix_run_bin -e dummy "$WORKDIR/archive.cmix"
             echo "${{ needs.prep_enwik9.outputs.coder_stream_sha256 }}  /tmp/prep_in/coder_stream.bin" | sha256sum -c -
           else
@@ -458,7 +465,7 @@ jobs:
               --max-sys-swap-pages 0 \
               --max-rss-kib 7340032 \
               --max-majflt 20 \
-              --max-wall-s 12600 \
+              --max-wall-s 16800 \
               -- /tmp/neif2-src/cmix_run_bin -c /tmp/neif2-src/dictionary/english.dic /tmp/enwik8_prefix.dat "$WORKDIR/archive.cmix"
           fi
 
@@ -472,7 +479,8 @@ jobs:
           patches = ["neural_harness.patch", "neural_tf1_only.patch", "neural_fastweights.patch",
                      "neural_bitlstm.patch", "neural_bitlstm_alpha05.patch", "ppmd_fixed64.patch",
                      "ppmd_option3.patch", "ppmd_option3_diag_trace.patch", "neural_bitlstm_persist.patch",
-                     "prod_bitlstm_reset_policy.patch", "prod_screen_diag.patch", "prod_fastweights_range.patch"]
+                     "prod_bitlstm_reset_policy.patch", "prod_screen_diag.patch", "prod_fastweights_range.patch",
+                     "bf_screen_hook.patch", "bf_fwk_range.patch"]
           prov = {
               "experiment_id": "${{ needs.prepare.outputs.experiment_id }}",
               "workflow_commit_sha": "${{ github.sha }}",
@@ -505,7 +513,7 @@ jobs:
     needs: [prepare, encode]
     if: needs.prepare.outputs.run_decode == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 295
     strategy:
       fail-fast: false
       matrix:
@@ -523,14 +531,14 @@ jobs:
       - name: Free disk space & install build dependencies
         run: |
           set -euo pipefail
-          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == "brainfreeze_v1" ]]; then
+          if [[ "${{ matrix.variant }}" == prod_p* || "${{ matrix.variant }}" == brainfreeze_* ]]; then
             sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
           fi
           sudo apt-get update
           sudo apt-get install -y clang-18 lld-18 llvm-18 binutils gcc gawk time unzip curl python3
 
-      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_v1)
-        if: startsWith(matrix.variant, 'prod_p') || matrix.variant == 'brainfreeze_v1'
+      - name: Download immutable enwik9 coder stream (prod_p* or brainfreeze_*)
+        if: startsWith(matrix.variant, 'prod_p') || startsWith(matrix.variant, 'brainfreeze_')
         uses: actions/download-artifact@v4
         with:
           name: enwik9-prep-stream
