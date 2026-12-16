@@ -40,3 +40,13 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Credentials and Kaggle tokens (never commit)
+.kaggle/
+kaggle.json
+access_token
+*.token
+.env.*
+*.key
+*.pem
+secrets/
